@@ -1,0 +1,31 @@
+# Essais automatiques
+
+Ces essais ouvrent la vraie page dans Chrome, avec la vraie bibliothèque Firebase (10.12.2),
+contre une base locale (`firebase-server`). Ils ne touchent jamais la base en ligne.
+
+## Installation (une fois)
+
+    cd essais
+    npm install firebase@10.12.2
+    mkdir -p srv && cd srv && npm init -y && npm install firebase@7.24.0 firebase-server@1.1.0 && cd ..
+    pip install playwright        # Chrome attendu dans /usr/bin/google-chrome
+
+## Lancer
+
+    node serveur.js 5555 8765 &    # base locale (5555) et page (8765)
+    ./tout.sh                      # tous les essais, un résumé par fichier
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `t0_stock.js` | calcul du stock et du PMP, seul |
+| `t1_demarrage.py` | connexion, premier compte administrateur, données de départ, toutes les pages |
+| `t2_scenario.py` | parcours complet : fiches, BR, BL, encaissement, facture, avoir, règlement fournisseur, inventaire, devis, caisse, suppressions |
+| `t3_deux_postes.py` | deux postes en même temps : synchronisation, numéros, rôles, coupure de connexion |
+| `t4_reglages.py` | entreprise et logo, permissions, exercices, sauvegarde, restauration, remise à zéro |
+| `t5_moteur.py` | refus du serveur, garde-fous, courses entre postes |
+| `t6_volume.py` | 19 000 documents : temps d'ouverture et d'enregistrement |
+| `t7_vraie_auth.py` | la vraie bibliothèque de connexion Firebase (serveurs Google simulés), règles `auth != null` |
+| `t8_tout_ouvrir.py` | bons de commande, tous les écrans, impressions et exports avec des données |
+
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6 et t8
+(comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

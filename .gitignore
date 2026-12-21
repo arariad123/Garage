@@ -1,0 +1,9 @@
+essais/node_modules
+essais/srv
+essais/package.json
+essais/package-lock.json
+essais/sortie_*.txt
+essais/*.log
+essais/vue_*.png
+essais/tel_*.png
+essais/__pycache__/
