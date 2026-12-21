@@ -26,6 +26,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t6_volume.py` | 19 000 documents : temps d'ouverture et d'enregistrement |
 | `t7_vraie_auth.py` | la vraie bibliothèque de connexion Firebase (serveurs Google simulés), règles `auth != null` |
 | `t8_tout_ouvrir.py` | bons de commande, tous les écrans, impressions et exports avec des données |
+| `t9_apparence_fiscal.py` | coordonnées fiscales du fournisseur (saisie, recherche, impression), icônes et textes de tous les écrans, largeur des pages sur PC et téléphone, menu selon le rôle, dates, journal de caisse |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6 et t8
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 et t9
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

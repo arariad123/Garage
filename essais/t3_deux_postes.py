@@ -47,13 +47,22 @@ with sync_playwright() as pw:
     remplir_br(a, 10, 100); remplir_br(b, 5, 130)
     S.verifie('les deux postes proposent le même numéro avant d\'enregistrer', a.js("numBR()") == 'BR-0001/26' and b.js("numBR()") == 'BR-0001/26')
     a.vider(); b.vider()
-    pa.evaluate("setTimeout(function(){saveBR('valide')},300)"); pb.evaluate("setTimeout(function(){saveBR('valide')},300)")
-    pa.wait_for_timeout(1500); a.repos(); b.repos()
+    # les deux postes enregistrent à la même milliseconde ; chacun note le numéro qu'il affichait à cet instant
+    top = a.js("Date.now()") + 700
+    for x in (pa, pb): x.evaluate("(top)=>setTimeout(function(){window.__numAvant=numBR();saveBR('valide')},Math.max(0,top-Date.now()))", top)
+    pa.wait_for_timeout(1700); a.repos(); b.repos()
     nums = sorted(json.loads(v)['numero'] for v in base()['logispro']['bonsReception'].values())
     S.verifie('deux BR enregistrés, deux numéros différents', nums == ['BR-0001/26', 'BR-0002/26'], str(nums))
     S.verifie('le compteur vaut 2', base()['logispro']['compteurs']['BR']['a2026'] == 2)
     msgs = [m for _, m in a.dialogues + b.dialogues]
-    S.verifie('le poste arrivé second est prévenu du changement de numéro', sum('ÉTAIT DÉJÀ PRIS' in m for m in msgs) == 1 and any('BR-0002/26' in m and 'DÉJÀ PRIS' in m for m in msgs), str(msgs))
+    # un poste est prévenu si, et seulement si, son numéro a changé entre le clic et l'enregistrement
+    # (si le BR de l'autre poste lui est arrivé juste avant, il affichait déjà le bon numéro : rien à signaler)
+    suivi = []
+    for x, qte in ((a, 10), (b, 5)):
+        final = x.js("(q)=>bonsReception.find(function(r){return r.lignes[0].qte===q;}).numero", qte)
+        suivi.append((x.js("window.__numAvant"), final, any('ÉTAIT DÉJÀ PRIS' in m and final in m for _, m in x.dialogues)))
+    S.verifie('le poste dont le numéro a changé en est prévenu, et lui seul', all(averti == (avant != final) for avant, final, averti in suivi) and sum('ÉTAIT DÉJÀ PRIS' in m for m in msgs) <= 1, str(suivi) + str(msgs))
+    print('     (numéro affiché au clic, numéro obtenu, prévenu) :', suivi)
     S.verifie('les deux postes voient les deux BR', a.js("bonsReception.map(x=>x.numero).sort()") == nums and b.js("bonsReception.map(x=>x.numero).sort()") == nums)
     S.verifie('stock identique sur les deux postes : 15, PMP 110', a.js("[produits[0].stock,produits[0].pmp]") == [15, 110] and b.js("[produits[0].stock,produits[0].pmp]") == [15, 110], str(a.js("[produits[0].stock,produits[0].pmp]")) + str(b.js("[produits[0].stock,produits[0].pmp]")))
     S.verifie('le formulaire suivant propose BR-0003/26 des deux côtés', a.js("numBR()") == 'BR-0003/26' and b.js("numBR()") == 'BR-0003/26')
