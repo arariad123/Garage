@@ -10,6 +10,10 @@ Logis Pro — composants libres utilisés par l'interface
    Les dessins des icônes sont repris dans la feuille de style de index.html.
    Licence ISC, reproduite ci-dessous.
 
+3. SheetJS Community Edition (https://sheetjs.com), version 0.18.5
+   Fichier : lib/xlsx.mini.min.js (export des journaux vers Excel).
+   Licence Apache 2.0 — texte complet dans lib/LICENCE-xlsx.txt.
+
 -----------------------------------------------------------------------------
 
 ISC License

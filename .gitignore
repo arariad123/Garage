@@ -5,5 +5,5 @@ essais/package-lock.json
 essais/sortie_*.txt
 essais/*.log
 essais/vue_*.png
-essais/tel_*.png
+essais/tel_*
 essais/__pycache__/

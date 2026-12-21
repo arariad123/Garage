@@ -8,7 +8,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
     cd essais
     npm install firebase@10.12.2
     mkdir -p srv && cd srv && npm init -y && npm install firebase@7.24.0 firebase-server@1.1.0 && cd ..
-    pip install playwright        # Chrome attendu dans /usr/bin/google-chrome
+    pip install playwright pdfplumber openpyxl     # Chrome attendu dans /usr/bin/google-chrome
 
 ## Lancer
 
@@ -18,6 +18,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `t0_stock.js` | calcul du stock et du PMP, seul |
+| `t0_regles.js` | les règles de la base (`regles-base.json`) contrôlées directement : lecture, démarrage, utilisateurs, tables par rôle, compteurs |
 | `t1_demarrage.py` | connexion, premier compte administrateur, données de départ, toutes les pages |
 | `t2_scenario.py` | parcours complet : fiches, BR, BL, encaissement, facture, avoir, règlement fournisseur, inventaire, devis, caisse, suppressions |
 | `t3_deux_postes.py` | deux postes en même temps : synchronisation, numéros, rôles, coupure de connexion |
@@ -27,6 +28,8 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t7_vraie_auth.py` | la vraie bibliothèque de connexion Firebase (serveurs Google simulés), règles `auth != null` |
 | `t8_tout_ouvrir.py` | bons de commande, tous les écrans, impressions et exports avec des données |
 | `t9_apparence_fiscal.py` | coordonnées fiscales du fournisseur (saisie, recherche, impression), icônes et textes de tous les écrans, largeur des pages sur PC et téléphone, menu selon le rôle, dates, journal de caisse |
+| `t10_timbre_pied_excel.py` | droit de timbre (calcul, facture, encaissement selon le mode, rapports), pied de page sur chaque page imprimée, export Excel lu avec `openpyxl` |
+| `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran, puis tente ce qui lui est interdit |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 et t9
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6 et t8 à t10
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

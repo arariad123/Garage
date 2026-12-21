@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     a.connexion('patron@essai.dz', 'secret1'); a.repos()
     S.verifie('après connexion : logo dans le menu, titre « Tableau de bord », état EN LIGNE', a.js("(function(){var i=document.querySelector('.navbar .brand img');return [!!i&&i.naturalWidth>100,document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent.trim(),document.getElementById('etat-ligne').className];})()") == [True, 'Tableau de bord', 'EN LIGNE', 'etat etat-ok'],
               str(a.js("[document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent,document.getElementById('etat-ligne').className]")))
-    S.verifie('la version affichée est la 1.1', 'Version 1.1' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
+    S.verifie('la version affichée est la 1.2', 'Version 1.2' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
 
     print('2. Fournisseur : coordonnées fiscales')
     a.aller('donnees'); a.js("showDTab('fournisseurs')")
@@ -116,10 +116,10 @@ with sync_playwright() as pw:
     idbc = a.js("bonsCommande[0].id")
     a.ctx.remove_listener('page', a._fenetre)
     with a.ctx.expect_page() as nv: a.js("voirBC(%d)" % idbc)
-    w = nv.value; w.wait_for_timeout(700); bc = w.inner_text('body'); imgs = w.evaluate("[].map.call(document.images,function(i){return [i.complete&&i.naturalWidth>100,i.src.slice(0,22)];})"); w.close()
+    w = nv.value; w.wait_for_timeout(700); bc = w.inner_text('body').replace('\t', ' '); imgs = w.evaluate("[].map.call(document.images,function(i){return [i.complete&&i.naturalWidth>100,i.src.slice(0,22)];})"); w.close()
     a.ctx.on('page', a._fenetre)
     S.verifie('bon de commande imprimé : logo de la société en tête, sans rien télécharger', imgs == [[True, 'data:image/png;base64,']], str(imgs))
-    S.verifie('bon de commande imprimé : société avec RC, NIF, NIS, AI', all(x in bc for x in ['LOGISPRO', 'ZONE INDUSTRIELLE — OUARGLA', 'Tél : 029 00 11 22', 'RC : 30/00-0000001B24', 'NIF : 002430000000001', 'NIS : 002430040000001', 'AI : 30040000001', 'BON DE COMMANDE', 'BC-0001/26']), bc[:500])
+    S.verifie('bon de commande imprimé : société en tête, et en pied de page RC, NIF, N° ART, NIS comme sur le papier à en-tête', all(x in bc for x in ['LOGISPRO', 'ZONE INDUSTRIELLE — OUARGLA', 'Tél : 029 00 11 22', 'BON DE COMMANDE', 'BC-0001/26']) and all(x in bc[bc.index('Signature acheteur'):] for x in ['RC N° 30/00-0000001B24', 'NIF : 002430000000001', 'N° ART : 30040000001', 'NIS : 002430040000001']), bc[-500:])
     S.verifie('bon de commande imprimé : fournisseur avec adresse, téléphone, RC, NIF, NIS, AI et ses 2 champs libres', all(x in bc for x in ['SARL PIÈCES DU SUD', "ZONE D'ACTIVITÉ, OUARGLA", 'Tél : 029 71 22 33', 'RC : 30/00-0123456 B 19', 'NIF : 001930012345678', 'NIS : 001930010099999', 'AI : 30010123456', 'RIB : CPA 004 00123 4000123456 78', 'CONTACT : M. KARIM']), bc[:700])
     S.verifie('bon de commande imprimé : date en jour/mois/année, total et montant en lettres', a.js("fmtD(today())") in bc and '2 600,00' in bc.replace('\u00a0', ' ') and 'DEUX MILLE SIX CENTS DINARS' in bc, bc[-400:])
     a.js("showDTab('produits')"); a.aller('donnees'); a.js("showDTab('produits')"); p.fill('#prod-nom', 'FILTRE À HUILE'); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(200)
@@ -131,9 +131,10 @@ with sync_playwright() as pw:
       bonsReception.push({id:nouvelId(),numero:numBR(),date:today(),fournisseurId:f.id,fournisseurNom:f.nom,refBC:'',tva:19,avecTva:false,notes:'',
         lignes:[{produitId:pr.id,designation:pr.nom,refFab:'',marque:'',categorieId:1,categorieNom:'Pièces',uniteId:1,uniteAbr:'pce',qte:1,pu:700,total:700,impactStock:true}],totalHT:700,totalTVA:0,totalTTC:700,statut:'valide'}); sauvegarder(); }"""); a.repos(400)
     a.fenetres.clear(); a.js("voirBR(bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id)"); p.wait_for_timeout(700)
+    a.fenetres[:] = [x.replace('\t', ' ') for x in a.fenetres]
     S.verifie('bon de réception imprimé : société et coordonnées fiscales du fournisseur', len(a.fenetres) == 1 and all(x in a.fenetres[0] for x in ['LOGISPRO', 'NIF : 002430000000001', 'BON DE RÉCEPTION', 'BR-0001/26', 'SARL PIÈCES DU SUD', 'NIF : 001930012345678', 'AI : 30010123456', 'RIB : CPA 004 00123 4000123456 78']), str(a.fenetres)[:600])
     a.fenetres.clear(); a.js("voirBR(bonsReception.find(function(x){return x.numero==='BR-0002/26';}).id)"); p.wait_for_timeout(700)
-    S.verifie('fournisseur sans numéros fiscaux : le bon s\'imprime sans ligne vide ni « RC : » orphelin', len(a.fenetres) == 1 and 'AUTRE FOURNISSEUR' in a.fenetres[0] and a.fenetres[0].count('RC :') == 1 and a.fenetres[0].count('NIF :') == 1, str(a.fenetres)[:500])
+    S.verifie('fournisseur sans numéros fiscaux : le bon s\'imprime sans ligne vide ni « RC : » orphelin', len(a.fenetres) == 1 and 'AUTRE FOURNISSEUR' in a.fenetres[0] and a.fenetres[0].count('RC :') == 0 and a.fenetres[0].count('RC N°') == 1 and a.fenetres[0].count('NIF :') == 1, str(a.fenetres)[:500])
     # facture : AI et champs libres du client
     a.aller('donnees'); a.js("showDTab('clients')")
     for c, v in {'nom': 'sarl transport du sud', 'email': 'Compta@Transport.DZ', 'rc': '30/00-0987654 b 15', 'nif': '001530098765432', 'nis': '001530010098765', 'art': '30010987654', 'lib1': 'contact', 'val1': 'mme nadia'}.items(): p.fill('#cli-' + c, v)
@@ -142,8 +143,8 @@ with sync_playwright() as pw:
     a.js("""()=>{ var c=clients[0]; factures.push({id:nouvelId(),numero:numFAC(),date:today(),clientId:c.id,clientNom:c.nom,tva:19,avecTva:true,avecRG:false,notes:'',blIds:[],
         lignes:[{designation:'VIDANGE',qte:1,pu:2500,remise:0,total:2500}],totalHT:2500,totalTVA:475,totalTTC:2975,montantPaye:0,paiements:[],statut:'emise'}); sauvegarder(); }"""); a.repos(400)
     a.fenetres.clear(); a.js("voirFAC(factures[0].id)"); p.wait_for_timeout(700)
-    fa = a.fenetres[0] if a.fenetres else ''
-    S.verifie('facture imprimée : « AI » pour la société et le client, champ libre du client', all(x in fa for x in ['FAC-0001/26', 'AI : 30040000001', 'AI: 30010987654', 'CONTACT: MME NADIA', 'NIF: 001530098765432']) and 'ARTICLE' not in fa, fa[:700])
+    fa = a.fenetres[0].replace('\t', ' ') if a.fenetres else ''
+    S.verifie('facture imprimée : « AI » et champ libre du client ; numéros de la société en pied de page', all(x in fa for x in ['FAC-0001/26', 'AI: 30010987654', 'CONTACT: MME NADIA', 'NIF: 001530098765432', 'N° ART : 30040000001', 'RC N° 30/00-0000001B24']) and 'ARTICLE' not in fa, fa[:900])
 
     print('4. Dates et montants')
     S.verifie('fmtD : 2026-12-21 devient 21/12/2026 ; une valeur vide ou autre reste telle quelle', a.js("[fmtD('2026-12-21'),fmtD(''),fmtD(undefined),fmtD('SANS DATE')]") == ['21/12/2026', '', '', 'SANS DATE'])

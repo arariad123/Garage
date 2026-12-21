@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **1.1 du 21/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **1.2 du 21/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -48,6 +48,21 @@ Version en ligne : **1.1 du 21/12/2026** (elle est écrite en bas du menu et sou
   ils s'impriment en tête des bons de commande, des bons de réception et des factures.
   Ils ne sont pas écrits dans ce dépôt, qui est public.
 
+## Droit de timbre (facture payée en espèces)
+
+- Le timbre se calcule tout seul quand une facture est réglée **en espèces** :
+  - à la saisie, en cochant *Paiement en espèces — Ajouter le droit de timbre* ;
+  - ou à l'encaissement, en choisissant le mode *Espèces* : la fenêtre montre le timbre et le montant à encaisser.
+    Avec chèque, virement ou traite, il n'y a pas de timbre (s'il était prévu, il est retiré).
+- Le timbre se décide au **premier** encaissement de la facture ; ensuite il ne change plus.
+- Il se calcule sur ce que le client règle (TTC, moins la retenue de garantie s'il y en a une) et s'ajoute au net à payer.
+  Il n'entre pas dans le chiffre d'affaires. Le rapport *Chiffre d'affaires* donne le timbre perçu par mois.
+- Barème d'origine (code du timbre, article 100, loi de finances 2025) : rien jusqu'à 300 DA ; puis, par tranche de
+  100 DA commencée, 1 DA jusqu'à 30 000 DA, 1,5 DA jusqu'à 100 000 DA, 2 DA au-delà ; minimum 5 DA.
+  Le tarif de la tranche atteinte s'applique à tout le montant (50 000 DA → 750 DA ; 100 000 DA → 1 500 DA).
+- Le barème se règle dans *Paramètres > Entreprise* : à revoir à chaque loi de finances, avec le comptable.
+- Un BL encaissé sans facture ne porte pas de timbre.
+
 ## Apparence
 
 - Couleurs tirées du logo : bleu `#26367F`, rouge `#CD2026`. Menu à gauche, titre de l'écran en haut.
@@ -57,8 +72,12 @@ Version en ligne : **1.1 du 21/12/2026** (elle est écrite en bas du menu et sou
   fournie dans `lib/polices/` ; si elle ne se charge pas, la police du poste prend le relais.
 - Le logo en tête des documents imprimés est intégré à `index.html`. Pour en mettre un autre :
   *Paramètres > Entreprise > Logo de l'entreprise*.
-- Les dates s'affichent en jour/mois/année (`21/12/2026`). Elles restent enregistrées, et exportées
-  vers le tableur, sous la forme `2026-12-21`, qui se trie correctement.
+- Les dates s'affichent en jour/mois/année (`21/12/2026`). Elles restent enregistrées sous la forme `2026-12-21`.
+- **Documents imprimés** : en bas de chaque page, comme sur le papier à en-tête, le RC, le NIF, le N° ART et le NIS
+  de la société (ceux de *Paramètres > Entreprise* ; sans eux, pas de pied de page).
+- **Export Excel** : un vrai fichier `.xlsx` où les dates sont de vraies dates et les montants des nombres ;
+  la bibliothèque d'export est fournie dans `lib/`. Si elle ne se charge pas, l'export sort en `.csv`
+  (point-virgule, virgule décimale), qu'Excel en français ouvre directement.
 
 ## Sauvegarde
 
@@ -82,8 +101,53 @@ Tout est sous `logispro/` :
 | `logispro/utilisateurs/<uid>` | nom, rôle, actif |
 | `logispro/meta` | base initialisée, premier administrateur |
 
-Règles en place : lecture et écriture réservées aux comptes connectés (`auth != null`).
-Les rôles sont appliqués par l'application, pas encore par les règles de la base.
+## Règles de la base : les rôles protégés par Firebase
+
+Le fichier `regles-base.json` contient les règles à mettre dans la console Firebase. Avec elles, ce n'est plus
+seulement le menu de l'application qui limite un rôle : c'est la base elle-même qui refuse.
+
+- **Lire** : un compte connecté et actif lit tout. Un compte désactivé ne lit plus rien. Sans connexion : rien.
+- **Écrire** : l'administrateur partout (réglages, utilisateurs, sauvegarde, restauration, remise à zéro).
+  Les autres rôles, seulement dans les tables de leur travail :
+
+| Table | Créer, modifier, supprimer | Créer et modifier | Créer seulement |
+|---|---|---|---|
+| `categories` | manager | — | — |
+| `unites` | manager | — | — |
+| `services` | manager | — | — |
+| `fournisseurs` | manager | — | — |
+| `clients` | manager, commercial | — | — |
+| `vehicules` | manager, commercial | — | — |
+| `produits` | manager, magasinier | — | — |
+| `comptesCaisse` | manager, caissier | — | — |
+| `bonsCommande` | — | manager, magasinier | — |
+| `bonsReception` | — | manager, magasinier | — |
+| `bonsLivraison` | — | manager, commercial, caissier | — |
+| `devis` | — | manager, commercial | — |
+| `factures` | — | manager, commercial, caissier | — |
+| `avoirs` | — | manager, commercial, caissier | — |
+| `ajustements` | — | — | manager, magasinier |
+| `operationsCaisse` | manager, caissier | — | magasinier, commercial |
+
+  (La lecture seule n'écrit nulle part. « Créer et modifier » : un document numéroté ne s'efface pas, il s'annule.
+  Le caissier écrit dans `bonsLivraison` parce que facturer un BL change son état.)
+- **Numéros** : un compteur n'avance que d'un numéro à la fois, et seulement pour qui peut créer ce document.
+- **Utilisateurs** : un compte crée sa propre fiche à sa première connexion, en lecture seule, et ne peut plus
+  la changer ; seul l'administrateur donne un rôle, désactive ou supprime une fiche.
+
+### Mettre les règles en place
+
+1. Ouvrir `regles-base.json` sur GitHub et copier tout son contenu (bouton *Copy raw file*).
+2. Console Firebase, projet Logispro : *Realtime Database > Règles*.
+3. Garder de côté les règles actuelles (les copier dans le Bloc-notes), pour pouvoir revenir en arrière.
+4. Tout remplacer par le contenu copié, puis *Publier*.
+5. Sur chaque poste : recharger la page (Ctrl + F5). L'indicateur doit afficher « EN LIGNE » ; enregistrer une fiche pour vérifier.
+
+Pour revenir en arrière : remettre les anciennes règles et publier.
+
+    { "rules": { ".read": "auth != null", ".write": "auth != null" } }
+
+Ces règles ont été essayées avec un moteur de règles local (voir `essais/`), rôle par rôle, pas sur les serveurs de Google.
 
 Si plus aucun administrateur ne peut entrer : dans la console Firebase, *Realtime Database*,
 mettre `logispro/utilisateurs/<uid>/role` à `admin`.
@@ -91,8 +155,10 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 ## Limites connues
 
 - Les permissions fines (grille *Paramètres > Permissions*) ne sont appliquées qu'aux exports ;
-  le reste suit le rôle.
-- Le droit de timbre n'est pas encore calculé sur les factures.
+  le reste suit le rôle (menu de l'application, et règles de la base une fois mises en place).
+- Avec les règles par rôle, tout compte actif peut encore **lire** toutes les données.
+- Le timbre ne se partage pas entre un acompte en espèces et un solde par chèque : il est calculé une fois,
+  sur le montant entier, au premier encaissement.
 - Un brouillon prend son numéro dès sa création.
 - Toutes les données sont chargées à l'ouverture. Essayé avec 19 000 documents sans gêne ;
   au-delà de quelques années d'activité, il faudra archiver les exercices clos.
@@ -104,6 +170,8 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 - `index.html` : l'application. Le dernier bloc `<script>` est le moteur (base de données,
   numérotation, stock recalculé).
 - `config.js` : identifiants publics du projet Firebase (ce n'est pas un mot de passe).
-- `lib/` : le logo du menu et de l'écran de connexion (`logo-blanc.png`), les polices
-  (`polices/`), et les licences des composants libres (`LICENCES.txt`, `polices/OFL.txt`).
+- `regles-base.json` : les règles de la base par rôle, à coller dans la console Firebase.
+- `lib/` : le logo du menu et de l'écran de connexion (`logo-blanc.png`), les polices (`polices/`),
+  la bibliothèque d'export Excel (`xlsx.mini.min.js`), et les licences des composants libres
+  (`LICENCES.txt`, `LICENCE-xlsx.txt`, `polices/OFL.txt`).
 - `essais/` : les essais automatiques (voir `essais/LISEZMOI.md`).
