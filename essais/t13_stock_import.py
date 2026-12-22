@@ -207,9 +207,9 @@ with sync_playwright() as pw:
     sv = [d for d in docs('services') if d['nom'] == 'CONTRÔLE CLIMATISEUR']
     S.verifie('un service de l\'aperçu créé entre-temps sur un autre poste n\'est pas ajouté une seconde fois', len(sv) == 1 and sv[0]['prix'] == 900 and a.dernier() == ['1 SERVICE AJOUTÉ.'] and len(docs('services')) == 13, str(a.dernier()) + str(len(docs('services'))))
     a.aller('bl'); a.js("showBLTab('nouveau')"); a.js("addBLLineFromServices()"); p.wait_for_timeout(100)
-    opts = a.js("[].map.call(document.getElementById('bls-svc-id').options,function(o){return o.textContent;}).slice(1)")
+    opts = a.js("[].map.call(document.querySelectorAll('#bls-svc-id-liste .choix-item'),function(o){return o.querySelector('.choix-texte').textContent+(o.querySelector('.choix-note')?' ('+o.querySelector('.choix-note').textContent+')':'');})")
     S.verifie('fenêtre « Choisir un service » du BL : les 13 services, dans l\'ordre alphabétique', [o.split(' (')[0] for o in opts] == ['12', 'CONTRÔLE CLIMATISEUR', 'DIAGNOSTIC AUTO', "ÉQUILIBRAGE DE ROUE 15'' À 19''", 'GRAISSAGE', 'LAVAGE INTÉRIEUR EXTÉRIEUR',
-              'PARALLÉLISME VÉHICULE LÉGER', 'POLISSAGE DES PHARES', 'RABOTAGE CULASSE', 'SERVICE GENIREC', 'SERVICES TÔLERIE', 'SOUDURE ÉCHAPPEMENT', 'VIDANGE AVEC CHANGEMENT DE FILTRE'] and 'LAVAGE INTÉRIEUR EXTÉRIEUR (45min)' in opts, str(opts))
+              'PARALLÉLISME VÉHICULE LÉGER', 'POLISSAGE DES PHARES', 'RABOTAGE CULASSE', 'SERVICE GENIREC', 'SERVICES TÔLERIE', 'SOUDURE ÉCHAPPEMENT', 'VIDANGE AVEC CHANGEMENT DE FILTRE'] and any(o.startswith('LAVAGE INTÉRIEUR EXTÉRIEUR (45 min') for o in opts), str(opts))
     a.js("document.getElementById('modal-bl-svc').remove()")
     S.verifie('aucune erreur de script', not a.erreurs and not b.erreurs, str(a.erreurs[:3] + b.erreurs[:3]))
 

@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     a.aller('bl'); a.js("showBLTab('nouveau')"); p.fill('#bl-client-txt', "o'br"); p.click('#ac-bl-client .ac-item')
     p.fill('#bl-ac-input', 'HUILE'); p.click('#bl-ac-list .ac-item'); p.click('button[onclick="addBLLineFromServices()"] >> nth=0'); p.wait_for_timeout(150)
     sel = a.js("(function(){var m=[].filter.call(document.querySelectorAll('.modal-overlay'),x=>getComputedStyle(x).display!=='none')[0];return m?[m.id,[].map.call(m.querySelectorAll('select,input,button'),e=>e.id||e.getAttribute('onclick')||e.tagName)]:null;})()")
-    p.select_option('#bls-svc-id', index=1); p.click('button[onclick="confirmerAjoutBLService()"]')
+    choix(p, 'bls-svc-id'); p.click('button[onclick="confirmerAjoutBLService()"]')
     p.check('#bl-tva-check'); a.vider(); p.click('button[onclick="saveBL(\'valide\')"]'); a.repos(300)
     S.verifie('BL avec une pièce et une main-d\'œuvre, TVA 19 %', a.js("bonsLivraison.map(b=>[b.numero,b.lignes.length,b.avecTva,b.statut])") == [['BL-0001/26', 2, True, 'valide']], str(a.dialogues))
     S.verifie('la main-d\'œuvre ne touche pas au stock, la pièce oui', a.js("produits.map(x=>x.stock)") == [11, 20])

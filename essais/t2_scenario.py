@@ -147,7 +147,7 @@ with sync_playwright() as pw:
     print('8. Devis -> BL')
     a.aller('devis'); a.js("showDevisTab('nouveau')")
     p.fill('#dv-client-txt', "sarl d'e"); p.click('#ac-dv-client .ac-item')
-    p.click('button[onclick="addDVLineFromCatalogue()"]'); p.select_option('#cat-item', 'p_%d' % idF); p.fill('#cat-qte', '3'); p.fill('#cat-pu', '450'); p.click('button[onclick="confirmerAjoutDVCatalogue()"]')
+    p.click('button[onclick="addDVLineFromCatalogue()"]'); choix(p, 'cat-item', 'p_%d' % idF); p.fill('#cat-qte', '3'); p.fill('#cat-pu', '450'); p.click('button[onclick="confirmerAjoutDVCatalogue()"]')
     a.vider(); p.click('button[onclick="saveDV(\'envoye\')"]'); a.repos(200)
     S.verifie('DEV-0001/26 enregistré', a.js("devis.map(d=>[d.numero,d.statut,d.totalTTC,d.clientNom])") == [['DEV-0001/26', 'envoye', 1350, "SARL D'ESSAI"]], str(a.js("devis.map(d=>[d.numero,d.statut,d.totalTTC,d.clientNom])")))
     dv1 = a.js("devis[0].id")

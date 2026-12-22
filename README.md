@@ -5,13 +5,15 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **1.4 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **1.5 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
 - On entre avec une adresse e-mail et un mot de passe.
 - Un compte se crée dans la console Firebase : *Authentication > Utilisateurs > Ajouter un utilisateur*.
   L'inscription libre est fermée : personne ne peut se créer un compte tout seul.
+  L'administrateur ouvre cette page directement avec le bouton *Ajouter un compte (console Firebase)* de
+  *Paramètres > Utilisateurs* (il faut être connecté à Google avec le compte propriétaire du projet).
 - Le **premier** compte qui se connecte devient **administrateur**. Les suivants arrivent en
   **lecture seule** ; l'administrateur leur donne un rôle dans *Paramètres > Utilisateurs*.
 - Rôles : administrateur, manager, caissier, magasinier, commercial, lecture seule.
@@ -60,12 +62,20 @@ la première colonne de texte. Des colonnes `Prix`, `Durée` et `Description` so
 - Un service qui existe déjà (même désignation) n'est ni doublé ni modifié.
 - L'ancien format `.xls` et les fichiers `.csv` ne sont pas lus : les enregistrer en `.xlsx` depuis Excel.
 
+### Choisir un service ou un produit en tapant
+
+Dans un bon de livraison (*Depuis services*) et dans un devis (*Depuis catalogue*), il n'y a plus de liste déroulante :
+on tape quelques lettres et la liste se réduit (plusieurs mots dans n'importe quel ordre, avec ou sans accents ; un produit
+se trouve aussi par son code, sa référence ou sa marque). Un clic ou la touche Entrée choisit la ligne, le prix se remplit,
+et Entrée dans la quantité ou le prix ajoute la ligne. Dans le bon de livraison, ce qui vient d'être tapé dans la recherche
+du bon sert de premier filtre à l'ouverture de la fenêtre.
+
 ## Stock
 
 - **État du stock** (premier écran) : une ligne par produit, avec la quantité, le PMP, la valeur (quantité × PMP) et les
   trois prix de vente (PMP + le pourcentage du niveau). En haut : nombre de produits, valeur du stock au PMP, ruptures,
   produits sous le minimum.
-  - Recherche sur le code, la désignation, la référence et la marque (plusieurs mots, dans n'importe quel ordre) ;
+  - Recherche sur le code, la désignation, la référence et la marque (plusieurs mots, dans n'importe quel ordre, avec ou sans accents) ;
     filtres par catégorie, marque et état ; tri en cliquant sur un titre de colonne.
   - Pastille de la ligne : verte en stock, orange sous le minimum, rouge en rupture ou en négatif, grise pour un produit
     d'une catégorie sans suivi de stock.

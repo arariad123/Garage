@@ -90,6 +90,12 @@ def fiche(page, prefixe):
         page.click('#' + prefixe + '-nouveau')
     page.wait_for_selector('#fiche-' + prefixe, state='visible', timeout=5000)
 
+def choix(page, champ, valeur=None, texte=None):
+    """Choisit une ligne dans un champ à saisie (celui qui remplace une liste déroulante), comme l'utilisateur :
+    on tape un texte si l'on veut, puis on clique la ligne (la première, ou celle dont la valeur est donnée)."""
+    if texte is not None: page.fill('#%s-txt' % champ, texte)
+    page.click('#%s-liste .choix-item' % champ + ('[data-v="%s"]' % valeur if valeur is not None else '') + ' >> nth=0')
+
 class Suite:
     def __init__(self): self.ok = 0; self.ko = []
     def verifie(self, nom, cond, detail=''):

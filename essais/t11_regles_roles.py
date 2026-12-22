@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     print('5. Le commercial : devis, livraisons, encaissement, facture avec timbre, avoir')
     pc = c.page; idP = c.js("produits[0].id")
     c.aller('devis'); c.js("showDevisTab('nouveau')"); pc.fill('#dv-client-txt', 'client'); pc.click('#ac-dv-client .ac-item')
-    pc.click('button[onclick="addDVLineFromCatalogue()"]'); pc.select_option('#cat-item', 'p_%d' % idP); pc.fill('#cat-qte', '2'); pc.fill('#cat-pu', '900'); pc.click('button[onclick="confirmerAjoutDVCatalogue()"]')
+    pc.click('button[onclick="addDVLineFromCatalogue()"]'); choix(pc, 'cat-item', 'p_%d' % idP); pc.fill('#cat-qte', '2'); pc.fill('#cat-pu', '900'); pc.click('button[onclick="confirmerAjoutDVCatalogue()"]')
     c.vider(); pc.click('button[onclick="saveDV(\'envoye\')"]'); c.repos(300)
     dv1 = c.js("devis[0].id"); c.reponses = [True]; c.js("accepterDV(%d)" % dv1); c.reponses = [True]; c.js("convertirDVenBL(%d)" % dv1); pc.wait_for_timeout(150)
     pc.click('button[onclick="saveBL(\'valide\')"]'); c.repos(350)
