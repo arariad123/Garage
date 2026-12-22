@@ -232,6 +232,7 @@ th[aria-sort]{color:var(--bleu);}
 .choix-vide{padding:18px 12px;text-align:center;font-size:12.5px;color:var(--gris-clair);}
 .choix-compte{font-size:12px;color:var(--gris);}
 a.btn{text-decoration:none;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
 
 /* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
 .import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
@@ -467,14 +468,14 @@ a.btn{text-decoration:none;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.5 — 22/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.6 — 22/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.5 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.6 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -496,7 +497,7 @@ a.btn{text-decoration:none;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.5 — 22/12/2026</div>
+  <div class="nav-pied">Version 1.6 — 22/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -4400,46 +4401,54 @@ function addBLLineLibre(){
   renderBLLines();
 }
 function addBLLineFromStock(){
-  var opts=produits.filter(function(p){return (p.stock||0)>0;}).map(function(p){return '<option value="'+p.id+'">'+p.code+' — '+esc(p.nom)+' (stock: '+(p.stock||0)+')</option>';}).join('');
-  if(!opts){alert('AUCUN PRODUIT EN STOCK.');return;}
-  var html='<div class="modal-overlay" id="modal-bl-stock" style="display:flex;"><div class="modal-box" style="width:500px;"><div class="modal-header"><h3><i class="ic ic-package"></i> CHOISIR UN PRODUIT EN STOCK</h3><button class="modal-close" onclick="document.getElementById(\'modal-bl-stock\').remove()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>';
-  html+='<div class="form-group" style="margin-bottom:12px;"><label>Produit *</label><select id="bls-produit"><option value="">-- CHOISIR --</option>'+opts+'</select></div>';
-  html+='<div class="form-row"><div class="form-group" style="max-width:120px;"><label>Quantité *</label><input type="number" id="bls-qte" value="1" min="0.01" step="any"></div>';
-  html+='<div class="form-group" style="max-width:150px;"><label>Prix unitaire HT *</label><input type="number" id="bls-pu" value="0" min="0" step="any"></div>';
-  html+='<div class="form-group" style="max-width:110px;"><label>Remise (%)</label><input type="number" id="bls-remise" value="0" min="0" max="100" step="any"></div></div>';
+  var els=produits.filter(function(p){return (p.stock||0)>0;}).sort(function(a,b){return cmpTexte(a.nom,b.nom);}).map(function(p){
+    return {v:p.id,texte:p.nom,cle:p.code+' '+(p.refFab||'')+' '+(p.marque||''),note:p.code+' — stock : '+fmtQ(p.stock)};
+  });
+  if(!els.length){alert('AUCUN PRODUIT EN STOCK.');return;}
+  var deja=document.getElementById('modal-bl-stock'); if(deja) deja.remove();
+  /* ce qui vient d'être tapé dans la recherche du bon sert de premier filtre, si cela correspond à un produit en stock */
+  var tape=premierFiltre((document.getElementById('bl-ac-input')||{}).value,els);
+  var entree=' onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmerAjoutBLStock();}"';
+  var html='<div class="modal-overlay" id="modal-bl-stock" style="display:flex;"><div class="modal-box" style="width:560px;"><div class="modal-header"><h3><i class="ic ic-package"></i> CHOISIR UN PRODUIT EN STOCK</h3><button class="modal-close" onclick="document.getElementById(&quot;modal-bl-stock&quot;).remove()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>';
+  html+=champChoix('bls-produit','Produit *','TAPEZ LE NOM, LE CODE OU LA RÉFÉRENCE...');
+  html+='<div class="form-row"><div class="form-group" style="min-width:0;"><label>Quantité *</label><input type="number" id="bls-qte" value="1" min="0.01" step="any"'+entree+'></div>';
+  html+='<div class="form-group" style="min-width:0;"><label>Prix unitaire HT *</label><input type="number" id="bls-pu" value="0" min="0" step="any"'+entree+'></div>';
+  html+='<div class="form-group" style="min-width:0;"><label>Remise (%)</label><input type="number" id="bls-remise" value="0" min="0" max="100" step="any"'+entree+'></div></div>';
   html+='<div style="font-size:12px;color:#26367F;margin-bottom:8px;font-weight:600;" id="bls-prix-info"></div>';
   html+='<div id="bls-net" style="font-size:13px;font-weight:700;color:#178455;margin-bottom:6px;"></div>';
-  html+='<div style="margin-bottom:12px;"><button id="bls-btn-fiche" class="btn btn-secondary btn-sm" onclick=""><i class="ic ic-clipboard-list"></i> FICHE PRODUIT &amp; HISTORIQUE</button></div>';
-  html+='<div class="btn-group"><button class="btn btn-secondary" onclick="document.getElementById(\'modal-bl-stock\').remove()">Annuler</button><button class="btn btn-success" onclick="confirmerAjoutBLStock()"><i class="ic ic-check"></i> Ajouter</button></div></div></div>';
+  html+='<div style="margin-bottom:12px;"><button id="bls-btn-fiche" class="btn btn-secondary btn-sm" disabled><i class="ic ic-clipboard-list"></i> FICHE PRODUIT &amp; HISTORIQUE</button></div>';
+  html+='<div class="btn-group"><button class="btn btn-secondary" onclick="document.getElementById(&quot;modal-bl-stock&quot;).remove()">Annuler</button><button class="btn btn-success" onclick="confirmerAjoutBLStock()"><i class="ic ic-check"></i> Ajouter</button></div></div></div>';
   document.body.insertAdjacentHTML('beforeend',html);
-  document.getElementById('bls-pu').addEventListener('input',function(){
-    var pu=parseFloat(this.value)||0;
-    var rem=parseFloat(document.getElementById('bls-remise').value)||0;
+  var net=function(){
+    var pu=parseFloat(document.getElementById('bls-pu').value)||0, rem=parseFloat(document.getElementById('bls-remise').value)||0;
     document.getElementById('bls-net').textContent='PRIX NET APRÈS REMISE : '+fmtN(pu*(1-rem/100));
-  });
-  document.getElementById('bls-remise').addEventListener('input',function(){
-    var pu=parseFloat(document.getElementById('bls-pu').value)||0;
-    var rem=parseFloat(this.value)||0;
-    document.getElementById('bls-net').textContent='PRIX NET APRÈS REMISE : '+fmtN(pu*(1-rem/100));
-  });
+  };
+  document.getElementById('bls-pu').addEventListener('input',net);
+  document.getElementById('bls-remise').addEventListener('input',net);
   document.getElementById('bls-produit').addEventListener('change',function(){
-    var p=produits.find(function(x){return x.id===parseInt(this.value);},this);
+    var p=produits.find(function(x){return x.id===parseInt(this.value);},this), btnFiche=document.getElementById('bls-btn-fiche');
     if(p){
       var pv=getPrixVente(p);
       document.getElementById('bls-pu').value=pv.niv1||p.pmp||0;
-      document.getElementById('bls-prix-info').innerHTML='<b>PRIX ACHAT (PMP): '+fmtN(p.pmp)+'</b> | '+niveauxLabels.niv1+': '+fmtN(pv.niv1)+' | '+niveauxLabels.niv2+': '+fmtN(pv.niv2)+' | '+niveauxLabels.niv3+': '+fmtN(pv.niv3);
-      document.getElementById('bls-net').textContent='PRIX NET APRÈS REMISE : '+fmtN(pv.niv1||p.pmp||0);
-      var btnFiche=document.getElementById('bls-btn-fiche');
-      if(btnFiche)btnFiche.onclick=function(){voirFicheProduitBL(p.id);};
+      document.getElementById('bls-prix-info').innerHTML='<b>PRIX ACHAT (PMP): '+fmtN(p.pmp)+'</b> | '+esc(niveauxLabels.niv1)+': '+fmtN(pv.niv1)+' | '+esc(niveauxLabels.niv2)+': '+fmtN(pv.niv2)+' | '+esc(niveauxLabels.niv3)+': '+fmtN(pv.niv3);
+      net();
+      if(btnFiche){ btnFiche.disabled=false; btnFiche.onclick=function(){voirFicheProduitBL(p.id);}; }
+    } else {                                   /* le choix est abandonné (on retape un texte) : plus de prix ni de fiche d'un autre produit à l'écran */
+      document.getElementById('bls-prix-info').innerHTML='';
+      document.getElementById('bls-net').textContent='';
+      if(btnFiche){ btnFiche.disabled=true; btnFiche.onclick=null; }
     }
   });
+  choixOuvrir('bls-produit',{elements:els,nom:'produits en stock',vide:'AUCUN PRODUIT EN STOCK NE CORRESPOND',texte:tape,
+    apres:function(){ var q=document.getElementById('bls-qte'); if(q){ q.focus(); q.select(); } },      /* après le choix, le curseur va à la quantité */
+    fermer:function(){ var m=document.getElementById('modal-bl-stock'); if(m) m.remove(); }});
 }
 function confirmerAjoutBLStock(){
   var pId=parseInt(document.getElementById('bls-produit').value)||0;
   var qte=parseFloat(document.getElementById('bls-qte').value)||0;
   var pu=parseFloat(document.getElementById('bls-pu').value)||0;
   var rem=parseFloat(document.getElementById('bls-remise').value)||0;
-  if(!pId){alert('CHOISISSEZ UN PRODUIT.');return;}
+  if(!pId){alert('CHOISISSEZ UN PRODUIT DANS LA LISTE.');var tp=document.getElementById('bls-produit-txt');if(tp)tp.focus();return;}
   if(qte<=0){alert('QUANTITÉ INVALIDE.');return;}
   var p=produits.find(function(x){return x.id===pId;});
   if(!p)return;
@@ -5870,9 +5879,14 @@ function confirmerAjoutBLService(){
 // ============================================================
 function ouvrirInventaire(){
   if(produits.length===0){alert('AUCUN PRODUIT ENREGISTRÉ.');return;}
-  var opts=produits.map(function(p){
-    return '<option value="'+p.id+'">'+p.code+' — '+esc(p.nom)+' (stock actuel: '+(p.stock||0)+')</option>';
-  }).join('');
+  var els=produits.slice().sort(function(a,b){return cmpTexte(a.nom,b.nom);}).map(function(p){
+    return {v:p.id,texte:p.nom,cle:p.code+' '+(p.refFab||'')+' '+(p.marque||''),note:p.code+' — stock : '+fmtQ(p.stock||0)};
+  });
+  var deja=document.getElementById('modal-inventaire'); if(deja) deja.remove();
+  /* ouverte depuis la fiche d'un produit : ce produit est déjà choisi ; depuis l'état du stock : la recherche en cours sert de premier filtre */
+  var vu=function(id){ var e=document.getElementById(id); return !!e&&e.style.display!=='none'; };
+  var surFiche=vu('stk-fiche')?(parseInt((document.getElementById('fiche-prod-select')||{}).value)||0):0;
+  var tape=(!surFiche&&vu('stk-etat'))?premierFiltre((document.getElementById('etat-search')||{}).value,els):'';
   var html='<div class="modal-overlay" id="modal-inventaire" style="display:flex;">'+
     '<div class="modal-box" style="width:520px;">'+
     '<div class="modal-header"><h3><i class="ic ic-wrench"></i> AJUSTEMENT INVENTAIRE</h3>'+
@@ -5880,8 +5894,7 @@ function ouvrirInventaire(){
     '<div style="background:#FFF4E0;border:1px solid #EBD09A;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#8A5200;">'+
     "<i class='ic ic-triangle-alert'></i> AJUSTEMENT: MOUVEMENT DE REGULARISATION + TRACE HISTORIQUE."+
     '</div>'+
-    '<div class="form-group" style="margin-bottom:12px;"><label>PRODUIT *</label>'+
-    '<select id="inv-produit" onchange="onInvProduitChange()"><option value="">-- CHOISIR --</option>'+opts+'</select></div>'+
+    champChoix('inv-produit','PRODUIT *','TAPEZ LE NOM, LE CODE OU LA RÉFÉRENCE...')+
     '<div id="inv-stock-info" style="background:#F7F8FC;border-radius:8px;padding:12px;margin-bottom:12px;display:none;">'+
     '<div style="display:flex;gap:24px;font-size:13px;">'+
     '<div><div style="font-size:11px;color:#5E6683;font-weight:600;">STOCK SYSTÈME</div><div id="inv-stock-sys" style="font-size:18px;font-weight:700;color:#26367F;"></div></div>'+
@@ -5903,6 +5916,11 @@ function ouvrirInventaire(){
     '<button class="btn btn-warning" onclick="confirmerAjustement()"><i class="ic ic-check"></i> VALIDER AJUSTEMENT</button></div>'+
     '</div></div>';
   document.body.insertAdjacentHTML('beforeend',html);
+  document.getElementById('inv-produit').addEventListener('change',onInvProduitChange);
+  choixOuvrir('inv-produit',{elements:els,nom:'produits',vide:'AUCUN PRODUIT NE CORRESPOND',texte:tape,
+    apres:function(){ var r=document.getElementById('inv-stock-reel'); if(r) r.focus(); },                /* après le choix, le curseur va au stock réel constaté */
+    fermer:function(){ var m=document.getElementById('modal-inventaire'); if(m) m.remove(); }});
+  if(surFiche) choixChoisir('inv-produit',surFiche);
 }
 function onInvProduitChange(){
   var pId=parseInt(document.getElementById('inv-produit').value)||0;
@@ -5928,7 +5946,7 @@ function confirmerAjustement(){
   var pId=parseInt(document.getElementById('inv-produit').value)||0;
   var reel=parseFloat(document.getElementById('inv-stock-reel').value);
   var motif=document.getElementById('inv-motif').value;
-  if(!pId){alert('CHOISISSEZ UN PRODUIT.');return;}
+  if(!pId){alert('CHOISISSEZ UN PRODUIT DANS LA LISTE.');var ti=document.getElementById('inv-produit-txt');if(ti)ti.focus();return;}
   if(isNaN(reel)||reel<0){alert('STOCK RÉEL INVALIDE.');return;}
   if(!motif){alert('MOTIF REQUIS.');return;}
   var p=produits.find(function(x){return x.id===pId;});if(!p)return;
@@ -6003,6 +6021,23 @@ function choixPrendre(id,i){
   if(c.apres) c.apres(e);
 }
 function choixClic(ev,id,i){ ev.preventDefault(); choixPrendre(id,i); }
+/* Choisit d'emblée la fiche dont on connaît la valeur (le produit déjà affiché à l'écran, par exemple). */
+function choixChoisir(id,v){
+  var c=CHOIX[id], h=document.getElementById(id), t=document.getElementById(id+'-txt'); if(!c||!h||!t) return false;
+  var e=null;
+  for(var i=0;i<c.elements.length;i++) if(String(c.elements[i].v)===String(v)){ e=c.elements[i]; break; }
+  if(!e) return false;
+  h.value=e.v; t.value=e.texte; c.actif=0;
+  choixDessiner(id); choixSignaler(h);
+  if(c.apres) c.apres(e);
+  return true;
+}
+/* Le texte d'une recherche en cours sert de premier filtre, seulement s'il correspond à au moins une fiche de la liste. */
+function premierFiltre(texte,elements){
+  var mots=sansAccent(texte||'').trim().split(/\s+/).filter(Boolean); if(!mots.length) return '';
+  var trouve=elements.some(function(e){ var h=sansAccent(String(e.texte||'')+' '+String(e.cle||'')); return mots.every(function(m){ return h.indexOf(m)>=0; }); });
+  return trouve?String(texte).trim():'';
+}
 /* le texte est retapé : le choix précédent est abandonné */
 function choixTape(id){
   var c=CHOIX[id], h=document.getElementById(id); if(!c||!h) return;

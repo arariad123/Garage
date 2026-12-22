@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     br1 = m.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
     m.js("showBRTab('journal');showBRJournalTab('dettes')"); m.js("ouvrirReglement(%d)" % br1); pm.fill('#reg-montant', '2000'); pm.select_option('#reg-mode', index=1); pm.select_option('#reg-compte', index=1)
     m.vider(); m.reponses = [True]; pm.click('button[onclick="enregistrerReglement()"]'); m.repos(300)
-    m.aller('stock'); pm.click('button[onclick="ouvrirInventaire()"]'); pm.select_option('#inv-produit', str(m.js("produits[0].id"))); pm.fill('#inv-stock-reel', '9'); pm.select_option('#inv-motif', 'CASSE / PERTE')
+    m.aller('stock'); pm.click('button[onclick="ouvrirInventaire()"]'); choix(pm, 'inv-produit', m.js("produits[0].id")); pm.fill('#inv-stock-reel', '9'); pm.select_option('#inv-motif', 'CASSE / PERTE')
     m.reponses = [True]; pm.click('button[onclick="confirmerAjustement()"]'); m.repos(300)
     ops = docs('operationsCaisse')
     S.verifie('magasinier : règlement fournisseur de 2 000 (sortie de caisse) et ajustement d\'inventaire (stock 9) enregistrés', [o['montant'] for o in ops] == [2000] and len(docs('ajustements')) == 1 and m.js("produits[0].stock") == 9 and [x.get('montantPaye') for x in docs('bonsReception') if x['numero'] == 'BR-0001/26'] == [2000] and pas_de_refus(m), str(m.dialogues))

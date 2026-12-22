@@ -32,7 +32,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran, puis tente ce qui lui est interdit |
 | `t12_fiches.py` | données de base : la liste d'abord, le bouton « Nouveau … », la fenêtre de saisie (ouverture, annulation, clavier), les sept fiches, deux postes en même temps, petits écrans et téléphone |
 | `t13_stock_import.py` | écran Stock : une ligne par produit (quantités, PMP, valeur, prix de vente, états), recherche, filtres, tri, fiche produit avec les tiers, mise à jour entre deux postes, exports, 711 produits, téléphone ; import des services depuis Excel (aperçu, doublons, colonnes prix et durée, fichiers illisibles, deux postes) |
-| `t14_choix_console.py` | choisir un service (bon de livraison) ou un élément du catalogue (devis) en tapant : filtre, clavier, prix automatique, texte repris de la recherche du bon ; bouton d'accès à la console Firebase dans Paramètres > Utilisateurs |
+| `t14_choix_console.py` | choisir en tapant, à la place des listes déroulantes : un service (bon de livraison), un élément du catalogue (devis), un produit en stock (bon de livraison), le produit d'un ajustement d'inventaire : filtre, clavier, prix automatique, texte repris de la recherche en cours ; bouton d'accès à la console Firebase dans Paramètres > Utilisateurs |
 
 `faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t14
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

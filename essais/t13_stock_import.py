@@ -131,7 +131,7 @@ with sync_playwright() as pw:
     S.verifie('un bon de réception validé sur un autre poste met la ligne à jour (quantité 10, PMP 7 800) sans toucher à la recherche en cours',
               nb(l2['P00002']['qte'].replace('pce', '')) == 10 and nb(l2['P00002']['pmp']) == 7800 and nb(l2['P00002']['valeur']) == 78000 and p.input_value('#etat-search') == 'HUILE' and len(l2) == 3, str(l2.get('P00002')))
     p.fill('#etat-search', ''); p.wait_for_timeout(300)
-    p.click('button[onclick="ouvrirInventaire()"]'); p.select_option('#inv-produit', str(a.js("produits.find(function(x){return x.code==='P00008';}).id"))); p.fill('#inv-stock-reel', '4'); p.select_option('#inv-motif', 'INVENTAIRE PHYSIQUE')
+    p.click('button[onclick="ouvrirInventaire()"]'); choix(p, 'inv-produit', a.js("produits.find(function(x){return x.code==='P00008';}).id")); p.fill('#inv-stock-reel', '4'); p.select_option('#inv-motif', 'INVENTAIRE PHYSIQUE')
     a.vider(); a.reponses = [True]; p.click('button[onclick="confirmerAjustement()"]'); a.repos(700)
     l3 = {l['code']: l for l in a.js(LIGNES)}
     S.verifie('un ajustement d\'inventaire met la liste à jour tout seul (4 en stock, plus en rupture)', nb(l3['P00008']['qte'].replace('pce', '')) == 4 and l3['P00008']['etat'] == 'stock' and a.js(TUILES)[2] == '3', str(l3['P00008']))

@@ -64,11 +64,16 @@ la première colonne de texte. Des colonnes `Prix`, `Durée` et `Description` so
 
 ### Choisir un service ou un produit en tapant
 
-Dans un bon de livraison (*Depuis services*) et dans un devis (*Depuis catalogue*), il n'y a plus de liste déroulante :
-on tape quelques lettres et la liste se réduit (plusieurs mots dans n'importe quel ordre, avec ou sans accents ; un produit
-se trouve aussi par son code, sa référence ou sa marque). Un clic ou la touche Entrée choisit la ligne, le prix se remplit,
-et Entrée dans la quantité ou le prix ajoute la ligne. Dans le bon de livraison, ce qui vient d'être tapé dans la recherche
-du bon sert de premier filtre à l'ouverture de la fenêtre.
+Il n'y a plus de liste déroulante pour choisir un service ou un produit. Dans un bon de livraison (*Depuis stock* et
+*Depuis services*), dans un devis (*Depuis catalogue*) et dans *Stock > Ajustement inventaire*, on tape quelques lettres
+et la liste se réduit (plusieurs mots dans n'importe quel ordre, avec ou sans accents ; un produit se trouve aussi par son
+code, sa référence ou sa marque). Chaque ligne de produit rappelle son code et son stock. Un clic ou la touche Entrée
+choisit la ligne, le prix se remplit, et Entrée dans la quantité ou le prix ajoute la ligne.
+
+- *Depuis stock* ne propose que les produits qui ont du stock.
+- Dans le bon de livraison, ce qui vient d'être tapé dans la recherche du bon sert de premier filtre à l'ouverture de la fenêtre.
+- *Ajustement inventaire* ouvert depuis la fiche d'un produit : ce produit est déjà choisi. Ouvert depuis l'état du stock
+  avec une recherche en cours : la fenêtre reprend cette recherche.
 
 ## Stock
 
@@ -85,6 +90,8 @@ du bon sert de premier filtre à l'ouverture de la fenêtre.
   Stock, PMP, dernier prix d'achat, prix de vente, puis tous les mouvements : date, document, tiers (fournisseur du bon de
   réception, client du bon de livraison, motif d'un ajustement), quantité, prix, stock après. Bouton *Imprimer la fiche*.
 - **Mouvements** : l'ancien journal des entrées et sorties, tous produits confondus, avec son export.
+- **Ajustement inventaire** (bouton en haut à droite) : on choisit le produit en tapant, on saisit le stock réel constaté
+  et un motif ; l'écart devient un mouvement de régularisation, visible dans la fiche du produit.
 
 ## Fournisseurs et clients
 

@@ -130,7 +130,7 @@ with sync_playwright() as pw:
     S.verifie('un BR déjà réglé en partie ne s\'annule pas', 'NE PEUT PAS ÊTRE ANNULÉ' in a.dernier()[0] and a.js("bonsReception.find(b=>b.id==%d).statut" % br1) == 'valide')
 
     print('7. Inventaire')
-    a.aller('stock'); p.click('button[onclick="ouvrirInventaire()"]'); p.select_option('#inv-produit', str(idF)); p.fill('#inv-stock-reel', '8'); p.select_option('#inv-motif', 'CASSE / PERTE')
+    a.aller('stock'); p.click('button[onclick="ouvrirInventaire()"]'); choix(p, 'inv-produit', idF); p.fill('#inv-stock-reel', '8'); p.select_option('#inv-motif', 'CASSE / PERTE')
     a.vider(); a.reponses = [True]; p.click('button[onclick="confirmerAjustement()"]'); a.repos(200)
     S.verifie('ajustement : stock 8', a.js("produits.find(x=>x.id==%d).stock" % idF) == 8 and a.js("ajustements.length") == 1)
     a.js("showStockTab('journal')")
