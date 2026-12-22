@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **1.2 du 21/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **1.3 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -34,6 +34,19 @@ Version en ligne : **1.2 du 21/12/2026** (elle est écrite en bas du menu et sou
   prévient avant de valider et le signale sur l'accueil.
 - Un document numéroté ne se supprime pas : il s'annule (BR, BL) ou se corrige par un avoir (facture).
 - Une fiche utilisée (produit, client, fournisseur, catégorie, unité, compte) ne se supprime pas.
+
+## Données de base : la liste d'abord
+
+Catégories, unités, fournisseurs, clients, produits, services et véhicules se présentent de la même façon.
+
+- L'écran montre la **liste** et la recherche. Le bouton **Nouveau …** (en haut à droite de la liste) ouvre la fiche
+  dans une fenêtre ; le crayon d'une ligne ouvre la même fenêtre pour modifier.
+- **Enregistrer** referme la fenêtre et la ligne apparaît dans la liste. **Annuler**, la croix et la touche Échap
+  referment sans enregistrer ; si quelque chose a été saisi, l'application demande d'abord confirmation.
+- Sur téléphone, la fenêtre prend toute la largeur ; une fiche longue défile et les boutons restent en bas.
+- Tant qu'une fenêtre est ouverte, la liste derrière n'est pas redessinée : ce que font les autres postes apparaît
+  à la fermeture. Si la fiche en cours de modification a été supprimée sur un autre poste, l'application le dit
+  au lieu d'enregistrer.
 
 ## Fournisseurs et clients
 
@@ -147,7 +160,9 @@ Pour revenir en arrière : remettre les anciennes règles et publier.
 
     { "rules": { ".read": "auth != null", ".write": "auth != null" } }
 
-Ces règles ont été essayées avec un moteur de règles local (voir `essais/`), rôle par rôle, pas sur les serveurs de Google.
+Ces règles ont été essayées avec un moteur de règles local (voir `essais/`), rôle par rôle. Elles sont en place sur la base
+en ligne depuis le 22/12/2026 : vérifié avec le compte administrateur (lecture et écriture). Les autres rôles n'ont pas
+encore été vérifiés sur la base en ligne.
 
 Si plus aucun administrateur ne peut entrer : dans la console Firebase, *Realtime Database*,
 mettre `logispro/utilisateurs/<uid>/role` à `admin`.

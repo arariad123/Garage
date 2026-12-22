@@ -64,12 +64,13 @@ with sync_playwright() as pw:
     a.connexion('patron@essai.dz', 'secret1'); a.repos()
     S.verifie('après connexion : logo dans le menu, titre « Tableau de bord », état EN LIGNE', a.js("(function(){var i=document.querySelector('.navbar .brand img');return [!!i&&i.naturalWidth>100,document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent.trim(),document.getElementById('etat-ligne').className];})()") == [True, 'Tableau de bord', 'EN LIGNE', 'etat etat-ok'],
               str(a.js("[document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent,document.getElementById('etat-ligne').className]")))
-    S.verifie('la version affichée est la 1.2', 'Version 1.2' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
+    S.verifie('la version affichée est la 1.3', 'Version 1.3' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
 
     print('2. Fournisseur : coordonnées fiscales')
     a.aller('donnees'); a.js("showDTab('fournisseurs')")
     champs = {'nom': 'sarl pièces du sud', 'tel': '029 71 22 33', 'adresse': "zone d'activité, ouargla", 'email': 'Contact@Pieces-Sud.DZ', 'rc': '30/00-0123456 b 19', 'nif': '001930012345678',
               'nis': '001930010012345', 'art': '30010123456', 'lib1': 'rib', 'val1': 'cpa 004 00123 4000123456 78', 'lib2': 'contact', 'val2': 'm. karim'}
+    fiche(p, 'four')
     for c, v in champs.items(): p.fill('#four-' + c, v)
     S.verifie('les 4 champs fiscaux et les 2 champs libres sont visibles dans la fiche', all(p.is_visible('#four-' + c) for c in ['rc', 'nif', 'nis', 'art', 'lib1', 'val1', 'lib2', 'val2']))
     S.verifie('saisie mise en majuscules, sauf l\'adresse e-mail', p.input_value('#four-rc') == '30/00-0123456 B 19' and p.input_value('#four-email') == 'Contact@Pieces-Sud.DZ', p.input_value('#four-rc') + ' | ' + p.input_value('#four-email'))
@@ -78,10 +79,10 @@ with sync_playwright() as pw:
                'nis': '001930010012345', 'art': '30010123456', 'lib1': 'RIB', 'val1': 'CPA 004 00123 4000123456 78', 'lib2': 'CONTACT', 'val2': 'M. KARIM'}
     f = docs(base()['logispro'], 'fournisseurs')
     S.verifie('fournisseur enregistré en ligne avec ses 12 champs', len(f) == 1 and {k: f[0].get(k) for k in attendu} == attendu, str(f))
-    S.verifie('après enregistrement la fiche est vidée', all(p.input_value('#four-' + c) == '' for c in champs) and p.input_value('#four-id') == '')
+    S.verifie('après enregistrement la fenêtre se referme et la fiche est vidée', not p.is_visible('#fiche-four') and all(p.input_value('#four-' + c) == '' for c in champs) and p.input_value('#four-id') == '')
     ligne = p.inner_text('#four-list')
     S.verifie('la liste montre le RC, le NIF et l\'e-mail en minuscules', '30/00-0123456 B 19' in ligne and '001930012345678' in ligne and 'contact@pieces-sud.dz' in ligne, ligne)
-    p.fill('#four-nom', 'autre fournisseur'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
+    fiche(p, 'four'); p.fill('#four-nom', 'autre fournisseur'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
     S.verifie('un fournisseur sans numéros fiscaux s\'enregistre aussi', a.js("fournisseurs.length") == 2 and a.js("fournisseurs[1].nif") == '')
     res = {}
     for cle, q in [('nif', '0019300123'), ('rc', '0123456 b'), ('nis', '0010012345'), ('ai', '30010123'), ('rien', 'zzz')]:
@@ -95,11 +96,11 @@ with sync_playwright() as pw:
     a.vider(); p.fill('#four-nis', '001930010099999'); p.click('button[onclick="saveFournisseur()"]'); a.repos(300)
     f = [d for d in docs(base()['logispro'], 'fournisseurs') if d['id'] == idF]
     S.verifie('modification enregistrée, même fiche, sans fausse alerte sur son propre NIF', len(f) == 1 and f[0]['nis'] == '001930010099999' and f[0]['nif'] == '001930012345678' and a.js("fournisseurs.length") == 2 and not a.dialogues, str(a.dialogues))
-    a.vider(); a.reponses = [False]; p.fill('#four-nom', 'copie du sud'); p.fill('#four-nif', '0019 3001 2345 678'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
+    a.vider(); a.reponses = [False]; fiche(p, 'four'); p.fill('#four-nom', 'copie du sud'); p.fill('#four-nif', '0019 3001 2345 678'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
     S.verifie('même NIF (écrit avec des espaces) qu\'un autre fournisseur : question posée, refus = rien n\'est créé', a.js("fournisseurs.length") == 2 and any('CE NIF EST DÉJÀ' in m and 'SARL PIÈCES DU SUD' in m for _, m in a.dialogues) and p.input_value('#four-nom') == 'COPIE DU SUD', str(a.dialogues))
     a.vider(); a.reponses = [True]; p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
     S.verifie('même NIF accepté volontairement : le fournisseur est créé', a.js("fournisseurs.length") == 3)
-    p.fill('#four-nom', 'ets <b>gras</b> & fils'); p.fill('#four-rc', '<img src=x onerror=alert(1)>'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
+    fiche(p, 'four'); p.fill('#four-nom', 'ets <b>gras</b> & fils'); p.fill('#four-rc', '<img src=x onerror=alert(1)>'); p.click('button[onclick="saveFournisseur()"]'); a.repos(200)
     S.verifie('des signes < > & dans le nom ou le RC s\'affichent tels quels (aucune balise créée)', a.js("document.querySelectorAll('#four-list b, #four-list img').length") == 0 and '<IMG SRC=X ONERROR=ALERT(1)>' in p.inner_text('#four-list'), p.inner_text('#four-list')[-200:])
     b = Poste(nav, 'B').ouvrir().connexion('caisse@essai.dz', 'secret3'); b.repos()
     S.verifie('un second poste reçoit les numéros fiscaux sans recharger', b.js("(function(){var f=fournisseurs.find(function(x){return x.nom==='SARL PIÈCES DU SUD';});return f?[f.rc,f.nif,f.nis,f.art,f.lib1,f.val1]:null;})()") == ['30/00-0123456 B 19', '001930012345678', '001930010099999', '30010123456', 'RIB', 'CPA 004 00123 4000123456 78'])
@@ -122,7 +123,7 @@ with sync_playwright() as pw:
     S.verifie('bon de commande imprimé : société en tête, et en pied de page RC, NIF, N° ART, NIS comme sur le papier à en-tête', all(x in bc for x in ['LOGISPRO', 'ZONE INDUSTRIELLE — OUARGLA', 'Tél : 029 00 11 22', 'BON DE COMMANDE', 'BC-0001/26']) and all(x in bc[bc.index('Signature acheteur'):] for x in ['RC N° 30/00-0000001B24', 'NIF : 002430000000001', 'N° ART : 30040000001', 'NIS : 002430040000001']), bc[-500:])
     S.verifie('bon de commande imprimé : fournisseur avec adresse, téléphone, RC, NIF, NIS, AI et ses 2 champs libres', all(x in bc for x in ['SARL PIÈCES DU SUD', "ZONE D'ACTIVITÉ, OUARGLA", 'Tél : 029 71 22 33', 'RC : 30/00-0123456 B 19', 'NIF : 001930012345678', 'NIS : 001930010099999', 'AI : 30010123456', 'RIB : CPA 004 00123 4000123456 78', 'CONTACT : M. KARIM']), bc[:700])
     S.verifie('bon de commande imprimé : date en jour/mois/année, total et montant en lettres', a.js("fmtD(today())") in bc and '2 600,00' in bc.replace('\u00a0', ' ') and 'DEUX MILLE SIX CENTS DINARS' in bc, bc[-400:])
-    a.js("showDTab('produits')"); a.aller('donnees'); a.js("showDTab('produits')"); p.fill('#prod-nom', 'FILTRE À HUILE'); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(200)
+    a.js("showDTab('produits')"); a.aller('donnees'); a.js("showDTab('produits')"); fiche(p, 'prod'); p.fill('#prod-nom', 'FILTRE À HUILE'); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(200)
     a.js("""()=>{ var dt=today(), pr=produits[0];
       function br(f){ bonsReception.push({id:nouvelId(),numero:numBR(),date:dt,fournisseurId:f.id,fournisseurNom:f.nom,refBC:'',tva:19,avecTva:true,notes:'',
         lignes:[{produitId:pr.id,designation:pr.nom,refFab:'',marque:'',categorieId:1,categorieNom:'Pièces',uniteId:1,uniteAbr:'pce',qte:4,pu:650,total:2600,impactStock:true}],totalHT:2600,totalTVA:494,totalTTC:3094,statut:'valide'}); }
@@ -137,7 +138,7 @@ with sync_playwright() as pw:
     S.verifie('fournisseur sans numéros fiscaux : le bon s\'imprime sans ligne vide ni « RC : » orphelin', len(a.fenetres) == 1 and 'AUTRE FOURNISSEUR' in a.fenetres[0] and a.fenetres[0].count('RC :') == 0 and a.fenetres[0].count('RC N°') == 1 and a.fenetres[0].count('NIF :') == 1, str(a.fenetres)[:500])
     # facture : AI et champs libres du client
     a.aller('donnees'); a.js("showDTab('clients')")
-    for c, v in {'nom': 'sarl transport du sud', 'email': 'Compta@Transport.DZ', 'rc': '30/00-0987654 b 15', 'nif': '001530098765432', 'nis': '001530010098765', 'art': '30010987654', 'lib1': 'contact', 'val1': 'mme nadia'}.items(): p.fill('#cli-' + c, v)
+    for c, v in {'nom': 'sarl transport du sud', 'email': 'Compta@Transport.DZ', 'rc': '30/00-0987654 b 15', 'nif': '001530098765432', 'nis': '001530010098765', 'art': '30010987654', 'lib1': 'contact', 'val1': 'mme nadia'}.items(): fiche(p, 'cli'); p.fill('#cli-' + c, v)
     p.click('button[onclick="saveClient()"]'); a.repos(200)
     S.verifie('client : e-mail gardé en minuscules', a.js("clients[0].email") == 'compta@transport.dz' and 'compta@transport.dz' in p.inner_text('#cli-list'), str(a.js("clients[0].email")))
     a.js("""()=>{ var c=clients[0]; factures.push({id:nouvelId(),numero:numFAC(),date:today(),clientId:c.id,clientNom:c.nom,tva:19,avecTva:true,avecRG:false,notes:'',blIds:[],

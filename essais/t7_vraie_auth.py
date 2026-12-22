@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     b = base()['logispro']
     S.verifie('connexion réussie : l\'application s\'ouvre et écrit dans la base protégée', p.is_visible('#page-dashboard') and b['utilisateurs']['uidRiad']['role'] == 'admin' and b['utilisateurs']['uidRiad']['login'] == 'riad@essai.dz' and len(b['categories']) == 6, json.dumps(b.get('utilisateurs')))
     S.verifie('indicateur en ligne', 'EN LIGNE' in p.inner_text('#etat-ligne'))
-    a.aller('donnees'); a.js("showDTab('clients')"); p.fill('#cli-nom', 'CLIENT AVEC VRAIE CONNEXION'); p.click('button[onclick="saveClient()"]'); a.repos(300)
+    a.aller('donnees'); a.js("showDTab('clients')"); fiche(p, 'cli'); p.fill('#cli-nom', 'CLIENT AVEC VRAIE CONNEXION'); p.click('button[onclick="saveClient()"]'); a.repos(300)
     S.verifie('enregistrement accepté avec le jeton de connexion', len(base()['logispro'].get('clients', {})) == 1)
     p.reload(); p.wait_for_selector('#login-overlay', state='hidden', timeout=15000); a.repos(300)
     S.verifie('rechargement de la page : la session est gardée, pas besoin de se reconnecter', a.js("sessionUser.login") == 'riad@essai.dz' and a.js("clients.length") == 1)

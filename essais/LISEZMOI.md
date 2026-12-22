@@ -30,6 +30,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t9_apparence_fiscal.py` | coordonnées fiscales du fournisseur (saisie, recherche, impression), icônes et textes de tous les écrans, largeur des pages sur PC et téléphone, menu selon le rôle, dates, journal de caisse |
 | `t10_timbre_pied_excel.py` | droit de timbre (calcul, facture, encaissement selon le mode, rapports), pied de page sur chaque page imprimée, export Excel lu avec `openpyxl` |
 | `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran, puis tente ce qui lui est interdit |
+| `t12_fiches.py` | données de base : la liste d'abord, le bouton « Nouveau … », la fenêtre de saisie (ouverture, annulation, clavier), les sept fiches, deux postes en même temps, petits écrans et téléphone |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6 et t8 à t10
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

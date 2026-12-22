@@ -29,11 +29,11 @@ with sync_playwright() as pw:
 
     print('2. Ce que fait un poste arrive sur l\'autre')
     b.aller('donnees'); b.js("showDTab('fournisseurs')")
-    a.aller('donnees'); a.js("showDTab('fournisseurs')"); pa.fill('#four-nom', 'FOURNISSEUR NORD'); pa.click('button[onclick="saveFournisseur()"]')
-    a.js("showDTab('produits')"); pa.fill('#prod-nom', 'BOUGIE NGK'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(600)
+    a.aller('donnees'); a.js("showDTab('fournisseurs')"); fiche(pa, 'four'); pa.fill('#four-nom', 'FOURNISSEUR NORD'); pa.click('button[onclick="saveFournisseur()"]')
+    a.js("showDTab('produits')"); fiche(pa, 'prod'); pa.fill('#prod-nom', 'BOUGIE NGK'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(600)
     S.verifie('le fournisseur créé par A apparaît dans la liste ouverte chez B', 'FOURNISSEUR NORD' in pb.inner_text('#four-list'), pb.inner_text('#four-list'))
     S.verifie('le produit créé par A existe chez B', b.js("produits.map(p=>p.code+' '+p.nom)") == ['P00001 BOUGIE NGK'])
-    b.js("showDTab('clients')"); pb.fill('#cli-nom', 'CLIENT DE B'); pb.click('button[onclick="saveClient()"]'); b.repos(600)
+    b.js("showDTab('clients')"); fiche(pb, 'cli'); pb.fill('#cli-nom', 'CLIENT DE B'); pb.click('button[onclick="saveClient()"]'); b.repos(600)
     S.verifie('le client créé par B existe chez A', a.js("clients.map(c=>c.nom)") == ['CLIENT DE B'])
     # deux modifications en même temps sur deux fiches différentes : aucune n'écrase l'autre
     idFour, idCli = a.js("fournisseurs[0].id"), a.js("clients[0].id")
@@ -78,10 +78,11 @@ with sync_playwright() as pw:
     a.aller('stock'); a.js("showStockTab('journal')")
     S.verifie('journal de stock de A : 2 entrées et 1 sortie', pa.locator('#stk-list tr').count() == 3)
     # A est en train de taper dans un formulaire : son écran ne doit pas être redessiné sous ses doigts
-    a.aller('donnees'); a.js("showDTab('clients')"); pa.fill('#cli-nom', 'EN COURS DE SAISIE'); pa.focus('#cli-nom')
-    b.aller('donnees'); b.js("showDTab('clients')"); pb.fill('#cli-nom', 'AUTRE CLIENT DE B'); pb.click('button[onclick="saveClient()"]'); b.repos(900)
+    a.aller('donnees'); a.js("showDTab('clients')"); fiche(pa, 'cli'); pa.fill('#cli-nom', 'EN COURS DE SAISIE'); pa.focus('#cli-nom')
+    b.aller('donnees'); b.js("showDTab('clients')"); fiche(pb, 'cli'); pb.fill('#cli-nom', 'AUTRE CLIENT DE B'); pb.click('button[onclick="saveClient()"]'); b.repos(900)
     S.verifie('pendant une saisie chez A, le champ n\'est pas vidé par l\'arrivée d\'une nouveauté', pa.input_value('#cli-nom') == 'EN COURS DE SAISIE' and a.js("clients.length") == 2)
-    pa.click('button[onclick="resetCliForm()"]')
+    pa.click('#fiche-cli .fiche-pied .btn-secondary'); pa.wait_for_timeout(100)
+    S.verifie('« Annuler » demande confirmation quand une saisie est commencée, puis referme la fenêtre', any('FERMER SANS ENREGISTRER' in m for m in a.dernier()) and not pa.is_visible('#fiche-cli') and pa.input_value('#cli-nom') == '', str(a.dernier()))
 
     print('5. Suppression et désactivation')
     idc = a.js("clients.find(c=>c.nom==='AUTRE CLIENT DE B').id")
@@ -102,7 +103,7 @@ with sync_playwright() as pw:
     a.aller('donnees'); a.js("showDTab('clients')")
     http('/__coupe'); pa.wait_for_timeout(1200)
     S.verifie('coupure : l\'indicateur passe à « hors ligne »', 'HORS LIGNE' in pa.inner_text('#etat-ligne'), pa.inner_text('#etat-ligne'))
-    pa.fill('#cli-nom', 'CLIENT PENDANT LA COUPURE'); pa.click('button[onclick="saveClient()"]')     # dans les 4 secondes de grâce
+    fiche(pa, 'cli'); pa.fill('#cli-nom', 'CLIENT PENDANT LA COUPURE'); pa.click('button[onclick="saveClient()"]')     # dans les 4 secondes de grâce
     S.verifie('une modification faite juste à la coupure reste en attente', a.js("MOTEUR.enAttente()") > 0)
     pa.wait_for_timeout(4200)
     S.verifie('après 4 secondes : une fenêtre bloque l\'écran', a.js("getComputedStyle(document.getElementById('voile-hors-ligne')).display") == 'flex')

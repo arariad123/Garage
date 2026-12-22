@@ -10,17 +10,17 @@ with sync_playwright() as pw:
     nav = navigateur(pw)
     a = Poste(nav, 'A').ouvrir().connexion('patron@essai.dz', 'secret1'); a.repos()
     pa = a.page
-    a.aller('donnees'); a.js("showDTab('fournisseurs')"); pa.fill('#four-nom', 'FOUR A'); pa.click('button[onclick="saveFournisseur()"]')
-    a.js("showDTab('produits')"); pa.fill('#prod-nom', 'AMORTISSEUR'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(300)
+    a.aller('donnees'); a.js("showDTab('fournisseurs')"); fiche(pa, 'four'); pa.fill('#four-nom', 'FOUR A'); pa.click('button[onclick="saveFournisseur()"]')
+    a.js("showDTab('produits')"); fiche(pa, 'prod'); pa.fill('#prod-nom', 'AMORTISSEUR'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(300)
 
     print('1. Le serveur refuse un enregistrement')
     http('/__regles', json.dumps(sauf('clients')))
-    a.js("showDTab('clients')"); pa.fill('#cli-nom', 'CLIENT REFUSÉ'); a.vider(); pa.click('button[onclick="saveClient()"]'); pa.wait_for_timeout(900)
+    a.js("showDTab('clients')"); fiche(pa, 'cli'); pa.fill('#cli-nom', 'CLIENT REFUSÉ'); a.vider(); pa.click('button[onclick="saveClient()"]'); pa.wait_for_timeout(900)
     S.verifie('refus : l\'utilisateur est prévenu', any('REFUSÉ PAR LE SERVEUR' in m for _, m in a.dialogues), str(a.dialogues))
     S.verifie('refus : la fiche non enregistrée disparaît de l\'écran', a.js("clients.length") == 0 and 'CLIENT REFUSÉ' not in pa.inner_text('#cli-list') and 'clients' not in base()['logispro'], pa.inner_text('#cli-list'))
     S.verifie('refus : plus rien en attente', a.js("MOTEUR.enAttente()") == 0)
     http('/__regles', json.dumps(OUVERT))
-    pa.fill('#cli-nom', 'CLIENT ACCEPTÉ'); pa.click('button[onclick="saveClient()"]'); a.repos(300)
+    fiche(pa, 'cli'); pa.fill('#cli-nom', 'CLIENT ACCEPTÉ'); pa.click('button[onclick="saveClient()"]'); a.repos(300)
     S.verifie('après le retour des droits, l\'enregistrement repasse', len(base()['logispro'].get('clients', {})) == 1)
     # refus sur une modification : l'ancienne valeur revient
     idc = a.js("clients[0].id"); http('/__regles', json.dumps(sauf('clients')))
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     b = Poste(nav, 'B').ouvrir().connexion('magasin@essai.dz', 'secret2'); b.repos(); pb = b.page
     a.js("(function(){var u=utilisateurs.find(x=>x.uid==='uidMagasin');u.role='manager';MOTEUR.ecrireProfil(u);})()"); a.repos(500)
     for x, nom in ((a, 'DISQUE DE FREIN'), (b, 'ROTULE')):
-        x.aller('donnees'); x.js("showDTab('produits')"); x.page.fill('#prod-nom', nom); x.page.select_option('#prod-cat', '1'); x.page.select_option('#prod-unite', '1')
+        x.aller('donnees'); x.js("showDTab('produits')"); fiche(x.page, 'prod'); x.page.fill('#prod-nom', nom); x.page.select_option('#prod-cat', '1'); x.page.select_option('#prod-unite', '1')
     a.vider(); b.vider(); pa.evaluate("setTimeout(saveProduit,300)"); pb.evaluate("setTimeout(saveProduit,300)"); pa.wait_for_timeout(1500); a.repos(); b.repos()
     codes = sorted(json.loads(v)['code'] for v in base()['logispro']['produits'].values())
     S.verifie('codes produit tous différents', codes == ['P00001', 'P00002', 'P00003'], str(codes))

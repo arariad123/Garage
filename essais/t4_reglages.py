@@ -43,9 +43,9 @@ with sync_playwright() as pw:
     S.verifie('un non-administrateur ne peut pas changer les informations de l\'entreprise', any('ADMINISTRATEUR' in m for _, m in b.dialogues))
 
     print('3. Données puis exercices')
-    a.aller('donnees'); a.js("showDTab('fournisseurs')"); pa.fill('#four-nom', 'FOUR A'); pa.click('button[onclick="saveFournisseur()"]')
-    a.js("showDTab('clients')"); pa.fill('#cli-nom', 'CLIENT A'); pa.click('button[onclick="saveClient()"]')
-    a.js("showDTab('produits')"); pa.fill('#prod-nom', 'COURROIE'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(300)
+    a.aller('donnees'); a.js("showDTab('fournisseurs')"); fiche(pa, 'four'); pa.fill('#four-nom', 'FOUR A'); pa.click('button[onclick="saveFournisseur()"]')
+    a.js("showDTab('clients')"); fiche(pa, 'cli'); pa.fill('#cli-nom', 'CLIENT A'); pa.click('button[onclick="saveClient()"]')
+    a.js("showDTab('produits')"); fiche(pa, 'prod'); pa.fill('#prod-nom', 'COURROIE'); pa.select_option('#prod-cat', '1'); pa.select_option('#prod-unite', '1'); pa.click('button[onclick="saveProduit()"]'); a.repos(300)
     def br(qte, pu):
         a.aller('br'); a.js("showBRTab('nouveau')"); pa.fill('#br-fournisseur-txt', 'four'); pa.click('#ac-br-fournisseur .ac-item'); pa.fill('#br-rech-des', 'COURROIE'); pa.click('#br-rech-resultats > div')
         n = pa.locator('#br-lines-container input[type=number]'); n.nth(0).fill(str(qte)); n.nth(0).dispatch_event('change')
@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     etat = "JSON.stringify([clients.map(c=>c.nom),bonsReception.map(x=>x.numero),produits.map(x=>[x.code,x.stock,x.pmp]),exercices.length,paramsEntreprise.nom])"
     avant = a.js(etat)
     # on continue à travailler après la sauvegarde
-    a.aller('donnees'); a.js("showDTab('clients')"); pa.fill('#cli-nom', 'CLIENT APRÈS SAUVEGARDE'); pa.click('button[onclick="saveClient()"]'); br(5, 400)
+    a.aller('donnees'); a.js("showDTab('clients')"); fiche(pa, 'cli'); pa.fill('#cli-nom', 'CLIENT APRÈS SAUVEGARDE'); pa.click('button[onclick="saveClient()"]'); br(5, 400)
     S.verifie('travail après la sauvegarde : 2 BR, stock 15', a.js("[bonsReception.length,produits[0].stock,clients.length]") == [2, 15, 2])
     # fichier d'un autre format : refusé
     open('/tmp/ancien.json', 'w').write(json.dumps({'logispro_v2': {'produits': []}}))

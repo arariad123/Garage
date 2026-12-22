@@ -182,6 +182,19 @@ td .btn-group{flex-wrap:nowrap;}
 .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gris);line-height:1;padding:4px;}
 .modal-close:hover{color:var(--rouge);}
 
+/* ── FICHES DES DONNÉES DE BASE : la liste d'abord, la saisie dans une fenêtre ── */
+.tete-liste{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--trait-clair);}
+.tete-liste .card-title{margin:0;padding:0;border:0;}
+.filters .form-group.recherche{flex:1 1 240px;max-width:420px;}
+.fiche .modal-box{display:flex;flex-direction:column;padding:0;overflow:hidden;}
+.fiche .modal-box:focus{outline:none;}
+.fiche .modal-header{flex:none;margin:0;padding:15px 22px;border-bottom:1px solid var(--trait);}
+.fiche .modal-header h3{font-family:var(--police-large);font-weight:800;font-size:17px;color:var(--bleu);}
+.fiche-corps{flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 22px 8px;}
+.fiche-pied{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:13px 22px;border-top:1px solid var(--trait);background:var(--fond-2);}
+.fiche-pied .btn{min-width:124px;}
+.fiche-info{margin-right:auto;font-size:12.5px;font-weight:600;color:var(--gris);}
+
 /* ── CONNEXION ── */
 #login-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;background:var(--papier);}
 .login-marque{position:relative;flex:0 0 46%;background:var(--bleu);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:6vw;overflow:hidden;}
@@ -259,6 +272,15 @@ td .btn-group{flex-wrap:nowrap;}
   .form-row{flex-direction:column;}
   .form-group{min-width:0;}
   .totaux-box{width:100%;}
+  /* téléphone : la fiche prend toute la largeur, en haut de l'écran ; elle défile si elle est longue */
+  .fiche{padding:0;align-items:flex-start;}
+  .fiche .modal-box{width:100%!important;max-width:100%;max-height:100%;border-radius:0;}
+  .fiche .modal-header{padding:12px 14px;}
+  .fiche .modal-close{padding:8px;margin:-8px -6px -8px 0;}
+  .fiche-corps{padding:14px 14px 2px;}
+  .fiche-pied{padding:11px 14px;}
+  .fiche-pied .btn{flex:1;min-height:42px;}
+  .fiche-info{flex:1 0 100%;margin:0;}
   .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .stat-card .val{font-size:18px;}
   #boite-erreur{left:12px;right:12px;}
@@ -384,14 +406,14 @@ td .btn-group{flex-wrap:nowrap;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.2 — 21/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.3 — 22/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.2 — 21/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.3 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -413,7 +435,7 @@ td .btn-group{flex-wrap:nowrap;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.2 — 21/12/2026</div>
+  <div class="nav-pied">Version 1.3 — 22/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -574,23 +596,35 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- CATÉGORIES -->
   <div id="dsec-categories">
     <div class="card">
-      <div class="card-title">Catégories de produits</div>
-      <div class="filters" style="margin-bottom:12px;">
-        <div class="form-group"><label>Recherche</label><input id="cat-search" placeholder="NOM CATÉGORIE..." oninput="renderCategories()"></div>
+      <div class="tete-liste">
+        <div class="card-title">Catégories de produits</div>
+        <button class="btn btn-primary" id="cat-nouveau" onclick="nouvelleFiche('cat')"><i class="ic ic-plus"></i> Nouvelle catégorie</button>
+      </div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="cat-search">Recherche</label><input id="cat-search" placeholder="NOM CATÉGORIE..." oninput="renderCategories()"></div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cat-search').value='';renderCategories();">Réinitialiser</button>
       </div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Nom *</label><input id="cat-nom" placeholder="Ex: Pièces de rechange"></div>
-        <div class="form-group" style="max-width:220px;">
-          <label>Impact sur le stock</label>
-          <select id="cat-impact"><option value="1">Oui — suivi en stock</option><option value="0">Non — pas de suivi</option></select>
-        </div>
-        <div><button class="btn btn-success" onclick="saveCategorie()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetCatForm()">Annuler</button></div>
-        <input type="hidden" id="cat-id">
-      </div>
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap">
         <table><thead><tr><th>#</th><th>Nom</th><th>Impact stock</th><th>Actions</th></tr></thead><tbody id="cat-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-cat" class="modal-overlay fiche">
+      <div class="modal-box" style="width:500px;" role="dialog" aria-modal="true" aria-labelledby="fiche-cat-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-cat-titre">Nouvelle catégorie</h3>
+          <button class="modal-close" onclick="fermerFiche('cat')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="cat-nom">Nom *</label><input id="cat-nom" placeholder="Ex: Pièces de rechange"></div>
+            <div class="form-group"><label for="cat-impact">Impact sur le stock</label><select id="cat-impact"><option value="1">Oui — suivi en stock</option><option value="0">Non — pas de suivi</option></select></div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveCategorie()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('cat')">Annuler</button>
+          <input type="hidden" id="cat-id">
+        </div>
       </div>
     </div>
   </div>
@@ -598,20 +632,35 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- UNITÉS -->
   <div id="dsec-unites" style="display:none;">
     <div class="card">
-      <div class="card-title">Unités de mesure</div>
-      <div class="filters" style="margin-bottom:12px;">
-        <div class="form-group"><label>Recherche</label><input id="uni-search" placeholder="NOM OU ABRÉVIATION..." oninput="renderUnites()"></div>
+      <div class="tete-liste">
+        <div class="card-title">Unités de mesure</div>
+        <button class="btn btn-primary" id="uni-nouveau" onclick="nouvelleFiche('uni')"><i class="ic ic-plus"></i> Nouvelle unité</button>
+      </div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="uni-search">Recherche</label><input id="uni-search" placeholder="NOM OU ABRÉVIATION..." oninput="renderUnites()"></div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('uni-search').value='';renderUnites();">Réinitialiser</button>
       </div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Nom *</label><input id="uni-nom" placeholder="Ex: Pièce"></div>
-        <div class="form-group" style="max-width:140px;"><label>Abréviation *</label><input id="uni-abr" placeholder="pce"></div>
-        <div><button class="btn btn-success" onclick="saveUnite()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetUniForm()">Annuler</button></div>
-        <input type="hidden" id="uni-id">
-      </div>
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap">
         <table><thead><tr><th>#</th><th>Nom</th><th>Abréviation</th><th>Actions</th></tr></thead><tbody id="uni-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-uni" class="modal-overlay fiche">
+      <div class="modal-box" style="width:500px;" role="dialog" aria-modal="true" aria-labelledby="fiche-uni-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-uni-titre">Nouvelle unité</h3>
+          <button class="modal-close" onclick="fermerFiche('uni')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="uni-nom">Nom *</label><input id="uni-nom" placeholder="Ex: Pièce"></div>
+            <div class="form-group"><label for="uni-abr">Abréviation *</label><input id="uni-abr" placeholder="pce"></div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveUnite()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('uni')">Annuler</button>
+          <input type="hidden" id="uni-id">
+        </div>
       </div>
     </div>
   </div>
@@ -619,39 +668,52 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- FOURNISSEURS -->
   <div id="dsec-fournisseurs" style="display:none;">
     <div class="card">
-      <div class="card-title">Fournisseurs</div>
-      <div class="filters" style="margin-bottom:12px;">
-        <div class="form-group"><label>Recherche</label><input id="four-search" placeholder="NOM, TÉLÉPHONE, ADRESSE, NIF, RC..." oninput="renderFournisseurs()"></div>
+      <div class="tete-liste">
+        <div class="card-title">Fournisseurs</div>
+        <button class="btn btn-primary" id="four-nouveau" onclick="nouvelleFiche('four')"><i class="ic ic-plus"></i> Nouveau fournisseur</button>
+      </div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="four-search">Recherche</label><input id="four-search" placeholder="NOM, TÉLÉPHONE, ADRESSE, NIF, RC..." oninput="renderFournisseurs()"></div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('four-search').value='';renderFournisseurs();">Réinitialiser</button>
       </div>
-      <div class="form-row">
-        <div class="form-group"><label>Nom *</label><input id="four-nom" placeholder="RAISON SOCIALE"></div>
-        <div class="form-group"><label>Téléphone</label><input id="four-tel" placeholder="0555..."></div>
-        <div class="form-group"><label>Adresse</label><input id="four-adresse" placeholder="ADRESSE..."></div>
-        <div class="form-group"><label>Email</label><input id="four-email" class="no-upper" placeholder="nom@exemple.com"></div>
-      </div>
-      <div class="bloc-fiscal">
-        <div class="bloc-titre">Coordonnées fiscales (elles s'impriment sur le bon de commande et le bon de réception)</div>
-        <div class="form-row">
-          <div class="form-group"><label>RC</label><input id="four-rc" placeholder="EX : 30/00-0123456B24"></div>
-          <div class="form-group"><label>NIF</label><input id="four-nif" placeholder="EX : 002430012345678"></div>
-          <div class="form-group"><label>NIS</label><input id="four-nis" placeholder="EX : 002430040012345"></div>
-          <div class="form-group"><label>AI (article d'imposition)</label><input id="four-art" placeholder="EX : 30041234567"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="max-width:200px;"><label>Nom du champ libre 1</label><input id="four-lib1" placeholder="EX : RIB"></div>
-          <div class="form-group"><label>Valeur du champ 1</label><input id="four-val1" placeholder="..."></div>
-          <div class="form-group" style="max-width:200px;"><label>Nom du champ libre 2</label><input id="four-lib2" placeholder="EX : CONTACT"></div>
-          <div class="form-group"><label>Valeur du champ 2</label><input id="four-val2" placeholder="..."></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div><button class="btn btn-success" onclick="saveFournisseur()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetFourForm()">Annuler</button></div>
-        <input type="hidden" id="four-id">
-      </div>
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap">
         <table><thead><tr><th>Nom</th><th>Téléphone</th><th>Adresse</th><th>Email</th><th>RC</th><th>NIF</th><th>Actions</th></tr></thead><tbody id="four-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-four" class="modal-overlay fiche">
+      <div class="modal-box" style="width:940px;" role="dialog" aria-modal="true" aria-labelledby="fiche-four-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-four-titre">Nouveau fournisseur</h3>
+          <button class="modal-close" onclick="fermerFiche('four')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="four-nom">Nom *</label><input id="four-nom" placeholder="RAISON SOCIALE"></div>
+            <div class="form-group"><label for="four-tel">Téléphone</label><input id="four-tel" placeholder="0555..."></div>
+            <div class="form-group"><label for="four-adresse">Adresse</label><input id="four-adresse" placeholder="ADRESSE..."></div>
+            <div class="form-group"><label for="four-email">Email</label><input id="four-email" class="no-upper" placeholder="nom@exemple.com"></div>
+          </div>
+          <div class="bloc-fiscal">
+            <div class="bloc-titre">Coordonnées fiscales (elles s'impriment sur le bon de commande et le bon de réception)</div>
+            <div class="form-row">
+              <div class="form-group"><label for="four-rc">RC</label><input id="four-rc" placeholder="EX : 30/00-0123456B24"></div>
+              <div class="form-group"><label for="four-nif">NIF</label><input id="four-nif" placeholder="EX : 002430012345678"></div>
+              <div class="form-group"><label for="four-nis">NIS</label><input id="four-nis" placeholder="EX : 002430040012345"></div>
+              <div class="form-group"><label for="four-art">AI (article d'imposition)</label><input id="four-art" placeholder="EX : 30041234567"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="four-lib1">Nom du champ libre 1</label><input id="four-lib1" placeholder="EX : RIB"></div>
+              <div class="form-group"><label for="four-val1">Valeur du champ 1</label><input id="four-val1" placeholder="..."></div>
+              <div class="form-group"><label for="four-lib2">Nom du champ libre 2</label><input id="four-lib2" placeholder="EX : CONTACT"></div>
+              <div class="form-group"><label for="four-val2">Valeur du champ 2</label><input id="four-val2" placeholder="..."></div>
+            </div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveFournisseur()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('four')">Annuler</button>
+          <input type="hidden" id="four-id">
+        </div>
       </div>
     </div>
   </div>
@@ -659,40 +721,55 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- CLIENTS -->
   <div id="dsec-clients" style="display:none;">
     <div class="card">
-      <div class="card-title">Clients</div>
-      <div class="filters" style="margin-bottom:12px;">
-        <div class="form-group"><label>Recherche</label><input id="cli-search" placeholder="NOM, TÉLÉPHONE, ADRESSE..." oninput="renderClients()"></div>
+      <div class="tete-liste">
+        <div class="card-title">Clients</div>
+        <button class="btn btn-primary" id="cli-nouveau" onclick="nouvelleFiche('cli')"><i class="ic ic-plus"></i> Nouveau client</button>
+      </div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="cli-search">Recherche</label><input id="cli-search" placeholder="NOM, TÉLÉPHONE, ADRESSE..." oninput="renderClients()"></div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cli-search').value='';renderClients();">Réinitialiser</button>
       </div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Nom *</label><input id="cli-nom" placeholder="NOM DU CLIENT"></div>
-        <div class="form-group"><label>Téléphone</label><input id="cli-tel" placeholder="0555..."></div>
-        <div class="form-group"><label>Adresse</label><input id="cli-adresse" placeholder="ADRESSE..."></div>
-        <div class="form-group"><label>Email</label><input id="cli-email" class="no-upper" placeholder="nom@exemple.com"></div>
-      </div>
-      <div class="bloc-fiscal">
-        <div class="bloc-titre">Coordonnées fiscales (elles s'impriment sur la facture)</div>
-        <div class="form-row">
-          <div class="form-group"><label>RC</label><input id="cli-rc" placeholder="EX: 25/00-1234567B19"></div>
-          <div class="form-group"><label>NIS</label><input id="cli-nis" placeholder="EX: 099825001234567"></div>
-          <div class="form-group"><label>NIF</label><input id="cli-nif" placeholder="EX: 000025001234567"></div>
-          <div class="form-group"><label>AI (article d'imposition)</label><input id="cli-art" placeholder="EX : 30041234567"></div>
-          <div class="form-group"><label>RIB / Banque</label><input id="cli-rib" placeholder="EX: CPA 123456789012345"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="max-width:200px;"><label>Nom du champ libre 1</label><input id="cli-lib1" placeholder="EX : CONTACT"></div>
-          <div class="form-group"><label>Valeur du champ 1</label><input id="cli-val1" placeholder="..."></div>
-          <div class="form-group" style="max-width:200px;"><label>Nom du champ libre 2</label><input id="cli-lib2" placeholder="EX : SITE WEB"></div>
-          <div class="form-group"><label>Valeur du champ 2</label><input id="cli-val2" placeholder="..."></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div><button class="btn btn-success" onclick="saveClient()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetCliForm()">Annuler</button></div>
-        <input type="hidden" id="cli-id">
-      </div>
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap">
         <table><thead><tr><th>Nom</th><th>Téléphone</th><th>Adresse</th><th>Email</th><th>Véhicules</th><th>Actions</th></tr></thead><tbody id="cli-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-cli" class="modal-overlay fiche">
+      <div class="modal-box" style="width:940px;" role="dialog" aria-modal="true" aria-labelledby="fiche-cli-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-cli-titre">Nouveau client</h3>
+          <button class="modal-close" onclick="fermerFiche('cli')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="cli-nom">Nom *</label><input id="cli-nom" placeholder="NOM DU CLIENT"></div>
+            <div class="form-group"><label for="cli-tel">Téléphone</label><input id="cli-tel" placeholder="0555..."></div>
+            <div class="form-group"><label for="cli-adresse">Adresse</label><input id="cli-adresse" placeholder="ADRESSE..."></div>
+            <div class="form-group"><label for="cli-email">Email</label><input id="cli-email" class="no-upper" placeholder="nom@exemple.com"></div>
+          </div>
+          <div class="bloc-fiscal">
+            <div class="bloc-titre">Coordonnées fiscales (elles s'impriment sur la facture)</div>
+            <div class="form-row">
+              <div class="form-group"><label for="cli-rc">RC</label><input id="cli-rc" placeholder="EX: 25/00-1234567B19"></div>
+              <div class="form-group"><label for="cli-nis">NIS</label><input id="cli-nis" placeholder="EX: 099825001234567"></div>
+              <div class="form-group"><label for="cli-nif">NIF</label><input id="cli-nif" placeholder="EX: 000025001234567"></div>
+              <div class="form-group"><label for="cli-art">AI (article d'imposition)</label><input id="cli-art" placeholder="EX : 30041234567"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="cli-rib">RIB / Banque</label><input id="cli-rib" placeholder="EX: CPA 123456789012345"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="cli-lib1">Nom du champ libre 1</label><input id="cli-lib1" placeholder="EX : CONTACT"></div>
+              <div class="form-group"><label for="cli-val1">Valeur du champ 1</label><input id="cli-val1" placeholder="..."></div>
+              <div class="form-group"><label for="cli-lib2">Nom du champ libre 2</label><input id="cli-lib2" placeholder="EX : SITE WEB"></div>
+              <div class="form-group"><label for="cli-val2">Valeur du champ 2</label><input id="cli-val2" placeholder="..."></div>
+            </div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveClient()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('cli')">Annuler</button>
+          <input type="hidden" id="cli-id">
+        </div>
       </div>
     </div>
   </div>
@@ -700,26 +777,12 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- PRODUITS -->
   <div id="dsec-produits" style="display:none;">
     <div class="card">
-      <div class="card-title">Produits</div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Désignation *</label><input id="prod-nom" placeholder="Ex: Filtre à huile Toyota"></div>
-        <div class="form-group"><label>Catégorie *</label><select id="prod-cat"><option value="">-- Choisir --</option></select></div>
-        <div class="form-group"><label>Réf. fabricant</label><input id="prod-ref" placeholder="Ex: 90915-YZZD3"></div>
-        <div class="form-group"><label>Marque</label><input id="prod-marque" placeholder="Ex: Toyota"></div>
-        <div class="form-group"><label>Unité *</label><select id="prod-unite"><option value="">--</option></select></div>
-        <div class="form-group" style="max-width:100px;"><label>Stock min</label><input type="number" id="prod-stockmin" value="2" min="0"></div>
-        <div class="form-group" style="max-width:110px;"><label id="lbl-niv1">NIVEAU 1 (%)</label><input type="number" id="prod-niv1" value="25" min="0" step="any" placeholder="25"></div>
-        <div class="form-group" style="max-width:110px;"><label id="lbl-niv2">NIVEAU 2 (%)</label><input type="number" id="prod-niv2" value="20" min="0" step="any" placeholder="20"></div>
-        <div class="form-group" style="max-width:110px;"><label id="lbl-niv3">NIVEAU 3 (%)</label><input type="number" id="prod-niv3" value="15" min="0" step="any" placeholder="15"></div>
+      <div class="tete-liste">
+        <div class="card-title">Produits</div>
+        <button class="btn btn-primary" id="prod-nouveau" onclick="nouvelleFiche('prod')"><i class="ic ic-plus"></i> Nouveau produit</button>
       </div>
-      <div class="form-row" style="align-items:center;">
-        <div><button class="btn btn-success" onclick="saveProduit()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetProdForm()">Annuler</button></div>
-        <input type="hidden" id="prod-id">
-        <span id="prod-stock-info" style="font-size:12px;color:#5E6683;margin-left:8px;"></span>
-      </div>
-      <div class="filters" style="margin-top:4px;">
-        <div class="form-group"><label>Recherche</label><input id="prod-search" placeholder="Désignation, réf, marque..." oninput="renderProduits()"></div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="prod-search">Recherche</label><input id="prod-search" placeholder="Désignation, réf, marque..." oninput="renderProduits()"></div>
         <div class="form-group"><label>Catégorie</label><select id="prod-filter-cat" onchange="renderProduits()"><option value="">Toutes</option></select></div>
         <button class="btn btn-secondary btn-sm" onclick="resetProdFilters()">Réinitialiser</button>
       </div>
@@ -727,27 +790,77 @@ td .btn-group{flex-wrap:nowrap;}
         <table><thead><tr><th>Code</th><th>Désignation</th><th>Catégorie</th><th>Impact</th><th>Réf. fab.</th><th>Marque</th><th>Unité</th><th>Stock min</th><th id="th-niv1">NIV.1 %</th><th id="th-niv2">NIV.2 %</th><th id="th-niv3">NIV.3 %</th><th>Actions</th></tr></thead><tbody id="prod-list"></tbody></table>
       </div>
     </div>
+    <div id="fiche-prod" class="modal-overlay fiche">
+      <div class="modal-box" style="width:820px;" role="dialog" aria-modal="true" aria-labelledby="fiche-prod-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-prod-titre">Nouveau produit</h3>
+          <button class="modal-close" onclick="fermerFiche('prod')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="prod-nom">Désignation *</label><input id="prod-nom" placeholder="Ex: Filtre à huile Toyota"></div>
+            <div class="form-group"><label for="prod-cat">Catégorie *</label><select id="prod-cat"><option value="">-- Choisir --</option></select></div>
+            <div class="form-group"><label for="prod-ref">Réf. fabricant</label><input id="prod-ref" placeholder="Ex: 90915-YZZD3"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="prod-marque">Marque</label><input id="prod-marque" placeholder="Ex: Toyota"></div>
+            <div class="form-group"><label for="prod-unite">Unité *</label><select id="prod-unite"><option value="">--</option></select></div>
+            <div class="form-group"><label for="prod-stockmin">Stock min</label><input type="number" id="prod-stockmin" value="2" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="prod-niv1" id="lbl-niv1">NIVEAU 1 (%)</label><input type="number" id="prod-niv1" value="25" min="0" step="any" placeholder="25"></div>
+            <div class="form-group"><label for="prod-niv2" id="lbl-niv2">NIVEAU 2 (%)</label><input type="number" id="prod-niv2" value="20" min="0" step="any" placeholder="20"></div>
+            <div class="form-group"><label for="prod-niv3" id="lbl-niv3">NIVEAU 3 (%)</label><input type="number" id="prod-niv3" value="15" min="0" step="any" placeholder="15"></div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <span id="prod-stock-info" class="fiche-info"></span>
+          <button class="btn btn-success" onclick="saveProduit()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('prod')">Annuler</button>
+          <input type="hidden" id="prod-id">
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- CATALOGUE SERVICES -->
   <div id="dsec-services" style="display:none;">
     <div class="card">
-      <div class="card-title">Catalogue des services / prestations</div>
-      <div class="filters" style="margin-bottom:12px;">
-        <div class="form-group"><label>Recherche</label><input id="svc-search" placeholder="Désignation..." oninput="renderServices()"></div>
+      <div class="tete-liste">
+        <div class="card-title">Catalogue des services / prestations</div>
+        <button class="btn btn-primary" id="svc-nouveau" onclick="nouvelleFiche('svc')"><i class="ic ic-plus"></i> Nouveau service</button>
+      </div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="svc-search">Recherche</label><input id="svc-search" placeholder="Désignation..." oninput="renderServices()"></div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('svc-search').value='';renderServices();">Réinitialiser</button>
       </div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Désignation *</label><input id="svc-nom" placeholder="Ex: Vidange huile moteur"></div>
-        <div class="form-group" style="max-width:120px;"><label>Durée (min)</label><input type="number" id="svc-duree" value="30" min="0"></div>
-        <div class="form-group" style="max-width:140px;"><label>Prix HT (DA)</label><input type="number" id="svc-prix" value="0" min="0" step="any"></div>
-        <div class="form-group"><label>Description</label><input id="svc-desc" placeholder="Détails..."></div>
-        <div><button class="btn btn-success" onclick="saveService()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetSvcForm()">Annuler</button></div>
-        <input type="hidden" id="svc-id">
-      </div>
-      <div class="table-wrap" style="margin-top:12px;">
+      <div class="table-wrap">
         <table><thead><tr><th>Désignation</th><th>Durée (min)</th><th>Prix HT</th><th>Description</th><th>Actions</th></tr></thead><tbody id="svc-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-svc" class="modal-overlay fiche">
+      <div class="modal-box" style="width:580px;" role="dialog" aria-modal="true" aria-labelledby="fiche-svc-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-svc-titre">Nouveau service</h3>
+          <button class="modal-close" onclick="fermerFiche('svc')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="svc-nom">Désignation *</label><input id="svc-nom" placeholder="Ex: Vidange huile moteur"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="svc-duree">Durée (min)</label><input type="number" id="svc-duree" value="30" min="0"></div>
+            <div class="form-group"><label for="svc-prix">Prix HT (DA)</label><input type="number" id="svc-prix" value="0" min="0" step="any"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="svc-desc">Description</label><input id="svc-desc" placeholder="Détails..."></div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveService()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('svc')">Annuler</button>
+          <input type="hidden" id="svc-id">
+        </div>
       </div>
     </div>
   </div>
@@ -755,27 +868,42 @@ td .btn-group{flex-wrap:nowrap;}
   <!-- VÉHICULES -->
   <div id="dsec-vehicules" style="display:none;">
     <div class="card">
-      <div class="card-title">Véhicules clients</div>
-      <div class="form-row" style="align-items:flex-end;">
-        <div class="form-group"><label>Matricule *</label><input id="veh-mat" placeholder="123-456-07" oninput="this.value=this.value.toUpperCase()"></div>
-        <div class="form-group"><label>Marque *</label><input id="veh-marque" placeholder="Toyota"></div>
-        <div class="form-group"><label>Modèle</label><input id="veh-modele" placeholder="Corolla"></div>
-        <div class="form-group" style="max-width:100px;"><label>Année</label><input type="number" id="veh-annee" placeholder="2020"></div>
-        <div class="form-group" style="max-width:120px;"><label>Kilométrage</label><input type="number" id="veh-km" placeholder="0"></div>
-        <div class="form-group"><label>Client</label><select id="veh-client"><option value="">-- Aucun --</option></select></div>
+      <div class="tete-liste">
+        <div class="card-title">Véhicules clients</div>
+        <button class="btn btn-primary" id="veh-nouveau" onclick="nouvelleFiche('veh')"><i class="ic ic-plus"></i> Nouveau véhicule</button>
       </div>
-      <div class="form-row" style="align-items:center;">
-        <div><button class="btn btn-success" onclick="saveVehicule()">Enregistrer</button></div>
-        <div><button class="btn btn-secondary" onclick="resetVehForm()">Annuler</button></div>
-        <input type="hidden" id="veh-id">
-      </div>
-      <div class="filters" style="margin-top:4px;">
-        <div class="form-group"><label>Recherche</label><input id="veh-search" placeholder="Matricule, marque, client..." oninput="renderVehicules()"></div>
+      <div class="filters">
+        <div class="form-group recherche"><label for="veh-search">Recherche</label><input id="veh-search" placeholder="Matricule, marque, client..." oninput="renderVehicules()"></div>
         <div class="form-group"><label>Client</label><select id="veh-filter-cli" onchange="renderVehicules()"><option value="">Tous</option></select></div>
         <button class="btn btn-secondary btn-sm" onclick="resetVehFilters()">Réinitialiser</button>
       </div>
       <div class="table-wrap">
         <table><thead><tr><th>Matricule</th><th>Marque</th><th>Modèle</th><th>Année</th><th>Km</th><th>Client</th><th>Actions</th></tr></thead><tbody id="veh-list"></tbody></table>
+      </div>
+    </div>
+    <div id="fiche-veh" class="modal-overlay fiche">
+      <div class="modal-box" style="width:760px;" role="dialog" aria-modal="true" aria-labelledby="fiche-veh-titre" tabindex="-1">
+        <div class="modal-header">
+          <h3 id="fiche-veh-titre">Nouveau véhicule</h3>
+          <button class="modal-close" onclick="fermerFiche('veh')" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+        </div>
+        <div class="fiche-corps">
+          <div class="form-row">
+            <div class="form-group"><label for="veh-mat">Matricule *</label><input id="veh-mat" placeholder="123-456-07" oninput="this.value=this.value.toUpperCase()"></div>
+            <div class="form-group"><label for="veh-marque">Marque *</label><input id="veh-marque" placeholder="Toyota"></div>
+            <div class="form-group"><label for="veh-modele">Modèle</label><input id="veh-modele" placeholder="Corolla"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="veh-annee">Année</label><input type="number" id="veh-annee" placeholder="2020"></div>
+            <div class="form-group"><label for="veh-km">Kilométrage</label><input type="number" id="veh-km" placeholder="0"></div>
+            <div class="form-group"><label for="veh-client">Client</label><select id="veh-client"><option value="">-- Aucun --</option></select></div>
+          </div>
+        </div>
+        <div class="fiche-pied">
+          <button class="btn btn-success" onclick="saveVehicule()">Enregistrer</button>
+          <button class="btn btn-secondary" onclick="fermerFiche('veh')">Annuler</button>
+          <input type="hidden" id="veh-id">
+        </div>
       </div>
     </div>
   </div>
@@ -2119,6 +2247,7 @@ function netFacture(f){return arr2((f.avecRG&&f.netAPayer!=null?f.netAPayer:(f.t
 function doublon(liste,nom,id){var n=String(nom||'').trim().toUpperCase();return liste.some(function(x){return x.id!==id&&String(x.nom||'').trim().toUpperCase()===n;});}
 /* Affiche une page sans passer par un clic sur le menu. */
 function allerPage(nom){
+  if(ficheOuverte)fermerFiche(ficheOuverte,true);
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
   var pg=document.getElementById('page-'+nom);if(pg){pg.classList.add('active');pg.style.display='block';}
@@ -3448,7 +3577,75 @@ var _origSaveBR = null; // sera remplacé au runtime si nécessaire
 // ============================================================
 // DONNÉES — NAVIGATION
 // ============================================================
+/* ── Fiches des données de base : l'écran montre la liste ; la saisie se fait dans une fenêtre,
+   ouverte par le bouton « Nouveau … » ou par le crayon d'une ligne. ── */
+var FICHES={
+  cat:{onglet:'categories',nouveau:'Nouvelle catégorie',modif:'Modifier la catégorie',vider:function(){resetCatForm();}},
+  uni:{onglet:'unites',nouveau:'Nouvelle unité',modif:"Modifier l'unité",vider:function(){resetUniForm();}},
+  four:{onglet:'fournisseurs',nouveau:'Nouveau fournisseur',modif:'Modifier le fournisseur',vider:function(){resetFourForm();}},
+  cli:{onglet:'clients',nouveau:'Nouveau client',modif:'Modifier le client',vider:function(){resetCliForm();}},
+  prod:{onglet:'produits',nouveau:'Nouveau produit',modif:'Modifier le produit',vider:function(){resetProdForm();},listes:function(){refreshProdSelects();}},
+  svc:{onglet:'services',nouveau:'Nouveau service',modif:'Modifier le service',vider:function(){resetSvcForm();}},
+  veh:{onglet:'vehicules',nouveau:'Nouveau véhicule',modif:'Modifier le véhicule',vider:function(){resetVehForm();},listes:function(){refreshVehSelects();}}
+};
+var ficheOuverte=null,ficheDepart='',ficheRetour=null;
+function champsFiche(p){return [].slice.call(document.querySelectorAll('#fiche-'+p+' input,#fiche-'+p+' select,#fiche-'+p+' textarea'));}
+/* ce que contient la fiche, pour savoir si quelque chose a été saisi depuis son ouverture */
+function etatFiche(p){return champsFiche(p).map(function(c){return c.value;}).join('\u0001');}
+function ouvrirFiche(p,modif){
+  var f=FICHES[p],el=document.getElementById('fiche-'+p);if(!f||!el)return;
+  if(ficheOuverte&&ficheOuverte!==p)fermerFiche(ficheOuverte,true);
+  document.getElementById('fiche-'+p+'-titre').textContent=modif?f.modif:f.nouveau;
+  if(ficheOuverte!==p)ficheRetour=document.activeElement;
+  ficheOuverte=p;ficheDepart=etatFiche(p);
+  el.style.display='flex';
+  var corps=el.querySelector('.fiche-corps');if(corps)corps.scrollTop=0;
+  /* nouvelle fiche : le curseur va dans le premier champ ; modification : il reste sur la fenêtre (sur téléphone, le clavier ne recouvre pas la fiche) */
+  var cible=modif?el.querySelector('.modal-box'):champsFiche(p).filter(function(c){return c.type!=='hidden';})[0];
+  if(cible){try{cible.focus();}catch(e){}}
+}
+function nouvelleFiche(p){
+  var f=FICHES[p];if(!f)return;
+  if(f.listes)f.listes();
+  f.vider();ouvrirFiche(p,false);
+}
+/* Ferme la fenêtre et vide la fiche. Sans « sansDemander », une saisie commencée n'est pas jetée sans accord. Rend false si l'on reste. */
+function fermerFiche(p,sansDemander){
+  var f=FICHES[p],el=document.getElementById('fiche-'+p);if(!f||!el)return true;
+  if(ficheOuverte===p&&!sansDemander&&etatFiche(p)!==ficheDepart&&!confirm('FERMER SANS ENREGISTRER ? CE QUE VOUS AVEZ SAISI SERA PERDU.'))return false;
+  el.style.display='none';f.vider();
+  if(ficheOuverte===p){
+    var retour=ficheRetour;ficheOuverte=null;ficheRetour=null;ficheDepart='';
+    /* le curseur retourne d'où l'on venait ; si la ligne a été redessinée entre-temps, sur le bouton « Nouveau … » */
+    setTimeout(function(){
+      if(ficheOuverte)return;
+      var r=(retour&&retour!==document.body&&document.body.contains(retour)&&retour.offsetParent!==null)?retour:document.getElementById(p+'-nouveau');
+      if(r&&r.offsetParent!==null){try{r.focus();}catch(e){}}
+    },0);
+  }
+  return true;
+}
+function ficheDisparue(p,liste,id){
+  if(!id||liste.some(function(x){return x.id===id;}))return false;
+  alert('CETTE FICHE A ÉTÉ SUPPRIMÉE SUR UN AUTRE POSTE. LA MODIFICATION NE PEUT PAS ÊTRE ENREGISTRÉE.');
+  fermerFiche(p,true);showDTab(FICHES[p].onglet);
+  return true;
+}
+/* clavier : Échap ferme la fenêtre ; la touche Tab reste dans la fenêtre */
+document.addEventListener('keydown',function(e){
+  if(!ficheOuverte)return;
+  var boite=document.querySelector('#fiche-'+ficheOuverte+' .modal-box');
+  if(!boite||boite.offsetParent===null)return;
+  if(e.key==='Escape'||e.key==='Esc'){e.preventDefault();fermerFiche(ficheOuverte);return;}
+  if(e.key!=='Tab')return;
+  var f=[].filter.call(boite.querySelectorAll('input,select,textarea,button'),function(x){return !x.disabled&&x.type!=='hidden'&&x.offsetParent!==null;});
+  if(!f.length)return;
+  var premier=f[0],dernier=f[f.length-1],a=document.activeElement,dehors=!boite.contains(a)||a===boite;
+  if(e.shiftKey&&(a===premier||dehors)){e.preventDefault();dernier.focus();}
+  else if(!e.shiftKey&&(a===dernier||(dehors&&a!==boite))){e.preventDefault();premier.focus();}
+});
 function showDTab(tab){
+  if(ficheOuverte&&FICHES[ficheOuverte].onglet!==tab)fermerFiche(ficheOuverte,true);
   var tabs=['categories','unites','fournisseurs','clients','produits','services','vehicules'];
   tabs.forEach(function(t){
     document.getElementById('dsec-'+t).style.display = t===tab ? 'block' : 'none';
@@ -3487,12 +3684,15 @@ function saveCategorie(){
   var nom=document.getElementById('cat-nom').value.trim();
   var impact=document.getElementById('cat-impact').value==='1';
   var id=parseInt(document.getElementById('cat-id').value)||0;
+  if(ficheDisparue('cat',categories,id)) return;
   if(!nom){ alert('NOM REQUIS.'); return; }
   if(id){ var c=categories.find(function(x){ return x.id===id; }); if(c){ c.nom=nom; c.impact=impact; } }
   else categories.push({id:nouvelId(),nom:nom,impact:impact});
-  sauvegarder(); resetCatForm(); renderCategories(); refreshBCFourSelect();
+  sauvegarder(); fermerFiche('cat',true); renderCategories(); refreshBCFourSelect();
 }
-function editCategorie(id){ var c=categories.find(function(x){ return x.id===id; }); if(!c) return; document.getElementById('cat-nom').value=c.nom; document.getElementById('cat-impact').value=c.impact?'1':'0'; document.getElementById('cat-id').value=c.id; }
+function editCategorie(id){ var c=categories.find(function(x){ return x.id===id; }); if(!c) return; document.getElementById('cat-nom').value=c.nom; document.getElementById('cat-impact').value=c.impact?'1':'0'; document.getElementById('cat-id').value=c.id;
+  ouvrirFiche('cat',true);
+}
 function deleteCategorie(id){ if(refuseSuppression('categorie',id)) return; if(!confirm('SUPPRIMER ?')) return; categories=categories.filter(function(c){ return c.id!==id; }); sauvegarder(); renderCategories(); }
 function resetCatForm(){ document.getElementById('cat-nom').value=''; document.getElementById('cat-impact').value='1'; document.getElementById('cat-id').value=''; }
 
@@ -3515,12 +3715,15 @@ function renderUnites(){
 function saveUnite(){
   var nom=document.getElementById('uni-nom').value.trim(), abr=document.getElementById('uni-abr').value.trim();
   var id=parseInt(document.getElementById('uni-id').value)||0;
+  if(ficheDisparue('uni',unites,id)) return;
   if(!nom||!abr){ alert('NOM ET ABRÉVIATION REQUIS.'); return; }
   if(id){ var u=unites.find(function(x){ return x.id===id; }); if(u){ u.nom=nom; u.abr=abr; } }
   else unites.push({id:nouvelId(),nom:nom,abr:abr});
-  sauvegarder(); resetUniForm(); renderUnites();
+  sauvegarder(); fermerFiche('uni',true); renderUnites();
 }
-function editUnite(id){ var u=unites.find(function(x){ return x.id===id; }); if(!u) return; document.getElementById('uni-nom').value=u.nom; document.getElementById('uni-abr').value=u.abr; document.getElementById('uni-id').value=u.id; }
+function editUnite(id){ var u=unites.find(function(x){ return x.id===id; }); if(!u) return; document.getElementById('uni-nom').value=u.nom; document.getElementById('uni-abr').value=u.abr; document.getElementById('uni-id').value=u.id;
+  ouvrirFiche('uni',true);
+}
 function deleteUnite(id){ if(refuseSuppression('unite',id)) return; if(!confirm('SUPPRIMER ?')) return; unites=unites.filter(function(u){ return u.id!==id; }); sauvegarder(); renderUnites(); }
 function resetUniForm(){ document.getElementById('uni-nom').value=''; document.getElementById('uni-abr').value=''; document.getElementById('uni-id').value=''; }
 
@@ -3535,9 +3738,9 @@ function renderFournisseurs(){
   });
   el.innerHTML=list.length===0?'<tr><td colspan="7" class="empty">AUCUN FOURNISSEUR</td></tr>':
   list.map(function(f){
-    return '<tr><td style="font-weight:600;">'+esc(f.nom)+'</td><td>'+esc(f.tel||'—')+'</td>'+
+    return '<tr><td style="font-weight:600;">'+esc(f.nom)+'</td><td style="white-space:nowrap;">'+esc(f.tel||'—')+'</td>'+
     '<td>'+esc(f.adresse||'—')+'</td><td>'+esc(String(f.email||'').toLowerCase()||'—')+'</td>'+
-    '<td>'+esc(f.rc||'—')+'</td><td>'+esc(f.nif||'—')+'</td>'+
+    '<td style="white-space:nowrap;">'+esc(f.rc||'—')+'</td><td style="white-space:nowrap;">'+esc(f.nif||'—')+'</td>'+
     '<td><div class="btn-group"><button class="btn btn-warning btn-sm" title="Modifier" onclick="editFournisseur('+f.id+')"><i class="ic ic-pencil"></i></button>'+
     '<button class="btn btn-danger btn-sm" title="Supprimer" onclick="deleteFournisseur('+f.id+')"><i class="ic ic-trash-2"></i></button></div></td></tr>';
   }).join('');
@@ -3545,6 +3748,7 @@ function renderFournisseurs(){
 function saveFournisseur(){
   var nom=document.getElementById('four-nom').value.trim();
   var id=parseInt(document.getElementById('four-id').value)||0;
+  if(ficheDisparue('four',fournisseurs,id)) return;
   if(!nom){ alert('NOM REQUIS.'); return; }
   if(doublon(fournisseurs,nom,id)&&!confirm('UN FOURNISSEUR PORTE DÉJÀ CE NOM. ENREGISTRER QUAND MÊME ?')) return;
   var data={};
@@ -3554,13 +3758,14 @@ function saveFournisseur(){
   if(memeNif&&!confirm('CE NIF EST DÉJÀ CELUI DU FOURNISSEUR « '+memeNif.nom+' ». ENREGISTRER QUAND MÊME ?')) return;
   if(id){ var f=fournisseurs.find(function(x){ return x.id===id; }); if(f) Object.assign(f,data); }
   else fournisseurs.push(Object.assign({id:nouvelId()},data));
-  sauvegarder(); resetFourForm(); renderFournisseurs(); refreshBCFourSelect(); refreshBRFourSelect();
+  sauvegarder(); fermerFiche('four',true); renderFournisseurs(); refreshBCFourSelect(); refreshBRFourSelect();
 }
 function editFournisseur(id){
   var f=fournisseurs.find(function(x){ return x.id===id; }); if(!f) return;
   ['nom','tel','adresse','email','rc','nif','nis','art','lib1','val1','lib2','val2'].forEach(function(c){ document.getElementById('four-'+c).value=f[c]||''; });
   document.getElementById('four-id').value=f.id;
   document.getElementById('four-nom').focus();
+  ouvrirFiche('four',true);
 }
 function deleteFournisseur(id){ if(refuseSuppression('fournisseur',id)) return; if(!confirm('SUPPRIMER ?')) return; fournisseurs=fournisseurs.filter(function(f){ return f.id!==id; }); sauvegarder(); renderFournisseurs(); refreshBCFourSelect(); refreshBRFourSelect(); }
 function resetFourForm(){ ['nom','tel','adresse','email','rc','nif','nis','art','lib1','val1','lib2','val2'].forEach(function(c){ document.getElementById('four-'+c).value=''; }); document.getElementById('four-id').value=''; }
@@ -3575,7 +3780,7 @@ function renderClients(){
   el.innerHTML=list.length===0?'<tr><td colspan="6" class="empty">AUCUN CLIENT</td></tr>':
   list.map(function(c){
     var nb=vehicules.filter(function(v){ return v.clientId===c.id; }).length;
-    return '<tr><td style="font-weight:600;">'+esc(c.nom)+'</td><td>'+esc(c.tel||'—')+'</td>'+
+    return '<tr><td style="font-weight:600;">'+esc(c.nom)+'</td><td style="white-space:nowrap;">'+esc(c.tel||'—')+'</td>'+
     '<td>'+esc(c.adresse||'—')+'</td><td>'+esc(String(c.email||'').toLowerCase()||'—')+'</td>'+
     '<td style="text-align:center;"><span class="badge badge-blue">'+nb+'</span></td>'+
     '<td><div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editClient('+c.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>'+
@@ -3585,6 +3790,7 @@ function renderClients(){
 function saveClient(){
   var nom=document.getElementById('cli-nom').value.trim();
   var id=parseInt(document.getElementById('cli-id').value)||0;
+  if(ficheDisparue('cli',clients,id)) return;
   if(!nom){ alert('NOM REQUIS.'); return; }
   if(doublon(clients,nom,id)&&!confirm('UN CLIENT PORTE DÉJÀ CE NOM. ENREGISTRER QUAND MÊME ?')) return;
   var data={nom:nom,tel:document.getElementById('cli-tel').value.trim(),adresse:document.getElementById('cli-adresse').value.trim(),email:document.getElementById('cli-email').value.trim().toLowerCase(),
@@ -3595,7 +3801,7 @@ function saveClient(){
     val2:document.getElementById('cli-val2').value.trim()};
   if(id){ var c=clients.find(function(x){ return x.id===id; }); if(c) Object.assign(c,data); }
   else clients.push(Object.assign({id:nouvelId()},data));
-  sauvegarder(); resetCliForm(); renderClients();
+  sauvegarder(); fermerFiche('cli',true); renderClients();
 }
 function editClient(id){
   var c=clients.find(function(x){ return x.id===id; }); if(!c) return;
@@ -3603,6 +3809,7 @@ function editClient(id){
     var el=document.getElementById('cli-'+f); if(el) el.value=c[f]||'';
   });
   document.getElementById('cli-id').value=c.id;
+  ouvrirFiche('cli',true);
 }
 function deleteClient(id){ if(refuseSuppression('client',id)) return; if(!confirm('SUPPRIMER ?')) return; clients=clients.filter(function(c){ return c.id!==id; }); sauvegarder(); renderClients(); }
 function resetCliForm(){ ['cli-nom','cli-tel','cli-adresse','cli-email','cli-rc','cli-nis','cli-nif','cli-art','cli-rib','cli-lib1','cli-val1','cli-lib2','cli-val2'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('cli-id').value=''; }
@@ -3638,6 +3845,7 @@ function saveProduit(){
   var catId=parseInt(document.getElementById('prod-cat').value)||0;
   var uniId=parseInt(document.getElementById('prod-unite').value)||0;
   var id=parseInt(document.getElementById('prod-id').value)||0;
+  if(ficheDisparue('prod',produits,id)) return;
   if(!nom){ alert('DÉSIGNATION REQUISE.'); return; } if(!catId){ alert('CATÉGORIE REQUISE.'); return; } if(!uniId){ alert('UNITÉ REQUISE.'); return; }
   var refP=document.getElementById('prod-ref').value.trim().toUpperCase(),marP=document.getElementById('prod-marque').value.trim().toUpperCase();
   var meme=produits.filter(function(x){return x.id!==id&&String(x.nom||'').trim().toUpperCase()===nom.toUpperCase()&&String(x.refFab||'').trim().toUpperCase()===refP&&String(x.marque||'').trim().toUpperCase()===marP;})[0];
@@ -3645,7 +3853,7 @@ function saveProduit(){
   var data={nom:nom,categorieId:catId,refFab:document.getElementById('prod-ref').value.trim(),marque:document.getElementById('prod-marque').value.trim(),uniteId:uniId,stockMin:parseInt(document.getElementById('prod-stockmin').value)||0,niv1:parseFloat(document.getElementById('prod-niv1').value)||0,niv2:parseFloat(document.getElementById('prod-niv2').value)||0,niv3:parseFloat(document.getElementById('prod-niv3').value)||0};
   if(id){ var p=produits.find(function(x){ return x.id===id; }); if(p) Object.assign(p,data); }
   else { data.id=nouvelId(); data.code=MOTEUR.apercu('P'); data.stock=0; data.pmp=0; data.mouvements=[]; nextProdId++; produits.push(data); }
-  sauvegarder(); resetProdForm(); renderProduits();
+  sauvegarder(); fermerFiche('prod',true); renderProduits();
 }
 function editProduit(id){
   var p=produits.find(function(x){ return x.id===id; }); if(!p) return;
@@ -3653,9 +3861,10 @@ function editProduit(id){
   document.getElementById('prod-nom').value=p.nom; document.getElementById('prod-cat').value=p.categorieId;
   document.getElementById('prod-ref').value=p.refFab||''; document.getElementById('prod-marque').value=p.marque||'';
   document.getElementById('prod-unite').value=p.uniteId; document.getElementById('prod-stockmin').value=p.stockMin;
-  document.getElementById('prod-niv1').value=p.niv1||25; document.getElementById('prod-niv2').value=p.niv2||20; document.getElementById('prod-niv3').value=p.niv3||15;
+  document.getElementById('prod-niv1').value=(p.niv1!=null?p.niv1:25); document.getElementById('prod-niv2').value=(p.niv2!=null?p.niv2:20); document.getElementById('prod-niv3').value=(p.niv3!=null?p.niv3:15);
   document.getElementById('prod-id').value=p.id;
   document.getElementById('prod-stock-info').textContent='STOCK ACTUEL : '+(p.stock||0);
+  ouvrirFiche('prod',true);
 }
 function deleteProduit(id){ if(refuseSuppression('produit',id)) return; if(!confirm('SUPPRIMER ?')) return; produits=produits.filter(function(p){ return p.id!==id; }); sauvegarder(); renderProduits(); }
 function resetProdFilters(){ document.getElementById('prod-search').value=''; document.getElementById('prod-filter-cat').value=''; renderProduits(); }
@@ -3680,13 +3889,16 @@ function renderServices(){
 function saveService(){
   var nom=document.getElementById('svc-nom').value.trim();
   var id=parseInt(document.getElementById('svc-id').value)||0;
+  if(ficheDisparue('svc',services,id)) return;
   if(!nom){ alert('DÉSIGNATION REQUISE.'); return; }
   var data={nom:nom,duree:parseInt(document.getElementById('svc-duree').value)||0,prix:parseFloat(document.getElementById('svc-prix').value)||0,desc:document.getElementById('svc-desc').value.trim()};
   if(id){ var sv=services.find(function(x){ return x.id===id; }); if(sv) Object.assign(sv,data); }
   else services.push(Object.assign({id:nouvelId()},data));
-  sauvegarder(); resetSvcForm(); renderServices();
+  sauvegarder(); fermerFiche('svc',true); renderServices();
 }
-function editService(id){ var sv=services.find(function(x){ return x.id===id; }); if(!sv) return; document.getElementById('svc-nom').value=sv.nom; document.getElementById('svc-duree').value=sv.duree; document.getElementById('svc-prix').value=sv.prix; document.getElementById('svc-desc').value=sv.desc||''; document.getElementById('svc-id').value=sv.id; }
+function editService(id){ var sv=services.find(function(x){ return x.id===id; }); if(!sv) return; document.getElementById('svc-nom').value=sv.nom; document.getElementById('svc-duree').value=sv.duree; document.getElementById('svc-prix').value=sv.prix; document.getElementById('svc-desc').value=sv.desc||''; document.getElementById('svc-id').value=sv.id;
+  ouvrirFiche('svc',true);
+}
 function deleteService(id){ if(!confirm('SUPPRIMER ?')) return; services=services.filter(function(sv){ return sv.id!==id; }); sauvegarder(); renderServices(); }
 function resetSvcForm(){ ['svc-nom','svc-desc'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('svc-duree').value='30'; document.getElementById('svc-prix').value='0'; document.getElementById('svc-id').value=''; }
 
@@ -3718,14 +3930,18 @@ function saveVehicule(){
   var mat=document.getElementById('veh-mat').value.trim().toUpperCase();
   var marque=document.getElementById('veh-marque').value.trim();
   var id=parseInt(document.getElementById('veh-id').value)||0;
+  if(ficheDisparue('veh',vehicules,id)) return;
   if(!mat){ alert('MATRICULE REQUIS.'); return; } if(!marque){ alert('MARQUE REQUISE.'); return; }
-  if(!id&&vehicules.find(function(v){ return v.matricule===mat; })){ alert('CE MATRICULE EXISTE DÉJÀ.'); return; }
+  var vAvant=id?vehicules.find(function(x){ return x.id===id; }):null;
+  if((!vAvant||vAvant.matricule!==mat)&&vehicules.find(function(v){ return v.matricule===mat&&v.id!==id; })){ alert('CE MATRICULE EXISTE DÉJÀ.'); return; }
   var data={matricule:mat,marque:marque,modele:document.getElementById('veh-modele').value.trim(),annee:document.getElementById('veh-annee').value,km:parseInt(document.getElementById('veh-km').value)||0,clientId:parseInt(document.getElementById('veh-client').value)||null};
   if(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(v) Object.assign(v,data); }
   else vehicules.push(Object.assign({id:nouvelId()},data));
-  sauvegarder(); resetVehForm(); renderVehicules();
+  sauvegarder(); fermerFiche('veh',true); renderVehicules();
 }
-function editVehicule(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(!v) return; refreshVehSelects(); document.getElementById('veh-mat').value=v.matricule; document.getElementById('veh-marque').value=v.marque; document.getElementById('veh-modele').value=v.modele||''; document.getElementById('veh-annee').value=v.annee||''; document.getElementById('veh-km').value=v.km||0; document.getElementById('veh-client').value=v.clientId||''; document.getElementById('veh-id').value=v.id; }
+function editVehicule(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(!v) return; refreshVehSelects(); document.getElementById('veh-mat').value=v.matricule; document.getElementById('veh-marque').value=v.marque; document.getElementById('veh-modele').value=v.modele||''; document.getElementById('veh-annee').value=v.annee||''; document.getElementById('veh-km').value=v.km||0; document.getElementById('veh-client').value=v.clientId||''; document.getElementById('veh-id').value=v.id;
+  ouvrirFiche('veh',true);
+}
 function deleteVehicule(id){ if(refuseSuppression('vehicule',id)) return; if(!confirm('SUPPRIMER ?')) return; vehicules=vehicules.filter(function(v){ return v.id!==id; }); sauvegarder(); renderVehicules(); }
 function resetVehFilters(){ document.getElementById('veh-search').value=''; document.getElementById('veh-filter-cli').value=''; renderVehicules(); }
 function resetVehForm(){ ['veh-mat','veh-marque','veh-modele','veh-annee'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('veh-km').value='0'; document.getElementById('veh-client').value=''; document.getElementById('veh-id').value=''; }
@@ -4862,6 +5078,7 @@ function afficherUsage(){var el=document.getElementById('storage-usage');if(el)e
 document.querySelectorAll('.nav-btn[data-page]').forEach(function(btn){
   btn.addEventListener('click',function(){
     var page=btn.getAttribute('data-page');
+    if(ficheOuverte)fermerFiche(ficheOuverte,true);
     document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
     var pageEl=document.getElementById('page-'+page);
     if(pageEl){pageEl.classList.add('active');pageEl.style.display='block';}

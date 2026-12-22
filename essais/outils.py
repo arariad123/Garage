@@ -83,6 +83,13 @@ class Poste:
     def vider(self):
         d = self.dialogues[:]; self.dialogues.clear(); return d
 
+def fiche(page, prefixe):
+    """Ouvre la fenêtre de saisie d'une fiche des données de base comme le fait l'utilisateur :
+    par le bouton « Nouveau … », sauf si elle est déjà ouverte (modification en cours, saisie refusée…)."""
+    if not page.is_visible('#fiche-' + prefixe):
+        page.click('#' + prefixe + '-nouveau')
+    page.wait_for_selector('#fiche-' + prefixe, state='visible', timeout=5000)
+
 class Suite:
     def __init__(self): self.ok = 0; self.ko = []
     def verifie(self, nom, cond, detail=''):

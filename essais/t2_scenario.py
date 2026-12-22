@@ -15,14 +15,14 @@ with sync_playwright() as pw:
 
     print('1. Données de base')
     a.aller('donnees')
-    a.js("showDTab('fournisseurs')"); p.fill('#four-nom', "L'AVENIR PIÈCES"); p.fill('#four-tel', '029 11 22 33'); p.click('button[onclick="saveFournisseur()"]')
-    a.js("showDTab('clients')"); p.fill('#cli-nom', 'GARAGE "EL BARAKA" & FILS'); p.click('button[onclick="saveClient()"]')
-    p.fill('#cli-nom', "SARL D'ESSAI"); p.click('button[onclick="saveClient()"]')
+    a.js("showDTab('fournisseurs')"); fiche(p, 'four'); p.fill('#four-nom', "L'AVENIR PIÈCES"); p.fill('#four-tel', '029 11 22 33'); p.click('button[onclick="saveFournisseur()"]')
+    a.js("showDTab('clients')"); fiche(p, 'cli'); p.fill('#cli-nom', 'GARAGE "EL BARAKA" & FILS'); p.click('button[onclick="saveClient()"]')
+    fiche(p, 'cli'); p.fill('#cli-nom', "SARL D'ESSAI"); p.click('button[onclick="saveClient()"]')
     a.js("showDTab('produits')")
     for nom, ref in [("FILTRE À HUILE", 'W712/75'), ("PLAQUETTES D'AVANT", 'P-44')]:
-        p.fill('#prod-nom', nom); p.fill('#prod-ref', ref); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(150)
-    a.js("showDTab('services')"); p.fill('#svc-nom', 'VIDANGE'); p.fill('#svc-prix', '1500'); p.click('button[onclick="saveService()"]')
-    a.js("showDTab('vehicules')"); p.fill('#veh-mat', '12345-116-16'); p.fill('#veh-marque', 'TOYOTA'); p.select_option('#veh-client', index=1); p.click('button[onclick="saveVehicule()"]')
+        fiche(p, 'prod'); p.fill('#prod-nom', nom); p.fill('#prod-ref', ref); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(150)
+    a.js("showDTab('services')"); fiche(p, 'svc'); p.fill('#svc-nom', 'VIDANGE'); p.fill('#svc-prix', '1500'); p.click('button[onclick="saveService()"]')
+    a.js("showDTab('vehicules')"); fiche(p, 'veh'); p.fill('#veh-mat', '12345-116-16'); p.fill('#veh-marque', 'TOYOTA'); p.select_option('#veh-client', index=1); p.click('button[onclick="saveVehicule()"]')
     a.repos()
     b = base()['logispro']
     prods = sorted(docs(b, 'produits'), key=lambda d: d['code'])
@@ -31,9 +31,10 @@ with sync_playwright() as pw:
     S.verifie('fournisseur, 2 clients, service, véhicule enregistrés', len(docs(b, 'fournisseurs')) == 1 and len(docs(b, 'clients')) == 2 and len(docs(b, 'services')) == 1 and len(docs(b, 'vehicules')) == 1)
     S.verifie('compteur des codes produit = 2', b['compteurs']['P']['tous'] == 2, json.dumps(b.get('compteurs')))
     # doublon de produit refusé
-    a.js("showDTab('produits')"); p.fill('#prod-nom', "filtre à huile"); p.fill('#prod-ref', 'w712/75'); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]')
+    a.js("showDTab('produits')"); fiche(p, 'prod'); p.fill('#prod-nom', "filtre à huile"); p.fill('#prod-ref', 'w712/75'); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]')
     S.verifie('produit en double refusé', 'EXISTE DÉJÀ' in a.dernier()[0] and a.js('produits.length') == 2, str(a.dernier()))
-    a.js('resetProdForm()')
+    S.verifie('après un refus, la fenêtre reste ouverte avec la saisie', p.is_visible('#fiche-prod') and p.input_value('#prod-nom') == 'FILTRE À HUILE', p.input_value('#prod-nom'))
+    a.js("fermerFiche('prod',true)")
     idF, idP = a.js("produits.find(x=>x.code==='P00001').id"), a.js("produits.find(x=>x.code==='P00002').id")
     idCli = a.js("clients.find(c=>c.nom.indexOf('BARAKA')>-1).id")
 

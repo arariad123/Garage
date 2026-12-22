@@ -12,8 +12,8 @@ with sync_playwright() as pw:
       sauvegarder(); }""")
     a.aller('donnees'); a.js("showDTab('produits')")
     for nom in ['HUILE 10W40 5L', 'FILTRE AIR']:
-        p.fill('#prod-nom', nom); p.select_option('#prod-cat', '4'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(150)
-    a.js("showDTab('services')"); p.fill('#svc-nom', "MAIN D'OEUVRE"); p.fill('#svc-prix', '2000'); p.click('button[onclick="saveService()"]'); a.repos(150)
+        fiche(p, 'prod'); p.fill('#prod-nom', nom); p.select_option('#prod-cat', '4'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(150)
+    a.js("showDTab('services')"); fiche(p, 'svc'); p.fill('#svc-nom', "MAIN D'OEUVRE"); p.fill('#svc-prix', '2000'); p.click('button[onclick="saveService()"]'); a.repos(150)
 
     print('1. Bon de commande')
     a.aller('bc'); a.js("showBCTab('nouveau')"); p.fill('#bc-fournisseur-txt', 'sarl'); p.click('#ac-bc-fournisseur .ac-item')
