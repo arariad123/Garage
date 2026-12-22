@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     onglets = {
         'donnees': ("showDTab", ['categories', 'unites', 'fournisseurs', 'clients', 'produits', 'services', 'vehicules']),
         'bc': ("showBCTab", ['nouveau', 'journal']), 'br': ("showBRTab", ['nouveau', 'journal']),
-        'stock': ("showStockTab", ['journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']),
+        'stock': ("showStockTab", ['etat', 'journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']),
         'devis': ("showDevisTab", ['nouveau', 'journal']), 'factures': ("showFacTab", ['nouveau', 'journal', 'creances']),
         'caisse': ("showCaisseTab", ['bord', 'operation', 'journal', 'comptes']),
         'rapports': ("showRapTab", ['ca', 'stock', 'treso', 'clients', 'achats']),

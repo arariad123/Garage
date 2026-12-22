@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **1.3 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **1.4 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -47,6 +47,34 @@ Catégories, unités, fournisseurs, clients, produits, services et véhicules se
 - Tant qu'une fenêtre est ouverte, la liste derrière n'est pas redessinée : ce que font les autres postes apparaît
   à la fermeture. Si la fiche en cours de modification a été supprimée sur un autre poste, l'application le dit
   au lieu d'enregistrer.
+
+### Importer des services depuis Excel
+
+*Données de base > Services > Importer Excel* : choisir un classeur `.xlsx`. Le logiciel lit la première feuille non vide
+et cherche la colonne intitulée `Désignation` (ou `Service`, `Prestation`, `Libellé`, `Nom`) ; sans ligne de titres, il prend
+la première colonne de texte. Des colonnes `Prix`, `Durée` et `Description` sont reprises si elles existent.
+
+- Un **aperçu** montre ce qui sera ajouté avant toute écriture : désignations lues, à ajouter, en double dans le fichier,
+  déjà dans le logiciel. Rien n'est enregistré tant qu'on n'a pas cliqué sur *Ajouter*.
+- Les désignations sont mises en majuscules, les espaces en trop retirés, les lignes vides ignorées.
+- Un service qui existe déjà (même désignation) n'est ni doublé ni modifié.
+- L'ancien format `.xls` et les fichiers `.csv` ne sont pas lus : les enregistrer en `.xlsx` depuis Excel.
+
+## Stock
+
+- **État du stock** (premier écran) : une ligne par produit, avec la quantité, le PMP, la valeur (quantité × PMP) et les
+  trois prix de vente (PMP + le pourcentage du niveau). En haut : nombre de produits, valeur du stock au PMP, ruptures,
+  produits sous le minimum.
+  - Recherche sur le code, la désignation, la référence et la marque (plusieurs mots, dans n'importe quel ordre) ;
+    filtres par catégorie, marque et état ; tri en cliquant sur un titre de colonne.
+  - Pastille de la ligne : verte en stock, orange sous le minimum, rouge en rupture ou en négatif, grise pour un produit
+    d'une catégorie sans suivi de stock.
+  - 300 lignes sont affichées d'abord ; la recherche et les totaux portent toujours sur tous les produits.
+  - Les exports Excel et PDF donnent ce qui est affiché, filtres compris.
+- **Fiche produit** : le détail à la demande, en cliquant sur le code d'une ligne (ou double clic, ou bouton *Fiche*).
+  Stock, PMP, dernier prix d'achat, prix de vente, puis tous les mouvements : date, document, tiers (fournisseur du bon de
+  réception, client du bon de livraison, motif d'un ajustement), quantité, prix, stock après. Bouton *Imprimer la fiche*.
+- **Mouvements** : l'ancien journal des entrées et sorties, tous produits confondus, avec son export.
 
 ## Fournisseurs et clients
 

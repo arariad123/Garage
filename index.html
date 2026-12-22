@@ -195,6 +195,45 @@ td .btn-group{flex-wrap:nowrap;}
 .fiche-pied .btn{min-width:124px;}
 .fiche-info{margin-right:auto;font-size:12.5px;font-weight:600;color:var(--gris);}
 
+/* ── ÉTAT DU STOCK : une ligne par produit ── */
+table.dense th,table.dense td{padding:8px 10px;}
+table.dense td{font-size:13px;}
+table.dense th{line-height:1.25;vertical-align:bottom;}
+table.dense td.col-nom{min-width:220px;font-weight:500;}
+.sous{display:none;margin-top:2px;font-size:11px;font-weight:400;color:var(--gris);}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+th button.tri{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;}
+th button.tri:hover{color:var(--bleu);}
+th[aria-sort]{color:var(--bleu);}
+.fleche{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;}
+.fleche.haut{border-bottom:5px solid currentColor;}
+.fleche.bas{border-top:5px solid currentColor;}
+.pastille{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--trait-fort);vertical-align:middle;}
+.pastille-stock{background:var(--vert);} .pastille-alerte{background:var(--ambre);} .pastille-rupture,.pastille-negatif{background:var(--rouge);}
+.lien-code{background:none;border:0;padding:0;margin:0;font:inherit;font-weight:600;color:var(--bleu-vif);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.lien-code:hover{color:var(--bleu);text-decoration:underline;}
+.unite{font-size:11px;font-weight:500;color:var(--gris-clair);}
+.suite-liste{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 0 2px;font-size:13px;color:var(--gris);}
+.barre-fiche{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px;}
+.titre-fiche{font-family:var(--police-large);font-weight:800;font-size:17px;color:var(--bleu);}
+.titre-fiche span{font-family:var(--police);font-weight:600;font-size:13px;color:var(--bleu-vif);margin-right:6px;font-variant-numeric:tabular-nums;}
+
+/* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
+.import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
+.import-source b{color:var(--encre);}
+.import-bilan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px;}
+.import-bilan div{background:var(--fond-2);border:1px solid var(--trait-clair);border-radius:var(--rayon);padding:9px 11px;font-size:11.5px;font-weight:600;color:var(--gris);}
+.import-bilan b{display:block;font-size:20px;font-weight:700;color:var(--encre);font-variant-numeric:tabular-nums;}
+.import-bilan .neuf{background:var(--vert-clair);border-color:#B9E0CC;color:var(--vert-fonce);}
+.import-bilan .neuf b{color:var(--vert-fonce);}
+.import-liste{border:1px solid var(--trait);border-radius:var(--rayon);max-height:280px;overflow-y:auto;font-size:13px;}
+.import-liste div{display:flex;gap:10px;padding:6px 11px;border-bottom:1px solid var(--trait-clair);}
+.import-liste div:last-child{border-bottom:0;}
+.import-liste span{flex:none;width:28px;color:var(--gris-clair);font-variant-numeric:tabular-nums;text-align:right;}
+.import-liste b{margin-left:auto;font-weight:600;white-space:nowrap;}
+.import-note{font-size:12.5px;color:var(--gris);margin:12px 0 6px;line-height:1.5;}
+.import-note b{color:var(--texte);}
+
 /* ── CONNEXION ── */
 #login-overlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;display:flex;background:var(--papier);}
 .login-marque{position:relative;flex:0 0 46%;background:var(--bleu);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:6vw;overflow:hidden;}
@@ -281,6 +320,11 @@ td .btn-group{flex-wrap:nowrap;}
   .fiche-pied{padding:11px 14px;}
   .fiche-pied .btn{flex:1;min-height:42px;}
   .fiche-info{flex:1 0 100%;margin:0;}
+  .import-bilan{grid-template-columns:1fr 1fr;}
+  /* téléphone : la référence et la marque passent sous la désignation, pour que la quantité reste visible sans faire défiler */
+  table.dense .col-ref{display:none;}
+  table.dense td.col-nom{min-width:150px;}
+  .sous{display:block;}
   .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .stat-card .val{font-size:18px;}
   #boite-erreur{left:12px;right:12px;}
@@ -406,14 +450,14 @@ td .btn-group{flex-wrap:nowrap;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.3 — 22/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.4 — 22/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.3 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.4 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -435,7 +479,7 @@ td .btn-group{flex-wrap:nowrap;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.3 — 22/12/2026</div>
+  <div class="nav-pied">Version 1.4 — 22/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -828,7 +872,11 @@ td .btn-group{flex-wrap:nowrap;}
     <div class="card">
       <div class="tete-liste">
         <div class="card-title">Catalogue des services / prestations</div>
-        <button class="btn btn-primary" id="svc-nouveau" onclick="nouvelleFiche('svc')"><i class="ic ic-plus"></i> Nouveau service</button>
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="svc-importer" onclick="choisirFichierServices()"><i class="ic ic-upload"></i> Importer Excel</button>
+          <button class="btn btn-primary" id="svc-nouveau" onclick="nouvelleFiche('svc')"><i class="ic ic-plus"></i> Nouveau service</button>
+        </div>
+        <input type="file" id="svc-fichier" accept=".xlsx,.xlsm" style="display:none;" onchange="importerServices(this)">
       </div>
       <div class="filters">
         <div class="form-group recherche"><label for="svc-search">Recherche</label><input id="svc-search" placeholder="Désignation..." oninput="renderServices()"></div>
@@ -2021,13 +2069,48 @@ td .btn-group{flex-wrap:nowrap;}
 
 <div id="page-stock" class="page">
   <div class="onglets">
-    <button class="btn btn-primary"   id="stk-tab-journal" onclick="showStockTab('journal')"><i class="ic ic-chart-column"></i> Journal de stock</button>
+    <button class="btn btn-primary"   id="stk-tab-etat"    onclick="showStockTab('etat')"><i class="ic ic-package"></i> État du stock</button>
     <button class="btn btn-secondary" id="stk-tab-fiche"   onclick="showStockTab('fiche')"><i class="ic ic-clipboard-list"></i> Fiche produit</button>
+    <button class="btn btn-secondary" id="stk-tab-journal" onclick="showStockTab('journal')"><i class="ic ic-arrow-left-right"></i> Mouvements</button>
     <button class="btn btn-warning" onclick="ouvrirInventaire()"><i class="ic ic-wrench"></i> Ajustement inventaire</button>
   </div>
 
-  <!-- JOURNAL STOCK -->
-  <div id="stk-journal">
+  <!-- ÉTAT DU STOCK : une ligne par produit -->
+  <div id="stk-etat">
+    <div class="card">
+      <div class="filters">
+        <div class="form-group recherche"><label for="etat-search">Recherche</label><input id="etat-search" placeholder="CODE, DÉSIGNATION, RÉFÉRENCE, MARQUE..." autocomplete="off" oninput="chercherEtatStock()"></div>
+        <div class="form-group"><label for="etat-cat">Catégorie</label><select id="etat-cat" onchange="filtrerEtatStock()"><option value="">Toutes</option></select></div>
+        <div class="form-group"><label for="etat-marque">Marque</label><select id="etat-marque" onchange="filtrerEtatStock()"><option value="">Toutes</option></select></div>
+        <div class="form-group"><label for="etat-etat">État</label>
+          <select id="etat-etat" onchange="filtrerEtatStock()">
+            <option value="">Tous</option>
+            <option value="stock">En stock</option>
+            <option value="alerte">Sous le minimum</option>
+            <option value="rupture">En rupture</option>
+            <option value="negatif">Stock négatif</option>
+            <option value="hors">Hors stock</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="resetEtatStock()">Réinitialiser</button>
+      </div>
+      <div id="etat-resume" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-success btn-sm" onclick="exportExcel('etatstock')"><i class="ic ic-file-spreadsheet"></i> Excel</button>
+        <button class="btn btn-danger btn-sm" onclick="exportPDF('etatstock')"><i class="ic ic-file-down"></i> PDF</button>
+      </div>
+      <div class="table-wrap">
+        <table class="dense">
+          <thead><tr id="etat-tete"></tr></thead>
+          <tbody id="etat-list"></tbody>
+        </table>
+      </div>
+      <div id="etat-suite" class="suite-liste"></div>
+    </div>
+  </div>
+
+  <!-- MOUVEMENTS (ancien journal de stock) -->
+  <div id="stk-journal" style="display:none;">
     <div class="card">
       <div class="filters">
         <div class="form-group"><label>Produit</label>
@@ -3364,12 +3447,152 @@ function voirHistoriquePaiements(brId){
 // STOCK — NAVIGATION
 // ============================================================
 function showStockTab(tab){
-  document.getElementById('stk-journal').style.display = tab==='journal' ? 'block' : 'none';
-  document.getElementById('stk-fiche').style.display   = tab==='fiche'   ? 'block' : 'none';
-  document.getElementById('stk-tab-journal').className = 'btn ' + (tab==='journal' ? 'btn-primary' : 'btn-secondary');
-  document.getElementById('stk-tab-fiche').className   = 'btn ' + (tab==='fiche'   ? 'btn-primary' : 'btn-secondary');
+  if(tab!=='fiche'&&tab!=='journal')tab='etat';
+  ['etat','fiche','journal'].forEach(function(t){
+    document.getElementById('stk-'+t).style.display = t===tab ? 'block' : 'none';
+    document.getElementById('stk-tab-'+t).className = 'btn ' + (t===tab ? 'btn-primary' : 'btn-secondary');
+  });
+  if(tab==='etat')    renderEtatStock();
   if(tab==='journal') renderJournalStock();
-  if(tab==='fiche')   refreshFicheProduitSelect();
+  if(tab==='fiche')   { refreshFicheProduitSelect(); renderFicheProduit(); }
+}
+
+// ============================================================
+// ÉTAT DU STOCK — une ligne par produit : quantité, PMP, valeur, prix de vente.
+// Le détail (les mouvements) se consulte à la demande dans la fiche produit.
+// ============================================================
+var etatTri={col:'nom',sens:1}, etatLimite=300, etatMinuterie=null, etatSigne='', etatDefile=0;
+var ETAT_LIB={stock:'En stock',alerte:'Sous le minimum',rupture:'En rupture',negatif:'Stock négatif',hors:'Hors stock (catégorie sans suivi)'};
+var etatCollateur=(typeof Intl!=='undefined'&&Intl.Collator)?new Intl.Collator('fr',{numeric:true,sensitivity:'base'}):null;
+function cmpTexte(a,b){ a=String(a==null?'':a); b=String(b==null?'':b); return etatCollateur?etatCollateur.compare(a,b):(a<b?-1:a>b?1:0); }
+/* codes et références : caractère par caractère (une référence n'est pas un nombre : 044605A284 passe avant 65AHMATADOR) */
+function cmpCode(a,b){ a=String(a==null?'':a).toUpperCase(); b=String(b==null?'':b).toUpperCase(); return a<b?-1:a>b?1:0; }
+/* montant sans la mention « DA » (colonnes serrées) et quantité (3 décimales au plus, virgule) */
+function fmtM(n){ return parseFloat(n||0).toLocaleString('fr-DZ',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\s/g,'\u00a0'); }
+function fmtQ(n){ return (Math.round((parseFloat(n)||0)*1000)/1000).toLocaleString('fr-DZ',{maximumFractionDigits:3}).replace(/\s/g,'\u00a0'); }
+function etatProduit(p,cat){
+  if(!cat||!cat.impact) return 'hors';
+  var q=p.stock||0;
+  if(q<0) return 'negatif';
+  if(q===0) return 'rupture';
+  if((p.stockMin||0)>0&&q<=p.stockMin) return 'alerte';
+  return 'stock';
+}
+/* Les produits qui passent les filtres, triés. Sert à l'écran et aux exports. */
+function lignesEtatStock(){
+  var lire=function(id){ var e=document.getElementById(id); return e?e.value||'':''; };
+  var mots=lire('etat-search').toUpperCase().trim().split(/\s+/).filter(Boolean);
+  var fc=parseInt(lire('etat-cat'))||0, fm=lire('etat-marque'), fe=lire('etat-etat');
+  var cats={}, unis={};
+  categories.forEach(function(c){ cats[c.id]=c; }); unites.forEach(function(u){ unis[u.id]=u; });
+  var L=[];
+  produits.forEach(function(p){
+    var cat=cats[p.categorieId], e=etatProduit(p,cat), marque=String(p.marque||'').trim().toUpperCase();
+    if(fc&&p.categorieId!==fc) return;
+    if(fm&&marque!==fm) return;
+    if(fe==='stock'&&e!=='stock'&&e!=='alerte') return;
+    if(fe==='alerte'&&e!=='alerte') return;
+    if(fe==='rupture'&&e!=='rupture'&&e!=='negatif') return;
+    if(fe==='negatif'&&e!=='negatif') return;
+    if(fe==='hors'&&e!=='hors') return;
+    if(mots.length){
+      var h=(String(p.code||'')+' '+String(p.nom||'')+' '+String(p.refFab||'')+' '+marque).toUpperCase();
+      for(var i=0;i<mots.length;i++) if(h.indexOf(mots[i])<0) return;
+    }
+    var q=e==='hors'?0:(p.stock||0), pmp=e==='hors'?0:(p.pmp||0), pv=getPrixVente(p), u=unis[p.uniteId];
+    L.push({p:p,code:String(p.code||''),ref:String(p.refFab||''),nom:String(p.nom||''),cat:cat?cat.nom:'',marque:String(p.marque||''),uni:u?u.abr:'',
+            etat:e,qte:q,pmp:pmp,valeur:arr2(q*pmp),n1:pv.niv1,n2:pv.niv2,n3:pv.niv3});
+  });
+  var c=etatTri.col, sens=etatTri.sens, num=(c==='qte'||c==='pmp'||c==='valeur');
+  L.sort(function(a,b){
+    var r;
+    if(num) r=(a[c]-b[c])*sens;
+    else if(!a[c]&&b[c]) r=1;                 /* une case vide (pas de référence, pas de marque) passe toujours à la fin */
+    else if(a[c]&&!b[c]) r=-1;
+    else r=((c==='ref'||c==='code')?cmpCode(a[c],b[c]):cmpTexte(a[c],b[c]))*sens;
+    return r||cmpCode(a.code,b.code);
+  });
+  return L;
+}
+/* Listes déroulantes des filtres : refaites seulement quand les catégories ou les marques ont changé. */
+function majFiltresEtat(){
+  var sc=document.getElementById('etat-cat'), sm=document.getElementById('etat-marque'); if(!sc||!sm) return;
+  var vues={}, marques=[];
+  produits.forEach(function(p){ var m=String(p.marque||'').trim().toUpperCase(); if(m&&!vues[m]){ vues[m]=1; marques.push(m); } });
+  marques.sort(cmpTexte);
+  var signe=categories.map(function(c){ return c.id+':'+c.nom; }).join('|')+'#'+marques.join('|');
+  if(signe===etatSigne) return;
+  etatSigne=signe;
+  var vc=sc.value, vm=sm.value;
+  sc.innerHTML='<option value="">Toutes</option>'+categories.slice().sort(function(a,b){ return cmpTexte(a.nom,b.nom); }).map(function(c){ return '<option value="'+c.id+'">'+esc(c.nom)+'</option>'; }).join('');
+  sm.innerHTML='<option value="">Toutes</option>'+marques.map(function(m){ return '<option value="'+esc(m)+'">'+esc(m)+'</option>'; }).join('');
+  sc.value=vc; if(sc.value!==vc) sc.value='';
+  sm.value=vm; if(sm.value!==vm) sm.value='';
+}
+function tuileEtat(fond,trait,titre,valeur,couleur,petit){
+  return '<div style="background:'+fond+';border-left:4px solid '+trait+';border-radius:8px;padding:12px;">'+
+    '<div style="font-size:11px;color:#5E6683;font-weight:600;">'+titre+'</div>'+
+    '<div style="font-size:'+(petit?15:18)+'px;font-weight:700;color:'+couleur+';">'+valeur+'</div></div>';
+}
+function ligneEtat(x){
+  var p=x.p, hors=x.etat==='hors', coul=x.etat==='stock'?'#1B2140':x.etat==='alerte'?'#B36B00':'#CD2026';
+  var info=ETAT_LIB[x.etat]+(x.etat==='alerte'?' (minimum : '+fmtQ(p.stockMin)+')':'');
+  var prix=function(v){ return v>0?fmtM(v):'—'; };
+  return '<tr ondblclick="ouvrirFicheStock('+p.id+')">'+
+    '<td style="text-align:center;"><span class="pastille pastille-'+x.etat+'" role="img" aria-label="'+info+'" title="'+info+'"></span></td>'+
+    '<td><button class="lien-code" onclick="ouvrirFicheStock('+p.id+')" title="Voir la fiche du produit">'+esc(x.code)+'</button></td>'+
+    '<td class="col-ref" style="font-family:monospace;font-size:12px;">'+esc(x.ref||'—')+'</td>'+
+    '<td class="col-nom">'+esc(x.nom)+((x.ref||x.marque)?'<div class="sous">'+esc(x.ref)+(x.ref&&x.marque?' &nbsp; ':'')+esc(x.marque)+'</div>':'')+'</td>'+
+    (hors ? '<td colspan="3" style="text-align:center;"><span class="badge badge-gray">HORS STOCK</span></td>' :
+      '<td style="text-align:right;font-weight:700;color:'+coul+';" title="'+info+'">'+fmtQ(x.qte)+(x.uni?' <span class="unite">'+esc(x.uni)+'</span>':'')+'</td>'+
+      '<td style="text-align:right;">'+prix(x.pmp)+'</td>'+
+      '<td style="text-align:right;font-weight:600;">'+(x.qte?fmtM(x.valeur):'—')+'</td>')+
+    '<td style="text-align:right;">'+prix(x.n1)+'</td><td style="text-align:right;">'+prix(x.n2)+'</td><td style="text-align:right;">'+prix(x.n3)+'</td>'+
+    '<td>'+esc(x.cat||'—')+'</td><td>'+esc(x.marque||'—')+'</td>'+
+    '<td><button class="btn btn-info btn-sm" onclick="ouvrirFicheStock('+p.id+')"><i class="ic ic-clipboard-list"></i> Fiche</button></td>'+
+  '</tr>';
+}
+function renderEtatStock(){
+  var el=document.getElementById('etat-list'); if(!el) return;
+  majFiltresEtat();
+  var L=lignesEtatStock(), val=0, nbR=0, nbA=0;
+  L.forEach(function(x){ val+=x.valeur; if(x.etat==='rupture'||x.etat==='negatif') nbR++; else if(x.etat==='alerte') nbA++; });
+  var filtre=L.length!==produits.length;
+  document.getElementById('etat-resume').innerHTML=
+    tuileEtat('#F2F4FB','#3B4FB8',filtre?'PRODUITS AFFICHÉS':'PRODUITS',L.length+(filtre?' <span style="font-size:12px;font-weight:600;color:#5E6683;">sur '+produits.length+'</span>':''),'#26367F')+
+    tuileEtat('#E7F5EE','#178455','VALEUR DU STOCK AU PMP (HT)',fmtN(val),'#178455',true)+
+    tuileEtat('#FCEBEC','#CD2026','EN RUPTURE',nbR,'#CD2026')+
+    tuileEtat('#FFF4E0','#B36B00','SOUS LE MINIMUM',nbA,'#B36B00');
+  /* colonne de tri, libellé, aligné à droite, classe */
+  var prixTitre=function(k){ return 'Prix<br>'+esc(niveauxLabels[k]); };
+  var COLS=[[null,'<span class="sr">État</span>'],['code','Code'],['ref','Réf. fab.',0,'col-ref'],['nom','Désignation'],['qte','Qté',1],['pmp','PMP',1],['valeur','Valeur',1],
+            [null,prixTitre('niv1'),1],[null,prixTitre('niv2'),1],[null,prixTitre('niv3'),1],['cat','Catégorie'],['marque','Marque'],[null,'Fiche']];
+  document.getElementById('etat-tete').innerHTML=COLS.map(function(c){
+    var actif=c[0]&&etatTri.col===c[0], lib=c[1];
+    if(c[0]) lib='<button class="tri" onclick="trierEtatStock(\''+c[0]+'\')" title="Trier par cette colonne">'+lib+(actif?'<span class="fleche '+(etatTri.sens>0?'haut':'bas')+'"></span>':'')+'</button>';
+    return '<th'+(c[3]?' class="'+c[3]+'"':'')+(c[2]?' style="text-align:right;"':'')+(actif?' aria-sort="'+(etatTri.sens>0?'ascending':'descending')+'"':'')+'>'+lib+'</th>';
+  }).join('');
+  var vus=L.slice(0,etatLimite);
+  el.innerHTML = L.length===0 ? '<tr><td colspan="13" class="empty">'+(produits.length?'AUCUN PRODUIT NE CORRESPOND À LA RECHERCHE':'AUCUN PRODUIT ENREGISTRÉ')+'</td></tr>' : vus.map(ligneEtat).join('');
+  var su=document.getElementById('etat-suite');
+  if(L.length>vus.length){
+    su.style.display='flex';
+    su.innerHTML='<span>'+vus.length+' lignes affichées sur '+L.length+'</span>'+
+      '<button class="btn btn-secondary btn-sm" onclick="etatLimite+=300;renderEtatStock()">Afficher 300 de plus</button>'+
+      '<button class="btn btn-secondary btn-sm" onclick="etatLimite=1000000;renderEtatStock()">Tout afficher</button>';
+  } else { su.style.display='none'; su.innerHTML=''; }
+}
+function filtrerEtatStock(){ etatLimite=300; renderEtatStock(); }
+/* la recherche attend une courte pause dans la frappe avant de redessiner la liste */
+function chercherEtatStock(){ clearTimeout(etatMinuterie); etatMinuterie=setTimeout(filtrerEtatStock,160); }
+function trierEtatStock(col){
+  if(etatTri.col===col) etatTri.sens=-etatTri.sens; else etatTri={col:col,sens:1};
+  filtrerEtatStock();
+}
+function resetEtatStock(){
+  ['etat-search','etat-cat','etat-marque','etat-etat'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+  etatTri={col:'nom',sens:1};
+  filtrerEtatStock();
 }
 
 // ============================================================
@@ -3452,7 +3675,7 @@ function renderJournalStock(){
       '<td style="font-family:monospace;font-size:11px;">'+esc(m.refFab||'—')+'</td>'+
       '<td style="font-size:11px;">'+esc(m.marque||'—')+'</td>'+
       '<td style="text-align:center;font-weight:700;font-size:14px;color:'+(isEntree?'#178455':'#CD2026')+';">'+qteSign+Math.abs(m.qte)+'</td>'+
-      '<td><button class="btn btn-info btn-sm" onclick="voirFicheProduitById('+m.produitId+')"><i class="ic ic-clipboard-list"></i> FICHE</button></td>'+
+      '<td><button class="btn btn-info btn-sm" onclick="ouvrirFicheStock('+m.produitId+')"><i class="ic ic-clipboard-list"></i> FICHE</button></td>'+
     '</tr>';
   }).join('');
 }
@@ -3476,13 +3699,35 @@ function refreshFicheProduitSelect(){
   if(v) sel.value = v;
 }
 
-function voirFicheProduitById(prodId){
-  // Navigate to fiche tab and select product
-  allerPage('stock');
+function ouvrirFicheStock(prodId){
+  var p=produits.find(function(x){ return x.id===prodId; });
+  if(!p){ alert('PRODUIT INTROUVABLE.'); return; }
+  var page=document.getElementById('page-stock'), surStock=!!page&&page.className.indexOf('active')>=0;
+  /* on retient où l'on était dans la liste, pour y revenir avec « Retour à la liste » */
+  etatDefile=(surStock&&document.getElementById('stk-etat').style.display!=='none') ? (window.pageYOffset||0) : 0;
+  if(!surStock) allerPage('stock');
+  document.getElementById('fiche-prod-select').value = p.id;
+  var t=document.getElementById('fiche-prod-select-txt'); t.value = p.code+' — '+p.nom; t.placeholder='';
   showStockTab('fiche');
-  refreshFicheProduitSelect();
-  document.getElementById('fiche-prod-select').value = prodId;
-  renderFicheProduit();
+  window.scrollTo(0,0);
+}
+function retourEtatStock(){
+  showStockTab('etat');
+  window.scrollTo(0,etatDefile||0);
+}
+/* redessine l'onglet affiché de la page Stock (après un ajustement d'inventaire, par exemple) */
+function rafraichirStock(){
+  var vu=function(id){ var e=document.getElementById(id); return !!e&&e.style.display!=='none'; };
+  if(vu('stk-fiche')){ refreshFicheProduitSelect(); renderFicheProduit(); }
+  else if(vu('stk-journal')) renderJournalStock();
+  else renderEtatStock();
+}
+/* À qui correspond un mouvement : le fournisseur du bon de réception, le client du bon de livraison, le motif d'un ajustement. */
+function tiersDesMouvements(){
+  var brs={}, bls={};
+  bonsReception.forEach(function(d){ brs[d.id]=d.fournisseurNom||''; });
+  bonsLivraison.forEach(function(d){ bls[d.id]=d.clientNom||''; });
+  return function(m){ return m.source==='br'?(brs[m.docId]||''):m.source==='bl'?(bls[m.docId]||''):(m.motif||''); };
 }
 
 function renderFicheProduit(){
@@ -3497,6 +3742,7 @@ function renderFicheProduit(){
   if(!p){ zone.innerHTML='<div class="empty">Produit introuvable</div>'; return; }
   var cat = categories.find(function(c){ return c.id===p.categorieId; });
   var uni = unites.find(function(u){ return u.id===p.uniteId; });
+  var pv = getPrixVente(p), tiers = tiersDesMouvements();
   var mouvs = (p.mouvements||[]).slice().sort(function(a,b){ return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0))); });
 
   // Dernier prix d'achat
@@ -3505,6 +3751,9 @@ function renderFicheProduit(){
   if(entrees.length>0) dernierPA = entrees[0].pu||0;
 
   zone.innerHTML =
+    '<div class="barre-fiche"><div class="titre-fiche"><span>'+esc(p.code)+'</span> '+esc(p.nom)+'</div>'+
+    '<div class="btn-group"><button class="btn btn-secondary btn-sm" onclick="retourEtatStock()"><i class="ic ic-undo-2"></i> Retour à la liste</button>'+
+    '<button class="btn btn-secondary btn-sm" onclick="voirFicheProduitById('+p.id+')"><i class="ic ic-printer"></i> Imprimer la fiche</button></div></div>'+
     // En-tête produit
     '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">'+
     '<div style="background:#F2F4FB;border-left:4px solid #3B4FB8;border-radius:8px;padding:14px;">'+
@@ -3528,10 +3777,8 @@ function renderFicheProduit(){
     '<div><b>CATÉGORIE :</b> '+esc(cat?cat.nom:'—')+' '+(cat&&cat.impact?'<i class="ic ic-check"></i>':'<i class="ic ic-circle-x"></i>')+'</div>'+
     '<div><b>RÉF. FABRICANT :</b> <span style="font-family:monospace;">'+esc(p.refFab||'—')+'</span></div>'+
     '<div><b>MARQUE :</b> '+esc(p.marque||'—')+'</div>'+
-    '<div><b>UNITÉ :</b> '+esc(uni?uni.nom:'—')+'</div>'+
-    '<div><b>STOCK MIN :</b> '+p.stockMin+'</div>'+
-    '<div><b>NIV.1 :</b> '+(p.niv1||0)+'%</div>'+
-    '<div><b>NIV.2 :</b> '+(p.niv2||0)+'% / NIV.3 : '+(p.niv3||0)+'%</div>'+
+    '<div><b>UNITÉ :</b> '+esc(uni?uni.nom:'—')+' — <b>STOCK MIN :</b> '+p.stockMin+'</div>'+
+    ['niv1','niv2','niv3'].map(function(k){ return '<div><b>PRIX '+esc(niveauxLabels[k])+' :</b> '+(pv[k]>0?fmtN(pv[k]):'—')+' <span style="color:#5E6683;">(PMP + '+(p[k]||0)+' %)</span></div>'; }).join('')+
     '</div>'+
 
     // Tableau des mouvements
@@ -3540,9 +3787,9 @@ function renderFicheProduit(){
       '<div class="empty">AUCUN MOUVEMENT ENREGISTRÉ</div>' :
       '<div class="table-wrap"><table>'+
       '<thead><tr>'+
-      '<th>Date</th><th>Type</th><th>N° Document</th>'+
+      '<th>Date</th><th>Type</th><th>N° Document</th><th>Tiers / motif</th>'+
       '<th style="text-align:center;">Qté</th>'+
-      '<th style="text-align:right;">Prix achat</th>'+
+      '<th style="text-align:right;">PU HT</th>'+
       '<th style="text-align:right;">PMP après</th>'+
       '<th style="text-align:right;">Stock après</th>'+
       '</tr></thead><tbody>'+
@@ -3553,6 +3800,7 @@ function renderFicheProduit(){
           '<td>'+fmtD(m.date)+'</td>'+
           '<td><span class="badge '+(isAjust?'badge-purple':(isEntree?'badge-green':'badge-red'))+'">'+(isAjust?'<i class="ic ic-wrench"></i> AJUSTEMENT':(isEntree?'<i class="ic ic-arrow-up"></i> ENTRÉE (BR)':'<i class="ic ic-arrow-down"></i> SORTIE (BL)'))+'</span></td>'+
           '<td style="font-family:monospace;font-weight:600;color:'+(isEntree?'#178455':'#CD2026')+';">'+esc(m.ref||'—')+'</td>'+
+          '<td>'+esc(tiers(m)||'—')+'</td>'+
           '<td style="text-align:center;font-weight:600;color:'+(plus?'#178455':'#CD2026')+';">'+(plus?'+':'-')+Math.abs(m.qte)+'</td>'+
           '<td style="text-align:right;">'+fmtN(m.pu||0)+'</td>'+
           '<td style="text-align:right;font-weight:600;">'+fmtN(m.pmp||0)+'</td>'+
@@ -3876,10 +4124,10 @@ function resetProdForm(){ ['prod-nom','prod-ref','prod-marque'].forEach(function
 function renderServices(){
   var el=document.getElementById('svc-list'); if(!el) return;
   var s=(document.getElementById('svc-search')?.value||'').toUpperCase();
-  var list=services.filter(function(sv){ return !s||sv.nom.toUpperCase().includes(s); });
+  var list=services.filter(function(sv){ return !s||sv.nom.toUpperCase().includes(s); }).sort(function(a,b){ return cmpTexte(a.nom,b.nom); });
   el.innerHTML=list.length===0?'<tr><td colspan="5" class="empty">AUCUN SERVICE</td></tr>':
   list.map(function(sv){
-    return '<tr><td style="font-weight:500;">'+esc(sv.nom)+'</td><td style="text-align:center;">'+sv.duree+' min</td>'+
+    return '<tr><td style="font-weight:500;">'+esc(sv.nom)+'</td><td style="text-align:center;">'+(sv.duree?sv.duree+' min':'—')+'</td>'+
     '<td style="text-align:right;font-weight:600;color:#178455;">'+fmtN(sv.prix)+'</td>'+
     '<td style="color:#5E6683;font-size:12px;">'+esc(sv.desc||'—')+'</td>'+
     '<td><div class="btn-group"><button class="btn btn-warning btn-sm" onclick="editService('+sv.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>'+
@@ -3901,6 +4149,129 @@ function editService(id){ var sv=services.find(function(x){ return x.id===id; })
 }
 function deleteService(id){ if(!confirm('SUPPRIMER ?')) return; services=services.filter(function(sv){ return sv.id!==id; }); sauvegarder(); renderServices(); }
 function resetSvcForm(){ ['svc-nom','svc-desc'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('svc-duree').value='30'; document.getElementById('svc-prix').value='0'; document.getElementById('svc-id').value=''; }
+
+// ============================================================
+// IMPORT D'UNE LISTE DEPUIS UN FICHIER EXCEL (.xlsx)
+// ============================================================
+/* Lit le fichier choisi et rend ses lignes (tableaux de cellules) et le nom de la feuille lue : la première qui n'est pas vide. */
+function lireTableur(fichier,suite){
+  if(typeof XLSX==='undefined'||!XLSX.read){ alert('LA LECTURE DES FICHIERS EXCEL N\'EST PAS CHARGÉE. RECHARGEZ LA PAGE (CTRL + F5) ET RECOMMENCEZ.'); return; }
+  if(!/\.(xlsx|xlsm)$/i.test(fichier.name)){ alert('CE FORMAT N\'EST PAS LU : '+fichier.name+'\nDANS EXCEL, ENREGISTREZ LE FICHIER AU FORMAT « CLASSEUR EXCEL (.XLSX) » ET RECOMMENCEZ.'); return; }
+  if(fichier.size>8*1024*1024){ alert('FICHIER TROP GROS (PLUS DE 8 MO).'); return; }
+  var lecteur=new FileReader();
+  lecteur.onerror=function(){ alert('LE FICHIER N\'A PAS PU ÊTRE LU.'); };
+  lecteur.onload=function(){
+    var lignes=[], feuille='';
+    try{
+      var wb=XLSX.read(new Uint8Array(lecteur.result),{type:'array'});
+      for(var i=0;i<wb.SheetNames.length;i++){
+        var l=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]],{header:1,defval:'',blankrows:false,raw:true});
+        l=l.filter(function(r){ return r.some(function(v){ return String(v==null?'':v).trim()!==''; }); });
+        if(l.length){ lignes=l; feuille=wb.SheetNames[i]; break; }
+      }
+    }catch(e){ console.error('lecture du fichier',e); alert('CE FICHIER N\'EST PAS UN CLASSEUR EXCEL LISIBLE.'); return; }
+    if(!lignes.length){ alert('LE FICHIER EST VIDE.'); return; }
+    suite(lignes,feuille);
+  };
+  lecteur.readAsArrayBuffer(fichier);
+}
+function cleNom(v){ return String(v==null?'':v).replace(/\s+/g,' ').trim().toUpperCase(); }
+function nombreLu(v){ if(typeof v==='number') return isFinite(v)&&v>0?v:0; var n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.')); return isFinite(n)&&n>0?n:0; }
+/* Repère la colonne des désignations (et, s'il y en a, celles du prix, de la durée, de la description), puis trie les lignes :
+   nouvelles, en double dans le fichier, déjà présentes dans le logiciel. */
+function analyserServices(lignes){
+  var TITRES={nom:/^(d[ée]signations?|services?|prestations?|libell[ée]s?|intitul[ée]s?|noms?)( (du|des|de la) (services?|prestations?))?$/i,
+              prix:/prix|tarif|montant|^p\.?\s?u\.?/i, duree:/dur[ée]e|temps|minute/i, desc:/descr|d[ée]tail|observ|remarque|note/i};
+  var col={nom:-1,prix:-1,duree:-1,desc:-1}, debut=0, titre='';
+  for(var r=0;r<Math.min(lignes.length,5)&&col.nom<0;r++){
+    for(var c=0;c<lignes[r].length;c++){
+      var t=String(lignes[r][c]==null?'':lignes[r][c]).replace(/\s+/g,' ').trim();
+      if(t&&TITRES.nom.test(t)){ col.nom=c; debut=r+1; titre=t; break; }
+    }
+    if(col.nom>=0) lignes[r].forEach(function(v,c2){
+      var t2=String(v==null?'':v).trim(); if(c2===col.nom||!t2) return;
+      ['prix','duree','desc'].forEach(function(k){ if(col[k]<0&&TITRES[k].test(t2)) col[k]=c2; });
+    });
+  }
+  if(col.nom<0){                                    /* pas de ligne de titres : la première colonne qui contient du texte, dès la première ligne */
+    var nbCols=0; lignes.forEach(function(l){ nbCols=Math.max(nbCols,l.length); });
+    for(var c3=0;c3<nbCols&&col.nom<0;c3++){
+      if(lignes.some(function(l){ var v=l[c3]; return typeof v==='string'&&v.trim()&&isNaN(Number(v.replace(',','.'))); })) col.nom=c3;
+    }
+    if(col.nom<0) col.nom=0;
+    titre=String.fromCharCode(65+Math.min(col.nom,25));
+  }
+  var deja={}, vus={}, res={colonne:titre, avecTitre:debut>0, lus:0, nouveaux:[], doublons:[], existants:[]};
+  services.forEach(function(sv){ deja[cleNom(sv.nom)]=1; });
+  for(var i=debut;i<lignes.length;i++){
+    var nom=cleNom(lignes[i][col.nom]); if(!nom) continue;
+    res.lus++;
+    if(vus[nom]){ res.doublons.push(nom); continue; }
+    vus[nom]=1;
+    if(deja[nom]){ res.existants.push(nom); continue; }
+    res.nouveaux.push({nom:nom.slice(0,200), prix:col.prix>=0?arr2(nombreLu(lignes[i][col.prix])):0, duree:col.duree>=0?Math.round(nombreLu(lignes[i][col.duree])):0,
+                       desc:col.desc>=0?cleNom(lignes[i][col.desc]).slice(0,300):''});
+  }
+  return res;
+}
+var importEnAttente=null;
+function choisirFichierServices(){ var f=document.getElementById('svc-fichier'); f.value=''; f.click(); }
+function importerServices(champ){
+  var fichier=champ.files&&champ.files[0]; if(!fichier) return;
+  lireTableur(fichier,function(lignes,feuille){
+    champ.value='';
+    ouvrirImportServices(fichier.name,feuille,analyserServices(lignes));
+  });
+}
+function fermerImport(){ importEnAttente=null; var f=document.getElementById('fenetre-import'); if(f) f.remove(); }
+function ouvrirImportServices(nomFichier,feuille,r){
+  fermerImport();
+  importEnAttente=r;
+  var n=r.nouveaux.length;
+  var liste=function(t){ return t.slice(0,12).map(esc).join(' · ')+(t.length>12?' · … (+'+(t.length-12)+')':''); };
+  var h='<div class="modal-overlay fiche" id="fenetre-import" style="display:flex;">'+
+    '<div class="modal-box" style="width:660px;" role="dialog" aria-modal="true" aria-labelledby="import-titre" tabindex="-1">'+
+    '<div class="modal-header"><h3 id="import-titre">Importer des services</h3><button class="modal-close" onclick="fermerImport()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>'+
+    '<div class="fiche-corps">'+
+    '<div class="import-source">Fichier <b>'+esc(nomFichier)+'</b> — feuille « '+esc(feuille)+' », colonne « '+esc(r.colonne)+' »</div>'+
+    '<div class="import-bilan">'+
+      '<div><b>'+r.lus+'</b>désignations lues</div>'+
+      '<div class="neuf"><b>'+n+'</b>à ajouter</div>'+
+      '<div><b>'+r.doublons.length+'</b>en double dans le fichier</div>'+
+      '<div><b>'+r.existants.length+'</b>déjà dans le logiciel</div>'+
+    '</div>'+
+    (n ? '<div class="import-note">Services qui seront ajoutés :</div>'+
+         '<div class="import-liste" id="import-liste">'+r.nouveaux.map(function(sv,i){ return '<div><span>'+(i+1)+'</span>'+esc(sv.nom)+(sv.prix?'<b>'+fmtM(sv.prix)+'</b>':'')+'</div>'; }).join('')+'</div>'
+       : '<div class="empty">RIEN À AJOUTER : '+(r.lus?'TOUTES LES DÉSIGNATIONS DU FICHIER SONT DÉJÀ DANS LE LOGICIEL.':'AUCUNE DÉSIGNATION TROUVÉE DANS CE FICHIER.')+'</div>')+
+    (r.doublons.length?'<div class="import-note"><b>En double dans le fichier (gardées une seule fois) :</b> '+liste(r.doublons)+'</div>':'')+
+    (r.existants.length?'<div class="import-note"><b>Déjà dans le logiciel (laissées telles quelles) :</b> '+liste(r.existants)+'</div>':'')+
+    '</div>'+
+    '<div class="fiche-pied">'+
+    (n?'<button class="btn btn-success" id="import-ok" onclick="confirmerImportServices()">'+(n>1?'Ajouter les '+n+' services':'Ajouter le service')+'</button>':'')+
+    '<button class="btn btn-secondary" id="import-non" onclick="fermerImport()">'+(n?'Annuler':'Fermer')+'</button></div>'+
+    '</div></div>';
+  document.body.insertAdjacentHTML('beforeend',h);
+  var b=document.getElementById(n?'import-ok':'import-non'); if(b){ try{ b.focus(); }catch(e){} }
+}
+function confirmerImportServices(){
+  var r=importEnAttente; fermerImport();
+  if(!r) return;
+  /* entre l'aperçu et la confirmation, un autre poste a pu ajouter les mêmes : on revérifie */
+  var deja={}, n=0;
+  services.forEach(function(sv){ deja[cleNom(sv.nom)]=1; });
+  r.nouveaux.forEach(function(x){
+    if(deja[x.nom]) return;
+    deja[x.nom]=1; n++;
+    services.push({id:nouvelId(),nom:x.nom,duree:x.duree,prix:x.prix,desc:x.desc});
+  });
+  if(n) sauvegarder();
+  renderServices();
+  alert(n>1?n+' SERVICES AJOUTÉS.':n===1?'1 SERVICE AJOUTÉ.':'RIEN À AJOUTER : CES SERVICES EXISTENT DÉJÀ.');
+}
+/* Échap ferme la fenêtre d'import */
+document.addEventListener('keydown',function(e){
+  if((e.key==='Escape'||e.key==='Esc')&&document.getElementById('fenetre-import')){ e.preventDefault(); fermerImport(); }
+});
 
 // ============================================================
 // VÉHICULES
@@ -4238,7 +4609,7 @@ function onDVClientChange(){
 function toggleDVTva(){var ok=document.getElementById('dv-tva-check').checked;document.getElementById('dv-tva-group').style.display=ok?'block':'none';document.getElementById('dv-tva-row').style.display=ok?'flex':'none';calcDVTotaux();}
 function addDVLineLibre(){currentDVLines.push({type:'libre',designation:'',qte:1,pu:0,remise:0,total:0});renderDVLines();}
 function addDVLineFromCatalogue(){
-  var svcOpts=services.map(function(s){return '<option value="s_'+s.id+'">'+esc(s.nom)+' — '+fmtN(s.prix)+'</option>';}).join('');
+  var svcOpts=services.slice().sort(function(a,b){return cmpTexte(a.nom,b.nom);}).map(function(s){return '<option value="s_'+s.id+'">'+esc(s.nom)+' — '+fmtN(s.prix)+'</option>';}).join('');
   var prodOpts=produits.map(function(p){return '<option value="p_'+p.id+'">'+p.code+' '+esc(p.nom)+'</option>';}).join('');
   if(!svcOpts&&!prodOpts){alert('CATALOGUE VIDE.');return;}
   var html='<div class="modal-overlay" id="modal-dv-cat" style="display:flex;"><div class="modal-box" style="width:480px;"><div class="modal-header"><h3><i class="ic ic-clipboard-list"></i> CHOISIR DEPUIS CATALOGUE</h3><button class="modal-close" onclick="document.getElementById(\'modal-dv-cat\').remove()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>';
@@ -5096,7 +5467,7 @@ document.querySelectorAll('.nav-btn[data-page]').forEach(function(btn){
     }
     if(page==='stock'){
       try{refreshFicheProduitSelect();}catch(e){}
-      try{showStockTab('journal');}catch(e){console.error('stock init error:',e);}
+      try{showStockTab('etat');}catch(e){console.error('stock init error:',e);}
       if(pageEl)pageEl.style.display='block';
     }
     if(page==='bl'){
@@ -5408,7 +5779,7 @@ function voirFicheProduitBL(pId){voirFicheProduitById(pId);}
 // ============================================================
 function addBLLineFromServices(){
   if(services.length===0){alert('AUCUN SERVICE ENREGISTRÉ DANS DONNÉES.');return;}
-  var opts=services.map(function(s){
+  var opts=services.slice().sort(function(a,b){ return cmpTexte(a.nom,b.nom); }).map(function(s){
     return '<option value="'+s.id+'">'+esc(s.nom)+(s.duree?' ('+s.duree+'min)':'')+'</option>';
   }).join('');
   var html='<div class="modal-overlay" id="modal-bl-svc" style="display:flex;">'+
@@ -5532,6 +5903,7 @@ function confirmerAjustement(){
   ajustements.push({id:nouvelId(),date:today(),produitId:p.id,ecart:ecart,reel:reel,stockAvant:ancStock,motif:motif,par:sessionUser?sessionUser.nom:''});
   sauvegarder();
   document.getElementById('modal-inventaire').remove();
+  rafraichirStock();
   alert('AJUSTEMENT EFFECTUÉ.\nNOUVEAU STOCK: '+reel+' | ÉCART: '+(ecart>=0?'+':'')+ecart);
 }
 </script>
@@ -6481,8 +6853,17 @@ function getExportData(module){
         return [op.date,cpt.nom,op.type.toUpperCase(),op.categorie||'',op.mode||'',op.libelle||'',op.tiers||'',op.ref||'',isE?op.montant:0,!isE?op.montant:0];
       })
     };
+    case 'etatstock': return (function(){
+      var L=lignesEtatStock(), val=0; L.forEach(function(x){ val+=x.valeur; });
+      return {
+        title:'ÉTAT DU STOCK',
+        headers:['Code','Réf. fab.','Désignation','Catégorie','Marque','Unité','Quantité','Stock min','PMP','Valeur','Prix '+niveauxLabels.niv1,'Prix '+niveauxLabels.niv2,'Prix '+niveauxLabels.niv3],
+        rows:L.map(function(x){ return [x.code,x.ref,x.nom,x.cat,x.marque,x.uni,x.etat==='hors'?'':x.qte,x.etat==='hors'?'':(x.p.stockMin||0),x.pmp,x.valeur,x.n1,x.n2,x.n3]; }),
+        pied:'Valeur du stock au PMP : '+fmtN(val)+' HT', paysage:true
+      };
+    })();
     case 'stock': return {
-      title:'JOURNAL DE STOCK',
+      title:'MOUVEMENTS DE STOCK',
       headers:['Date','Type','N° Document','Code','Désignation','Réf. Fab.','Marque','Qté'],
       rows: (function(){
         var mvts=[];
@@ -6495,12 +6876,12 @@ function getExportData(module){
 }
 
 function exportExcel(module){
-  if(!canDo(module==='caisse'?'caisse':module==='stock'?'stock':module,'export')){
+  if(!canDo(module==='etatstock'?'stock':module,'export')){
     alert('VOUS N\'AVEZ PAS LA PERMISSION D\'EXPORTER.');return;
   }
   var data = getExportData(module);
   if(!data.rows.length){alert('AUCUNE DONNÉE À EXPORTER.');return;}
-  var argent=data.headers.map(function(h){return /total|tva|^rg$|net |pay|reste|entr.e|sortie|montant|solde|prix|valeur|timbre/i.test(h);});
+  var argent=data.headers.map(function(h){return /total|tva|^rg$|net |pay|reste|entr.e|sortie|montant|solde|prix|valeur|timbre|^pmp$/i.test(h);});
   var estDate=function(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);};
   var nomFichier=data.title.replace(/\s+/g,'_')+'_'+today();
   if(typeof XLSX !== 'undefined'){
@@ -6545,7 +6926,7 @@ function exportPDF(module){
   if(!data.rows.length){alert('AUCUNE DONNÉE À EXPORTER.');return;}
   var ent = paramsEntreprise;
   var logoHtml = logoImpression();
-  var argent = data.headers.map(function(h){return /total|tva|^rg$|net |pay|reste|entr.e|sortie|montant|solde|prix|valeur|timbre/i.test(h);});
+  var argent = data.headers.map(function(h){return /total|tva|^rg$|net |pay|reste|entr.e|sortie|montant|solde|prix|valeur|timbre|^pmp$/i.test(h);});
   var thead = data.headers.map(function(h,i){return '<th'+(argent[i]?' style="text-align:right;"':'')+'>'+h+'</th>';}).join('');
   var tbody = data.rows.map(function(row){
     return '<tr>'+row.map(function(cell,i){
@@ -6557,7 +6938,7 @@ function exportPDF(module){
   }).join('');
   var w = window.open('','_blank');
   w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+data.title+'</title>'+
-  '<style>body{font-family:Arial,sans-serif;padding:20px;font-size:11px;}'+
+  '<style>'+(data.paysage?'@page{size:A4 landscape;}':'')+'body{font-family:Arial,sans-serif;padding:20px;font-size:11px;}'+
   '.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #26367F;}'+
   'h1{font-size:16px;color:#26367F;margin:0;}'+
   'table{width:100%;border-collapse:collapse;}'+
@@ -6571,6 +6952,7 @@ function exportPDF(module){
   (ent.tel1?' | Tél: '+esc(ent.tel1):'')+'</div></div>'+
   '<div style="text-align:right;"><h1>'+data.title+'</h1><div style="font-size:11px;color:#5E6683;">Édité le '+fmtD(today())+'</div></div></div>'+
   '<table><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table>'+
+  (data.pied?'<div style="margin-top:10px;font-size:12px;font-weight:700;text-align:right;">'+esc(data.pied)+'</div>':'')+
   '<div class="footer">'+data.rows.length+' enregistrement(s) — '+esc(ent.nom||'LOGIS PRO')+' — '+fmtD(today())+'</div>'+
   '<br><button onclick="window.print()" style="padding:7px 16px;background:#26367F;color:white;border:none;border-radius:5px;cursor:pointer;font-size:12px;">IMPRIMER / ENREGISTRER PDF</button>'+
   '</body></html>'));
@@ -6986,7 +7368,7 @@ var MOTEUR=(function(){
   }
 
   // ---------- rafraîchissement de l'écran quand un autre poste a changé quelque chose ----------
-  var ONGLETS={donnees:['showDTab','categories'],bc:['showBCTab','journal'],br:['showBRTab','journal'],stock:['showStockTab','journal'],
+  var ONGLETS={donnees:['showDTab','categories'],bc:['showBCTab','journal'],br:['showBRTab','journal'],stock:['showStockTab','etat'],
                bl:['showBLTab','journal'],devis:['showDevisTab','journal'],factures:['showFacTab','journal'],caisse:['showCaisseTab','bord'],
                rapports:['showRapTab','ca'],parametres:['showParTab','entreprise']};
   var onglet={};
@@ -7003,12 +7385,12 @@ var MOTEUR=(function(){
     if(!lance)return;
     var a=document.activeElement,page=pageActive(),o=onglet[page];
     var saisie=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(button|submit|checkbox|radio|file)$/.test(a.type||'');
-    var liste=(o==='journal'||o==='creances')&&(page==='bc'||page==='br'||page==='bl'||page==='devis'||page==='factures'||page==='stock');
+    var liste=((o==='journal'||o==='creances')&&(page==='bc'||page==='br'||page==='bl'||page==='devis'||page==='factures'||page==='stock'))||(o==='etat'&&page==='stock');
     var fenetre=[].some.call(document.querySelectorAll('.modal-overlay'),function(m){return getComputedStyle(m).display!=='none';});
     if(fenetre||(saisie&&(!liste||a.tagName==='SELECT'))){clearTimeout(minuteries.vue);minuteries.vue=setTimeout(rafraichirVue,1500);return;}
     try{
       if(page==='dashboard')renderDashboard();
-      else if(page==='stock'){if(o==='fiche'){refreshFicheProduitSelect();renderFicheProduit();}else renderJournalStock();}
+      else if(page==='stock'){if(o==='fiche'){refreshFicheProduitSelect();renderFicheProduit();}else if(o==='journal')renderJournalStock();else renderEtatStock();}
       else if(page==='caisse'){if(o!=='operation')window.showCaisseTab(o);}
       else if(page==='parametres'){
         if(o==='utilisateurs')renderUtilisateurs();

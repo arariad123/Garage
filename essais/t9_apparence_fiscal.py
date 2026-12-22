@@ -28,7 +28,7 @@ SCRUTE = r"""()=>{
 }"""
 
 ONGLETS = {'dashboard': (None, []), 'donnees': ("showDTab", ['categories', 'unites', 'fournisseurs', 'clients', 'produits', 'services', 'vehicules']), 'bc': ("showBCTab", ['nouveau', 'journal']), 'br': ("showBRTab", ['nouveau', 'journal']),
-    'stock': ("showStockTab", ['journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']), 'devis': ("showDevisTab", ['nouveau', 'journal']), 'factures': ("showFacTab", ['nouveau', 'journal', 'creances', 'avoirs']),
+    'stock': ("showStockTab", ['etat', 'journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']), 'devis': ("showDevisTab", ['nouveau', 'journal']), 'factures': ("showFacTab", ['nouveau', 'journal', 'creances', 'avoirs']),
     'caisse': ("showCaisseTab", ['bord', 'operation', 'journal', 'comptes']), 'rapports': ("showRapTab", ['ca', 'stock', 'treso', 'clients', 'achats']), 'parametres': ("showParTab", ['entreprise', 'utilisateurs', 'permissions', 'exercices', 'niveaux', 'sauvegarde'])}
 
 def tour(x):
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     a.connexion('patron@essai.dz', 'secret1'); a.repos()
     S.verifie('après connexion : logo dans le menu, titre « Tableau de bord », état EN LIGNE', a.js("(function(){var i=document.querySelector('.navbar .brand img');return [!!i&&i.naturalWidth>100,document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent.trim(),document.getElementById('etat-ligne').className];})()") == [True, 'Tableau de bord', 'EN LIGNE', 'etat etat-ok'],
               str(a.js("[document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent,document.getElementById('etat-ligne').className]")))
-    S.verifie('la version affichée est la 1.3', 'Version 1.3' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
+    S.verifie('la version affichée est la 1.4', 'Version 1.4' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
 
     print('2. Fournisseur : coordonnées fiscales')
     a.aller('donnees'); a.js("showDTab('fournisseurs')")

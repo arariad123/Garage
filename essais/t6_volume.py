@@ -46,7 +46,9 @@ with sync_playwright() as pw:
       r.sauvegardeUnClient=t(function(){clients[0].tel='0661 11 11 11';sauvegarder();});
       document.querySelector('[data-page="donnees"]').click(); r.listeProduits=t(function(){showDTab('produits');});
       document.querySelector('[data-page="bl"]').click(); r.journalBL=t(function(){showBLTab('journal');});
-      document.querySelector('[data-page="stock"]').click(); r.journalStock=t(function(){showStockTab('journal');});
+      document.querySelector('[data-page="stock"]').click(); r.etatStock=t(function(){showStockTab('etat');}); r.etatStockTout=t(function(){etatLimite=1000000;renderEtatStock();});
+      r.rechercheStock=t(function(){document.getElementById('etat-search').value='PIECE 012';filtrerEtatStock();}); r.ficheProduit=t(function(){ouvrirFicheStock(produits[10].id);});
+      r.journalStock=t(function(){showStockTab('journal');});
       document.querySelector('[data-page="factures"]').click(); r.journalFactures=t(function(){showFacTab('journal');});
       document.querySelector('[data-page="caisse"]').click(); r.journalCaisse=t(function(){showCaisseTab('journal');});
       document.querySelector('[data-page="rapports"]').click(); r.rapportCA=t(function(){showRapTab('ca');});
@@ -55,7 +57,7 @@ with sync_playwright() as pw:
     a.repos(300)
     S.verifie('un enregistrement prend moins d\'une demi-seconde', mes['sauvegardeUnClient'] < 500 and mes['sauvegardeSansChangement'] < 500, str(mes))
     S.verifie('recalcul du stock en moins d\'une demi-seconde', mes['stock'] < 500, str(mes['stock']))
-    S.verifie('chaque écran s\'affiche en moins de 3 s', max(mes['listeProduits'], mes['journalBL'], mes['journalStock'], mes['journalFactures'], mes['journalCaisse'], mes['rapportCA'], mes['accueil']) < 3000, str(mes))
+    S.verifie('chaque écran s\'affiche en moins de 3 s', max(mes['listeProduits'], mes['journalBL'], mes['journalStock'], mes['etatStock'], mes['etatStockTout'], mes['rechercheStock'], mes['ficheProduit'], mes['journalFactures'], mes['journalCaisse'], mes['rapportCA'], mes['accueil']) < 3000, str(mes))
     S.verifie('seule la fiche modifiée a été envoyée', json.loads(base()['logispro']['clients'][cle(T + 100001)])['tel'] == '0661 11 11 11')
     # un bon de plus, par l'écran
     a.aller('bl'); a.js("showBLTab('nouveau')"); pa.fill('#bl-client-txt', 'CLIENT 0007'); pa.click('#ac-bl-client .ac-item'); pa.fill('#bl-ac-input', 'PIECE 00042'); pa.click('#bl-ac-list .ac-item')

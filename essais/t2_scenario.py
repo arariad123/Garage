@@ -133,7 +133,7 @@ with sync_playwright() as pw:
     a.aller('stock'); p.click('button[onclick="ouvrirInventaire()"]'); p.select_option('#inv-produit', str(idF)); p.fill('#inv-stock-reel', '8'); p.select_option('#inv-motif', 'CASSE / PERTE')
     a.vider(); a.reponses = [True]; p.click('button[onclick="confirmerAjustement()"]'); a.repos(200)
     S.verifie('ajustement : stock 8', a.js("produits.find(x=>x.id==%d).stock" % idF) == 8 and a.js("ajustements.length") == 1)
-    a.js("renderJournalStock()")
+    a.js("showStockTab('journal')")
     S.verifie('journal de stock : l\'ajustement s\'affiche « -2 »', '-2' in p.inner_text('#stk-list') and '--2' not in p.inner_text('#stk-list'), p.inner_text('#stk-list')[:300])
     a.js("showStockTab('fiche')"); p.fill('#fiche-prod-select-txt', 'P00001'); p.click('#ac-fiche-prod-select .ac-item >> nth=1'); p.wait_for_timeout(100)
     S.verifie('fiche produit : entrée, ajustement, stock après', 'AJUSTEMENT' in p.inner_text('#fiche-produit-content') and 'BR-0001/26' in p.inner_text('#fiche-produit-content'), p.inner_text('#fiche-produit-content')[-400:])

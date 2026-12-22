@@ -52,7 +52,7 @@ with sync_playwright() as pw:
 
     print('3. Tous les écrans, exports et impressions, avec des données')
     onglets = {'donnees': ("showDTab", ['categories', 'unites', 'fournisseurs', 'clients', 'produits', 'services', 'vehicules']), 'bc': ("showBCTab", ['nouveau', 'journal']), 'br': ("showBRTab", ['nouveau', 'journal']),
-        'stock': ("showStockTab", ['journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']), 'devis': ("showDevisTab", ['nouveau', 'journal']), 'factures': ("showFacTab", ['nouveau', 'journal', 'creances', 'avoirs']),
+        'stock': ("showStockTab", ['etat', 'journal', 'fiche']), 'bl': ("showBLTab", ['nouveau', 'journal']), 'devis': ("showDevisTab", ['nouveau', 'journal']), 'factures': ("showFacTab", ['nouveau', 'journal', 'creances', 'avoirs']),
         'caisse': ("showCaisseTab", ['bord', 'operation', 'journal', 'comptes']), 'rapports': ("showRapTab", ['ca', 'stock', 'treso', 'clients', 'achats']), 'parametres': ("showParTab", ['entreprise', 'utilisateurs', 'permissions', 'exercices', 'niveaux', 'sauvegarde'])}
     for pg, (f, tabs) in onglets.items():
         a.aller(pg)
