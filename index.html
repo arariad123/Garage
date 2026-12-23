@@ -92,8 +92,6 @@ h2,h3{color:var(--encre);}
 .onglets .btn.btn-primary{color:var(--bleu);border-bottom-color:var(--rouge);}
 .onglets .btn.btn-warning,.onglets .btn.btn-success,.onglets .btn.btn-info{margin:0 0 8px auto;height:34px;padding:0 13px;border:1px solid var(--trait-fort);border-radius:6px;background:var(--papier);color:var(--bleu);font-size:13px;}
 .onglets .btn.btn-warning:hover,.onglets .btn.btn-success:hover,.onglets .btn.btn-info:hover{background:var(--bleu-pale);border-color:var(--bleu-vif);}
-.onglets.sous{margin-bottom:14px;}
-.onglets.sous .btn{padding:8px 14px 9px;font-size:13px;}
 
 /* ── CARTES ── */
 .card{background:var(--papier);border:1px solid var(--trait);border-radius:var(--rayon);padding:20px 22px;margin-bottom:18px;}
@@ -139,6 +137,14 @@ tbody tr:last-child td{border-bottom:none;}
 th,td[style*="monospace"],td[style*="text-align:right"],td[style*="text-align:center"]{white-space:nowrap;}
 td:has(> .badge),td:has(> .btn-group),td:has(> .btn){white-space:nowrap;}
 td .btn-group{flex-wrap:nowrap;}
+/* journaux à boutons écrits (Régler, Facturer, Encaisser, Avoir) : la colonne des actions demande la largeur de ses boutons, et c'est
+   le nom du client ou du fournisseur qui passe à la ligne le premier ; si la place manque encore, les boutons se mettent sur deux rangs
+   plutôt que de sortir du cadre (le dernier bouton d'une ligne ne doit jamais demander de faire défiler le tableau) */
+#bl-list .btn-group,#fac-list .btn-group,#br-list .btn-group{flex-wrap:wrap;}
+#bl-list td:last-child{width:326px;} #fac-list td:last-child{width:275px;} #br-list td:last-child{width:209px;}
+@media(max-width:1440px){ th,td{padding-left:9px;padding-right:9px;} }
+@media(max-width:1366px){ th,td{padding-left:7px;padding-right:7px;} table{font-size:13px;} td .btn-sm{padding:4px 8px;gap:5px;}
+  #bl-list td:last-child{width:298px;} #fac-list td:last-child{width:251px;} #br-list td:last-child{width:186px;} }
 /* les numéros de document dans la police de l'application, chiffres alignés */
 [style*="font-family:monospace"]{font-family:var(--police)!important;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:.01em;white-space:nowrap;}
 
@@ -200,8 +206,8 @@ table.dense th,table.dense td{padding:8px 10px;}
 table.dense td{font-size:13px;}
 table.dense th{line-height:1.25;vertical-align:bottom;}
 table.dense td.col-nom{min-width:220px;font-weight:500;}
-/* seconde ligne d'une cellule de tableau (référence et marque sous le nom, sur téléphone). Limité aux tableaux : la même
-   règle écrite « .sous » tout court cachait aussi la rangée d'onglets de second niveau (.onglets.sous) du journal des réceptions. */
+/* seconde ligne d'une cellule de tableau (référence et marque sous le nom, sur téléphone). Toujours limité aux tableaux :
+   écrite « .sous » tout court, cette règle a caché de la version 1.4 à la 1.8 une rangée d'onglets qui portait la même classe. */
 td .sous{display:none;margin-top:2px;font-size:11px;font-weight:400;color:var(--gris);}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 th button.tri{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;}
@@ -253,6 +259,24 @@ a.btn{text-decoration:none;}
 .choix-creer{padding:0 12px 16px;text-align:center;}
 /* filtre par client ou par fournisseur : on tape le nom */
 .filters .form-group.filtre-nom{min-width:200px;}
+
+/* ── RACCOURCIS : accès directs de l'accueil et de la caisse, enchaînement « valider et régler » ── */
+.raccourcis{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.raccourcis-rang{display:flex;flex-wrap:wrap;gap:8px;}
+.raccourcis .btn .ic{color:var(--bleu);}
+/* une tuile qui mène à un écran est un bouton : elle se survole et se prend au clavier */
+button.stat-card{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .12s,box-shadow .12s;}
+button.stat-card:hover{border-color:var(--bleu-vif);box-shadow:0 3px 12px rgba(38,54,127,.1);}
+.stat-card .det{display:flex;align-items:center;gap:3px;margin-top:5px;font-size:12px;font-weight:500;color:var(--gris);}
+button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
+.stat-card .det .ic{width:14px;height:14px;}
+.fin-ligne{display:flex;align-items:center;gap:10px;flex:none;}
+/* bouton qui enregistre le bon puis ouvre son règlement : vert, mais en retrait du bouton « Valider » */
+.btn-suite{background:var(--papier);color:var(--vert-fonce);border-color:#B9E0CC;} .btn-suite:hover{background:var(--vert-clair);border-color:var(--vert);}
+.note-ok{display:flex;align-items:center;gap:7px;margin-bottom:10px;padding:7px 10px;border-radius:6px;background:var(--vert-clair);color:var(--vert-fonce);font-size:12.5px;font-weight:600;}
+.aide-reglement{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px;}
+.aide-liens{display:flex;flex-wrap:wrap;gap:6px;}
+.aide-liens .btn-ajout{margin:0;}
 
 /* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
 .import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
@@ -488,14 +512,14 @@ a.btn{text-decoration:none;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.9 — 23/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.0 — 23/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.9 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.0 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -517,7 +541,7 @@ a.btn{text-decoration:none;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.9 — 23/12/2026</div>
+  <div class="nav-pied">Version 2.0 — 23/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -533,6 +557,7 @@ a.btn{text-decoration:none;}
 <!-- ==================== DASHBOARD ==================== -->
 <div id="page-dashboard" class="page active">
   <div id="dash-date" style="color:#5E6683;font-size:13.5px;margin-bottom:16px;"></div>
+  <div class="raccourcis" id="dash-raccourcis" style="display:none;"></div>
   <div class="kpi-grid" id="dash-kpis"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
     <div class="card">
@@ -1068,6 +1093,7 @@ a.btn{text-decoration:none;}
         <button class="btn btn-secondary" onclick="resetBLForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveBL('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveBL('valide')"><i class="ic ic-check"></i> Valider BL</button>
+        <button class="btn btn-suite" id="bl-valider-regler" onclick="validerPuisRegler('bl')"><i class="ic ic-banknote"></i> Valider et encaisser</button>
       </div>
     </div>
   </div>
@@ -1345,6 +1371,7 @@ a.btn{text-decoration:none;}
         <button class="btn btn-secondary" onclick="resetFACForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveFAC('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveFAC('emise')"><i class="ic ic-check"></i> Émettre facture</button>
+        <button class="btn btn-suite" id="fac-valider-regler" onclick="validerPuisRegler('fac')"><i class="ic ic-banknote"></i> Émettre et encaisser</button>
       </div>
     </div>
   </div>
@@ -1388,6 +1415,7 @@ a.btn{text-decoration:none;}
         <div class="form-group"><label>Statut</label>
           <select id="cr-filter-statut" onchange="renderCreances()">
             <option value="">Tous</option>
+            <option value="reste">Reste à encaisser</option>
             <option value="impayee">Non soldé</option>
             <option value="partielle">Partiel</option>
             <option value="soldee">Soldé</option>
@@ -1491,6 +1519,7 @@ a.btn{text-decoration:none;}
   <!-- TABLEAU DE BORD CAISSE -->
   <div id="ca-bord">
     <div class="kpi-grid" id="ca-kpis-comptes"></div>
+    <div class="kpi-grid" id="ca-raccourcis" style="display:none;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
       <div class="card">
         <div class="card-title"><i class="ic ic-chart-column"></i> Dernières opérations</div>
@@ -1507,6 +1536,14 @@ a.btn{text-decoration:none;}
   <div id="ca-operation" style="display:none;">
     <div class="card">
       <div class="card-title"><i class="ic ic-plus"></i> SAISIR UNE OPÉRATION</div>
+      <div class="alert-banner alert-info aide-reglement" id="op-aide">
+        <span>Le règlement d'un bon ou d'une facture se fait sur le bon ou la facture : la caisse est alors mise à jour toute seule.</span>
+        <span class="aide-liens">
+          <button type="button" class="btn-ajout" data-raccourci="creances" onclick="raccourci('creances')"><i class="ic ic-banknote"></i> Encaisser une facture</button>
+          <button type="button" class="btn-ajout" data-raccourci="bl-a-regler" onclick="raccourci('bl-a-regler')"><i class="ic ic-banknote"></i> Encaisser un BL</button>
+          <button type="button" class="btn-ajout" data-raccourci="dettes" onclick="raccourci('dettes')"><i class="ic ic-credit-card"></i> Régler un fournisseur</button>
+        </span>
+      </div>
       <div class="form-row">
         <div class="form-group">
           <label>Type *</label>
@@ -1846,6 +1883,7 @@ a.btn{text-decoration:none;}
   <div class="onglets">
     <button class="btn btn-primary"   id="br-tab-nouveau" onclick="showBRTab('nouveau')"><i class="ic ic-plus"></i> Nouveau BR</button>
     <button class="btn btn-secondary" id="br-tab-journal" onclick="showBRTab('journal')"><i class="ic ic-clipboard-list"></i> Journal BR</button>
+    <button class="btn btn-secondary" id="br-tab-dettes" onclick="showBRTab('dettes')"><i class="ic ic-credit-card"></i> Dettes fournisseurs</button>
   </div>
 
   <!-- FORMULAIRE -->
@@ -1929,6 +1967,7 @@ a.btn{text-decoration:none;}
         <button class="btn btn-secondary" onclick="resetBRForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveBR('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveBR('valide')"><i class="ic ic-check"></i> Valider et mettre à jour stock</button>
+        <button class="btn btn-suite" id="br-valider-regler" onclick="validerPuisRegler('br')"><i class="ic ic-credit-card"></i> Valider et régler</button>
       </div>
     </div>
 
@@ -1936,12 +1975,6 @@ a.btn{text-decoration:none;}
 
   <!-- JOURNAL -->
   <div id="br-journal" style="display:none;">
-
-    <!-- SOUS-ONGLETS JOURNAL -->
-    <div class="onglets sous">
-      <button class="btn btn-primary"   id="brj-tab-bons"   onclick="showBRJournalTab('bons')"><i class="ic ic-clipboard-list"></i> Journal BR</button>
-      <button class="btn btn-secondary" id="brj-tab-dettes" onclick="showBRJournalTab('dettes')"><i class="ic ic-credit-card"></i> Dettes fournisseurs</button>
-    </div>
 
     <!-- JOURNAL BRs -->
     <div id="brj-bons">
@@ -1985,6 +2018,7 @@ a.btn{text-decoration:none;}
             <div class="form-group"><label>Statut</label>
               <select id="dette-filter-statut" onchange="renderDettes()">
                 <option value="">Tous</option>
+                <option value="reste">Reste à payer</option>
                 <option value="impayee">Non soldé</option>
                 <option value="partielle">Partiel</option>
                 <option value="soldee">Soldé</option>
@@ -2012,11 +2046,11 @@ a.btn{text-decoration:none;}
     </div><!-- end brj-dettes -->
 
     <!-- MODAL RÈGLEMENT -->
-    <div id="modal-reglement" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
-      <div style="background:white;border-radius:12px;padding:24px;width:550px;max-width:95vw;box-shadow:0 20px 40px rgba(0,0,0,0.3);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <h3 style="font-size:16px;font-weight:700;"><i class="ic ic-credit-card"></i> RÈGLEMENT FOURNISSEUR</h3>
-          <button onclick="fermerModalReglement()" style="background:none;border:none;font-size:20px;cursor:pointer;" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
+    <div id="modal-reglement" class="modal-overlay">
+      <div class="modal-box" style="width:550px;">
+        <div class="modal-header">
+          <h3><i class="ic ic-credit-card"></i> RÈGLEMENT FOURNISSEUR</h3>
+          <button class="modal-close" onclick="fermerModalReglement()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
         </div>
         <div id="reglement-info" style="background:#F7F8FC;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
         <div id="reglement-historique" style="margin-bottom:14px;"></div>
@@ -2272,6 +2306,7 @@ function applyRoleNav(){
     btn.style.display=hasDroit(p)?'':'none';
   });
   majBoutonsAjout();
+  majRaccourcis();
 }
 
 // ============================================================
@@ -2323,6 +2358,7 @@ function doublon(liste,nom,id){var n=sansAccent(String(nom||'').trim());return l
 /* Affiche une page sans passer par un clic sur le menu. */
 function allerPage(nom){
   fermerFiches();
+  defaireFiltre(nom);
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
   var pg=document.getElementById('page-'+nom);if(pg){pg.classList.add('active');pg.style.display='block';}
@@ -2733,11 +2769,15 @@ function voirBC(id){
 // BR — NAVIGATION
 // ============================================================
 function showBRTab(tab){
-  document.getElementById('br-nouveau').style.display  = tab==='nouveau' ? 'block' : 'none';
-  document.getElementById('br-journal').style.display  = tab==='journal' ? 'block' : 'none';
-  document.getElementById('br-tab-nouveau').className  = 'btn '+(tab==='nouveau'?'btn-primary':'btn-secondary');
-  document.getElementById('br-tab-journal').className  = 'btn '+(tab==='journal'?'btn-primary':'btn-secondary');
+  if(tab!=='nouveau'&&tab!=='dettes') tab='journal';
+  var liste=tab!=='nouveau';
+  document.getElementById('br-nouveau').style.display = liste ? 'none' : 'block';
+  document.getElementById('br-journal').style.display = liste ? 'block' : 'none';
+  document.getElementById('brj-bons').style.display   = tab==='journal' ? 'block' : 'none';
+  document.getElementById('brj-dettes').style.display = tab==='dettes'  ? 'block' : 'none';
+  ['nouveau','journal','dettes'].forEach(function(t){ document.getElementById('br-tab-'+t).className='btn '+(t===tab?'btn-primary':'btn-secondary'); });
   if(tab==='journal') renderBRJournal();
+  if(tab==='dettes')  renderDettes();
 }
 
 // ============================================================
@@ -3019,6 +3059,7 @@ function saveBR(statut){
   sauvegarder();
   resetBRForm();
   showBRTab('journal');
+  if(reglementEnchaine('br',br,br.numero+' VALIDÉ — STOCK MIS À JOUR.')) return;
   alert('BR '+br.numero+' '+(statut==='valide'?'VALIDÉ — STOCK MIS À JOUR':'ENREGISTRÉ')+'.\nTOTAL TTC : '+fmtN(ht+tva));
 }
 
@@ -3048,6 +3089,7 @@ function renderBRJournal(){
   document.getElementById('br-list').innerHTML = list.map(function(br){
     var canEdit   = br.statut==='brouillon';
     var canAnnule = br.statut!=='annule';
+    var paye = br.montantPaye||0, reste = arr2((br.totalTTC||0)-paye), aRegler = br.statut==='valide' && reste>0.01;
     return '<tr>'+
       '<td><span style="font-family:monospace;font-weight:600;color:#26367F;">'+br.numero+'</span></td>'+
       '<td>'+fmtD(br.date)+'</td>'+
@@ -3055,11 +3097,12 @@ function renderBRJournal(){
       '<td>'+esc(br.fournisseurNom)+'</td>'+
       '<td style="text-align:center;">'+br.lignes.length+'</td>'+
       '<td style="text-align:right;">'+fmtN(br.totalHT)+'</td>'+
-      '<td style="text-align:right;font-weight:600;">'+fmtN(br.totalTTC)+'</td>'+
+      '<td style="text-align:right;font-weight:600;">'+fmtN(br.totalTTC)+(br.statut==='valide'&&paye>0?'<div style="font-size:11px;font-weight:400;color:'+(reste>0.01?'#CD2026':'#178455')+';">'+(reste>0.01?'RESTE '+fmtN(reste):'SOLDÉ')+'</div>':'')+'</td>'+
       '<td><span class="badge '+(badges[br.statut]||'badge-gray')+'">'+(labels[br.statut]||br.statut)+'</span></td>'+
       '<td><div class="btn-group">'+
         '<button class="btn btn-secondary btn-sm" onclick="voirBR('+br.id+')" title="Voir et imprimer" aria-label="Voir et imprimer"><i class="ic ic-eye"></i></button>'+
         (canEdit?'<button class="btn btn-warning btn-sm" onclick="editBR('+br.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>':'')+
+        (aRegler?'<button class="btn btn-success btn-sm" onclick="ouvrirReglement('+br.id+')"><i class="ic ic-credit-card"></i> RÉGLER</button>':'')+
         (canAnnule?'<button class="btn btn-danger btn-sm" onclick="annulerBR('+br.id+')" title="Annuler" aria-label="Annuler"><i class="ic ic-ban"></i></button>':'')+
       '</div></td>'+
     '</tr>';
@@ -3159,39 +3202,28 @@ function voirBR(id){
 // ============================================================
 // BR — SOUS-ONGLETS JOURNAL
 // ============================================================
-function showBRJournalTab(tab){
-  document.getElementById('brj-bons').style.display   = tab==='bons'   ? 'block' : 'none';
-  document.getElementById('brj-dettes').style.display = tab==='dettes' ? 'block' : 'none';
-  document.getElementById('brj-tab-bons').className   = 'btn ' + (tab==='bons'   ? 'btn-primary' : 'btn-secondary');
-  document.getElementById('brj-tab-dettes').className = 'btn ' + (tab==='dettes' ? 'btn-primary' : 'btn-secondary');
-  if(tab==='dettes') renderDettes();
-}
+function showBRJournalTab(tab){ showBRTab(tab==='dettes'?'dettes':'journal'); }      /* ancien second rang d'onglets : gardé pour les appels existants */
 
 // ============================================================
 // DETTES FOURNISSEURS
 // ============================================================
 function renderDettes(){
-  var filterFourn  = document.getElementById('dette-filter-fourn')?.value  || '';
-  var filterStatut = document.getElementById('dette-filter-statut')?.value || '';
+  var filterFourn  = (document.getElementById('dette-filter-fourn')||{}).value  || '';
+  var filterStatut = (document.getElementById('dette-filter-statut')||{}).value || '';
 
+  /* les bons validés du fournisseur choisi (ou de tous) : le résumé porte sur eux ; le filtre de statut ne joue que sur la liste */
+  var tous = bonsReception.filter(function(br){ return br.statut==='valide' && (!filterFourn || br.fournisseurId===parseInt(filterFourn)); });
+  var brs = tous.filter(function(br){
+    var reste = (br.totalTTC||0) - (br.montantPaye||0);
+    if(filterStatut==='reste')     return reste > 0.01;
+    if(filterStatut==='soldee')    return reste <= 0.01;
+    if(filterStatut==='partielle') return reste > 0.01 && (br.montantPaye||0) > 0;
+    if(filterStatut==='impayee')   return (br.montantPaye||0) === 0;
+    return true;
+  });
 
-  var brs = bonsReception.filter(function(br){ return br.statut==='valide'; });
-
-  // Filtres
-  if(filterFourn)  brs = brs.filter(function(br){ return br.fournisseurId===parseInt(filterFourn); });
-  if(filterStatut){
-    brs = brs.filter(function(br){
-      var reste = (br.totalTTC||0) - (br.montantPaye||0);
-      if(filterStatut==='soldee')   return reste <= 0.01;
-      if(filterStatut==='partielle') return reste > 0.01 && (br.montantPaye||0) > 0;
-      if(filterStatut==='impayee')  return (br.montantPaye||0) === 0;
-      return true;
-    });
-  }
-
-  // Résumé global
-  var totalDette  = bonsReception.filter(function(br){ return br.statut==='valide'; }).reduce(function(s,br){ return s+(br.totalTTC||0); },0);
-  var totalPaye   = bonsReception.filter(function(br){ return br.statut==='valide'; }).reduce(function(s,br){ return s+(br.montantPaye||0); },0);
+  var totalDette  = tous.reduce(function(s,br){ return s+(br.totalTTC||0); },0);
+  var totalPaye   = tous.reduce(function(s,br){ return s+(br.montantPaye||0); },0);
   var totalReste  = totalDette - totalPaye;
 
   var resume = document.getElementById('dette-resume');
@@ -3231,16 +3263,18 @@ function renderDettes(){
   }).join('');
 }
 
-function ouvrirReglement(brId){
+function ouvrirReglement(brId,note){
+  if(!hasDroit('br')){ alert('VOTRE RÔLE NE PERMET PAS DE RÉGLER UN FOURNISSEUR.'); return; }
   var br = bonsReception.find(function(b){ return b.id===brId; });
   if(!br) return;
+  if(br.statut!=='valide'){ alert('SEUL UN BON DE RÉCEPTION VALIDÉ PEUT ÊTRE RÉGLÉ.'); return; }
   var paye  = br.montantPaye || 0;
   var reste = (br.totalTTC||0) - paye;
 
   var info = document.getElementById('reglement-info');
-  if(info) info.innerHTML =
+  if(info) info.innerHTML = noteReglement(note)+
     '<div style="font-weight:600;font-size:14px;">'+esc(br.numero)+' — '+esc(br.fournisseurNom)+'</div>'+
-    '<div style="display:flex;gap:24px;margin-top:8px;">'+
+    '<div style="display:flex;gap:6px 24px;flex-wrap:wrap;margin-top:8px;">'+
     '<span>TOTAL : <b>'+fmtN(br.totalTTC)+'</b></span>'+
     '<span>PAYÉ : <b style="color:#178455;">'+fmtN(paye)+'</b></span>'+
     '<span>RESTE : <b style="color:#CD2026;font-size:15px;">'+fmtN(reste)+'</b></span>'+
@@ -3266,7 +3300,9 @@ function ouvrirReglement(brId){
   document.getElementById('reg-br-id').value = brId;
   var rcp=document.getElementById('reg-compte');
   if(rcp){rcp.innerHTML='<option value="">-- CHOISIR --</option>';rcp.innerHTML+=comptesCaisse.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+' ('+fmtN(getSoldeCompte(c.id))+')</option>';}).join('');}
+  proposerCompte('reg-compte');
   document.getElementById('modal-reglement').style.display = 'flex';
+  viserChamp('reg-mode');
 }
 
 function fermerModalReglement(){
@@ -3280,7 +3316,7 @@ function enregistrerReglement(){
   var ref     = document.getElementById('reg-ref').value.trim();
   var br      = bonsReception.find(function(b){ return b.id===brId; });
   if(!br) return;
-  if(br.statut!=='valide'){ alert('CE BR N\'EST PLUS VALIDÉ (ANNULÉ ENTRE-TEMPS) : RÈGLEMENT REFUSÉ.'); fermerModalReglement(); renderDettes(); return; }
+  if(br.statut!=='valide'){ alert('CE BR N\'EST PLUS VALIDÉ (ANNULÉ ENTRE-TEMPS) : RÈGLEMENT REFUSÉ.'); fermerModalReglement(); apresReglement(); return; }
   if(!mode)     { alert('SÉLECTIONNEZ UN MODE DE PAIEMENT.'); return; }
   if(montant<=0){ alert('MONTANT INVALIDE.'); return; }
   var cptRegId = parseInt((document.getElementById('reg-compte')||{}).value)||0;
@@ -3303,7 +3339,7 @@ function enregistrerReglement(){
 
   sauvegarder();
   fermerModalReglement();
-  renderDettes();
+  apresReglement();
   alert('PAIEMENT ENREGISTRÉ : '+fmtN(montant)+'\nRESTE DÛ : '+fmtN((br.totalTTC||0)-br.montantPaye));
 }
 
@@ -3316,9 +3352,9 @@ function voirHistoriquePaiements(brId){
   if(paiements.length===0){
     msg += 'AUCUN PAIEMENT ENREGISTRÉ';
   } else {
-    paiements.forEach(function(p){ msg += p.date+' — '+p.mode+' — '+fmtN(p.montant)+(p.ref?' ('+p.ref+')':'')+'\n'; });
+    paiements.forEach(function(p){ msg += fmtD(p.date)+' — '+p.mode+' — '+fmtN(p.montant)+(p.ref?' ('+p.ref+')':'')+'\n'; });
     msg += '\nTOTAL PAYÉ : '+fmtN(br.montantPaye||0);
-    msg += '\nRESTF DÛ : '+fmtN((br.totalTTC||0)-(br.montantPaye||0));
+    msg += '\nRESTE DÛ : '+fmtN((br.totalTTC||0)-(br.montantPaye||0));
   }
   alert(msg);
 }
@@ -3791,6 +3827,150 @@ document.addEventListener('keydown',function(e){
    fenêtre que Données de base, par-dessus le bon ; la fiche enregistrée est aussitôt choisie dans le bon, dont rien n'est perdu. */
 /* Les fenêtres sont rattachées à la page entière : elles peuvent s'ouvrir par-dessus n'importe quel écran. */
 Object.keys(FICHES).forEach(function(p){ var e=document.getElementById('fiche-'+p); if(e) document.body.appendChild(e); });
+
+/* ══════════════════════════════════════════════════════════════════════════════════════════════════
+   RACCOURCIS (version 2.0) : régler un fournisseur, encaisser un client, créer un bon — depuis l'écran où l'on est
+   ══════════════════════════════════════════════════════════════════════════════════════════════════ */
+/* les trois fenêtres de règlement sortent de leur page : elles s'ouvrent ainsi depuis n'importe quel écran */
+var FENETRES_REGLEMENT={'modal-reglement':['enregistrerReglement','fermerModalReglement'],'modal-regl-bl':['enregistrerReglementBL','fermerReglementBL'],'modal-reglement-client':['enregistrerReglementClient','fermerReglementClient']};
+Object.keys(FENETRES_REGLEMENT).forEach(function(id){ var m=document.getElementById(id); if(m) document.body.appendChild(m); });
+var noteReglementClient='';
+function noteReglement(note){ return note?'<div class="note-ok"><i class="ic ic-check"></i> '+esc(note)+'</div>':''; }
+/* un seul compte de caisse : il est déjà choisi (rien d'autre n'est possible) */
+function proposerCompte(id){ var sel=document.getElementById(id); if(sel&&comptesCaisse.length===1) sel.value=String(comptesCaisse[0].id); }
+function viserChamp(id){ setTimeout(function(){ var e=document.getElementById(id); if(e&&e.offsetParent!==null){ try{ e.focus(); }catch(x){} } },40); }
+/* clavier dans une fenêtre de règlement : Échap ferme ; Entrée, depuis le montant ou la référence, enregistre */
+document.addEventListener('keydown',function(e){
+  var ouverte=null;
+  Object.keys(FENETRES_REGLEMENT).forEach(function(id){ var m=document.getElementById(id); if(m&&m.style.display==='flex') ouverte=id; });
+  if(!ouverte) return;
+  if(e.key==='Escape'||e.key==='Esc'){ e.preventDefault(); window[FENETRES_REGLEMENT[ouverte][1]](); return; }
+  var a=document.activeElement;
+  if(e.key==='Enter'&&a&&a.tagName==='INPUT'&&document.getElementById(ouverte).contains(a)){ e.preventDefault(); window[FENETRES_REGLEMENT[ouverte][0]](); }
+});
+/* après un règlement : l'écran d'où il a été fait se remet à jour, quel qu'il soit */
+function apresReglement(){
+  var p=document.querySelector('.page.active'), page=p?p.id.replace('page-',''):'dashboard';
+  function vu(id){ var e=document.getElementById(id); return !!e&&e.offsetParent!==null; }
+  try{
+    if(page==='dashboard') renderDashboard();
+    else if(page==='br'){ if(vu('brj-dettes')) renderDettes(); else if(vu('brj-bons')) renderBRJournal(); }
+    else if(page==='bl'){ if(vu('bl-journal')) renderBLJournal(); }
+    else if(page==='factures'){ if(vu('fac-creances')) renderCreances(); else if(vu('fac-journal')) renderFACJournal(); }
+    else if(page==='caisse'){ if(vu('ca-bord')) renderCaisseBord(); else if(vu('ca-journal')) renderJournalCaisse(); }
+  }catch(e){ console.error('après règlement',e); }
+}
+
+/* ── « Valider et régler », « Valider et encaisser », « Émettre et encaisser » : le bon est enregistré, puis sa fenêtre de règlement s'ouvre ── */
+var enchaineReglement=null;
+function validerPuisRegler(doc){
+  enchaineReglement=doc;
+  try{ if(doc==='br') saveBR('valide'); else if(doc==='bl') saveBL('valide'); else if(doc==='fac') saveFAC('emise'); }
+  finally{ enchaineReglement=null; }
+}
+/* appelé par l'enregistrement du bon, à la place de son message : vrai si la fenêtre de règlement a pris la suite */
+function reglementEnchaine(doc,d,note){
+  if(enchaineReglement!==doc||!d) return false;
+  enchaineReglement=null;
+  var reste=arr2((doc==='fac'?duFacture(d):(d.totalTTC||0))-(d.montantPaye||0));
+  if(d.statut!==(doc==='fac'?'emise':'valide')||reste<=0.01) return false;          /* rien à régler (total nul, facture déjà soldée par ses bons) : message habituel */
+  if(doc==='br') ouvrirReglement(d.id,note); else if(doc==='bl') ouvrirReglementBL(d.id,note); else ouvrirReglementClient(d.id,note);
+  var m=document.getElementById(doc==='br'?'modal-reglement':doc==='bl'?'modal-regl-bl':'modal-reglement-client');
+  return !!m&&m.style.display==='flex';
+}
+
+/* ── Aller droit à un écran, à un onglet, avec le filtre utile ── */
+function filtreListe(id,v){ var e=document.getElementById(id); if(e) e.value=v; }
+/* Le filtre posé par un raccourci ne vaut que pour cette visite : à l'arrivée suivante sur l'écran (menu, autre raccourci,
+   passage d'un bon à sa facture…), il est retiré, pour ne pas cacher des lignes sans que l'on sache pourquoi. */
+var filtreRaccourci={};
+function poserFiltre(page,id,v){ filtreListe(id,v); filtreRaccourci[page]=function(){ var e=document.getElementById(id); if(e&&e.value===v) e.value=''; }; }
+function defaireFiltre(page){ var f=filtreRaccourci[page]; if(!f) return; delete filtreRaccourci[page]; try{ f(); }catch(e){} }
+[].forEach.call(document.querySelectorAll('.nav-btn[data-page]'),function(b){ b.addEventListener('click',function(){ defaireFiltre(b.getAttribute('data-page')); }); });
+var RACCOURCIS={
+  'bl-nouveau':  {page:'bl',       aller:function(){ showBLTab('nouveau'); }},
+  'dv-nouveau':  {page:'devis',    aller:function(){ showDevisTab('nouveau'); }},
+  'fac-nouveau': {page:'factures', aller:function(){ showFacTab('nouveau'); }},
+  'br-nouveau':  {page:'br',       aller:function(){ showBRTab('nouveau'); }},
+  'bc-nouveau':  {page:'bc',       aller:function(){ showBCTab('nouveau'); }},
+  'op-nouvelle': {page:'caisse',   aller:function(){ showCaisseTab('operation'); }},
+  'dettes':      {page:'br',       aller:function(fourId){
+                    var f=fourId?fournisseurs.find(function(x){ return x.id===fourId; }):null;
+                    acSetValue('dette-filter-fourn',f?f.id:'',f?f.nom:''); poserFiltre('br','dette-filter-statut','reste');
+                    if(f){ var ret=filtreRaccourci.br; filtreRaccourci.br=function(){ ret(); if(acGetValue('dette-filter-fourn')===f.id) acSetValue('dette-filter-fourn','',''); }; }
+                    showBRTab('dettes'); }},
+  'creances':    {page:'factures', aller:function(cliId){
+                    var c=cliId?clients.find(function(x){ return x.id===cliId; }):null;
+                    acSetValue('cr-filter-client',c?c.id:'',c?c.nom:''); poserFiltre('factures','cr-filter-statut','reste');
+                    if(c){ var ret=filtreRaccourci.factures; filtreRaccourci.factures=function(){ ret(); if(acGetValue('cr-filter-client')===c.id) acSetValue('cr-filter-client','',''); }; }
+                    showFacTab('creances'); }},
+  'bl-a-regler': {page:'bl',       aller:function(){ ['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){ filtreListe(id,''); });
+                    acSetValue('bl-filter-client','',''); poserFiltre('bl','bl-filter-statut','valide'); showBLTab('journal'); }},
+  'caisse':      {page:'caisse'},
+  'ca':          {page:'rapports'},
+  'ruptures':    {page:'stock',    aller:function(){ resetEtatStock(); poserFiltre('stock','etat-etat','rupture'); showStockTab('etat'); }},
+  'alertes':     {page:'stock',    aller:function(){ resetEtatStock(); poserFiltre('stock','etat-etat','alerte'); showStockTab('etat'); }},
+  'devis-cours': {page:'devis',    aller:function(){ ['dv-filter-search','dv-filter-debut','dv-filter-fin'].forEach(function(id){ filtreListe(id,''); }); poserFiltre('devis','dv-filter-statut','envoye'); showDevisTab('journal'); }},
+  'fac-emises':  {page:'factures', aller:function(){ ['fac-filter-search','fac-filter-debut','fac-filter-fin'].forEach(function(id){ filtreListe(id,''); }); poserFiltre('factures','fac-filter-statut','emise'); showFacTab('journal'); }}
+};
+function peutRaccourci(nom){ var r=RACCOURCIS[nom]; return !!r&&!!sessionUser&&hasDroit(r.page); }
+function raccourci(nom,arg){
+  var r=RACCOURCIS[nom]; if(!r) return;
+  if(!peutRaccourci(nom)){ alert('VOTRE RÔLE NE DONNE PAS ACCÈS À CET ÉCRAN.'); return; }
+  var b=document.querySelector('.nav-btn[data-page="'+r.page+'"]'); if(!b) return;
+  b.click();                                   /* même chemin que le menu : la page s'ouvre sur son journal, filtre de raccourci retiré */
+  if(r.aller) r.aller(arg);
+  window.scrollTo(0,0);
+}
+/* boutons de raccourci écrits dans la page : montrés seulement à qui a l'écran visé */
+function majRaccourcis(){
+  [].forEach.call(document.querySelectorAll('[data-raccourci]'),function(b){ b.style.display=peutRaccourci(b.getAttribute('data-raccourci'))?'':'none'; });
+  var aide=document.getElementById('op-aide');
+  if(aide) aide.style.display=[].some.call(aide.querySelectorAll('[data-raccourci]'),function(b){ return b.style.display!=='none'; })?'':'none';
+  try{
+    var p=document.querySelector('.page.active');
+    if(p&&p.id==='page-dashboard'&&sessionUser) renderDashboard();
+    else if(p&&p.id==='page-caisse'&&document.getElementById('ca-bord').style.display!=='none') renderCaisseBord();
+  }catch(e){}
+}
+
+/* ── Ce qui reste à encaisser et à payer ── */
+function resteARegler(){
+  function somme(liste,du){ var t=0,n=0; liste.forEach(function(d){ var r=arr2(du(d)-(d.montantPaye||0)); if(r>0.01){ t+=r; n++; } }); return {total:arr2(t),nb:n}; }
+  return { fac:somme(factures.filter(function(f){ return f.statut==='emise'; }),duFacture),
+           bl: somme(bonsLivraison.filter(function(b){ return b.statut==='valide'; }),function(b){ return b.totalTTC||0; }),
+           br: somme(bonsReception.filter(function(b){ return b.statut==='valide'; }),function(b){ return b.totalTTC||0; }) };
+}
+function pluriel(n,un,plusieurs){ return n+' '+(n>1?plusieurs:un); }
+/* une tuile ; si le rôle a l'écran visé, c'est un bouton qui y mène */
+function tuileLien(titre,valeur,couleur,detail,cible){
+  var ok=!!cible&&peutRaccourci(cible);
+  return (ok?'<button type="button" class="stat-card" data-vers="'+cible+'" onclick="raccourci(&quot;'+cible+'&quot;)">':'<div class="stat-card">')+
+    '<div class="lbl">'+titre+'</div><div class="val" style="color:'+couleur+';">'+valeur+'</div>'+
+    (detail?'<div class="det"><span>'+detail+'</span>'+(ok?'<i class="ic ic-chevron-right"></i>':'')+'</div>':'')+
+    (ok?'</button>':'</div>');
+}
+var ACTIONS_ACCUEIL=[
+  [['bl-nouveau','<i class="ic ic-plus"></i> Bon de livraison'],['dv-nouveau','<i class="ic ic-plus"></i> Devis'],['fac-nouveau','<i class="ic ic-plus"></i> Facture'],['br-nouveau','<i class="ic ic-plus"></i> Réception'],['bc-nouveau','<i class="ic ic-plus"></i> Commande']],
+  [['creances','<i class="ic ic-banknote"></i> Encaisser une facture'],['bl-a-regler','<i class="ic ic-banknote"></i> Encaisser un BL'],['dettes','<i class="ic ic-credit-card"></i> Régler un fournisseur'],['op-nouvelle','<i class="ic ic-wallet"></i> Opération de caisse']]
+];
+function renderRaccourcisAccueil(){
+  var zone=document.getElementById('dash-raccourcis'); if(!zone) return;
+  var h=ACTIONS_ACCUEIL.map(function(rang){
+    var b=rang.filter(function(a){ return peutRaccourci(a[0]); }).map(function(a){
+      return '<button type="button" class="btn btn-secondary" data-vers="'+a[0]+'" onclick="raccourci(&quot;'+a[0]+'&quot;)">'+a[1]+'</button>'; }).join('');
+    return b?'<div class="raccourcis-rang">'+b+'</div>':'';
+  }).join('');
+  zone.innerHTML=h; zone.style.display=h?'':'none';
+}
+function renderRaccourcisCaisse(){
+  var zone=document.getElementById('ca-raccourcis'); if(!zone) return;
+  var r=resteARegler(), h='';
+  if(peutRaccourci('creances'))    h+=tuileLien('<i class="ic ic-receipt"></i> FACTURES À ENCAISSER',fmtN(r.fac.total),'#B36B00',r.fac.nb?pluriel(r.fac.nb,'facture','factures'):'Aucune facture en attente','creances');
+  if(peutRaccourci('bl-a-regler')) h+=tuileLien('<i class="ic ic-file-text"></i> BL À ENCAISSER',fmtN(r.bl.total),'#B36B00',r.bl.nb?pluriel(r.bl.nb,'bon validé','bons validés'):'Aucun bon en attente','bl-a-regler');
+  if(peutRaccourci('dettes'))      h+=tuileLien('<i class="ic ic-factory"></i> FOURNISSEURS À RÉGLER',fmtN(r.br.total),'#CD2026',r.br.nb?pluriel(r.br.nb,'bon de réception','bons de réception'):'Aucun bon à régler','dettes');
+  zone.innerHTML=h; zone.style.display=h?'':'none';
+}
 /* Qui peut créer quelle fiche : les mêmes rôles que dans les règles de la base (regles-base.json) ; l'administrateur peut tout.
    Un bouton que la base refuserait n'est pas montré : un refus ferait perdre l'enregistrement en cours. */
 var CREATEURS={four:['manager'],cli:['manager','commercial'],veh:['manager','commercial'],prod:['manager','magasinier'],svc:['manager'],cat:['manager'],uni:['manager']};
@@ -4551,6 +4731,7 @@ function saveBL(statut){
   if(editingBLId){var idx=bonsLivraison.findIndex(function(b){return b.id===editingBLId;});if(idx!==-1)bonsLivraison[idx]=bl;}
   else{nextBLId++;bonsLivraison.push(bl);}
   sauvegarder();resetBLForm();showBLTab('journal');
+  if(reglementEnchaine('bl',bl,bl.numero+' VALIDÉ.')) return;
   alert('BL '+bl.numero+' '+(statut==='valide'?'VALIDÉ':'ENREGISTRÉ')+'. TOTAL TTC: '+fmtN(ht+tva));
 }
 function renderBLJournal(){
@@ -4764,7 +4945,7 @@ function renderDVJournal(){
       '<td>'+fmtD(dv.date)+'</td><td>'+esc(dv.clientNom)+'</td>'+
       '<td style="font-family:monospace;font-size:12px;">'+esc(dv.vehiculeInfo||'—')+'</td>'+
       '<td style="text-align:right;font-weight:600;">'+fmtN(dv.totalTTC)+'</td>'+
-      '<td>'+(expire?'<span style="color:#CD2026;">'+dv.dateExpiration+'</span>':dv.dateExpiration)+'</td>'+
+      '<td>'+(expire?'<span style="color:#CD2026;">'+fmtD(dv.dateExpiration)+'</span>':fmtD(dv.dateExpiration))+'</td>'+
       '<td><span class="badge '+badgeCl+'">'+statAff+'</span></td>'+
       '<td><div class="btn-group">'+
         '<button class="btn btn-secondary btn-sm" onclick="voirDV('+dv.id+')" title="Voir et imprimer" aria-label="Voir et imprimer"><i class="ic ic-eye"></i></button>'+
@@ -4948,7 +5129,7 @@ function renderFACJournal(){
       '<td><div class="btn-group">'+
         '<button class="btn btn-secondary btn-sm" onclick="voirFAC('+f.id+')" title="Voir et imprimer" aria-label="Voir et imprimer"><i class="ic ic-eye"></i></button>'+
         (f.statut==='brouillon'?'<button class="btn btn-warning btn-sm" onclick="editFAC('+f.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>':'')+
-        (f.statut==='emise'&&reste>0.01?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')" title="Régler" aria-label="Régler"><i class="ic ic-credit-card"></i></button>':'')+ 
+        (f.statut==='emise'&&reste>0.01?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+ 
         (f.statut==='emise'||f.statut==='payee'?'<button class="btn btn-danger btn-sm" onclick="creerAvoir('+f.id+')"><i class="ic ic-clipboard-list"></i> AVOIR</button>':'')+
       '</div></td></tr>';
   }).join('');
@@ -4969,15 +5150,18 @@ function majReglementClient(){
   var mode=document.getElementById('reg-cli-mode').value;
   var timbre=timbrePourMode(f,mode),paye=f.montantPaye||0,du=arr2((f.totalTTC||0)+timbre),reste=arr2(du-paye);
   var info=document.getElementById('reglement-client-info');
-  if(info)info.innerHTML='<b>'+f.numero+' — '+esc(f.clientNom)+'</b><div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:6px;"><span>TOTAL: <b>'+fmtN(du)+'</b></span><span>PAYÉ: <b style="color:#178455;">'+fmtN(paye)+'</b></span><span>RESTE: <b style="color:#CD2026;font-size:14px;">'+fmtN(reste)+'</b></span></div>'+
+  if(info)info.innerHTML=noteReglement(noteReglementClient)+'<b>'+f.numero+' — '+esc(f.clientNom)+'</b><div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:6px;"><span>TOTAL: <b>'+fmtN(du)+'</b></span><span>PAYÉ: <b style="color:#178455;">'+fmtN(paye)+'</b></span><span>RESTE: <b style="color:#CD2026;font-size:14px;">'+fmtN(reste)+'</b></span></div>'+
     (timbre>0?'<div id="reg-cli-timbre" style="margin-top:6px;font-size:12px;color:#5E6683;">DONT DROIT DE TIMBRE (PAIEMENT EN ESPÈCES) : <b>'+fmtN(timbre)+'</b></div>':
      ((f.timbre||0)>0?'<div id="reg-cli-timbre" style="margin-top:6px;font-size:12px;color:#5E6683;">PAIEMENT AUTRE QU\'EN ESPÈCES : LE DROIT DE TIMBRE PRÉVU ('+fmtN(f.timbre)+') EST RETIRÉ.</div>':''));
   /* le montant proposé suit le reste, sauf si l'utilisateur a tapé autre chose */
   var champ=document.getElementById('reg-cli-montant');
   if(champ&&(champ.value===''||champ.getAttribute('data-propose')===champ.value)){champ.value=reste.toFixed(2);champ.setAttribute('data-propose',champ.value);}
 }
-function ouvrirReglementClient(facId){
+function ouvrirReglementClient(facId,note){
+  if(!hasDroit('factures')){alert('VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UNE FACTURE.');return;}
   var f=factures.find(function(x){return x.id===facId;});if(!f)return;
+  if(f.statut!=='emise'){alert('SEULE UNE FACTURE ÉMISE, PAS ENCORE SOLDÉE, PEUT ÊTRE ENCAISSÉE.');return;}
+  noteReglementClient=note||'';
   var hist=document.getElementById('reglement-client-hist');
   if(hist&&f.paiements&&f.paiements.length>0)hist.innerHTML='<div style="font-size:12px;font-weight:600;color:#5E6683;margin-bottom:4px;">PAIEMENTS PRÉCÉDENTS:</div>'+f.paiements.map(function(p){return '<div style="display:flex;justify-content:space-between;background:#F7F8FC;padding:5px 10px;border-radius:5px;margin-bottom:2px;font-size:12px;"><span>'+fmtD(p.date)+' — '+esc(p.mode)+(p.ref?' ('+esc(p.ref)+')':'')+'</span><span style="font-weight:600;color:#178455;">'+fmtN(p.montant)+'</span></div>';}).join('');
   else if(hist)hist.innerHTML='';
@@ -4986,8 +5170,10 @@ function ouvrirReglementClient(facId){
   document.getElementById('reg-cli-mode').value='';document.getElementById('reg-cli-ref').value='';
   document.getElementById('reg-cli-fac-id').value=facId;
   var champ=document.getElementById('reg-cli-montant');champ.value='';champ.removeAttribute('data-propose');
+  proposerCompte('reg-cli-compte');
   majReglementClient();
   document.getElementById('modal-reglement-client').style.display='flex';
+  viserChamp('reg-cli-mode');
 }
 function fermerReglementClient(){document.getElementById('modal-reglement-client').style.display='none';}
 function enregistrerReglementClient(){
@@ -4997,7 +5183,7 @@ function enregistrerReglementClient(){
   var ref=document.getElementById('reg-cli-ref').value.trim();
   var cptId=parseInt(document.getElementById('reg-cli-compte').value)||0;
   var f=factures.find(function(x){return x.id===facId;});if(!f)return;
-  if(f.statut!=='emise'){alert('CETTE FACTURE N\'ATTEND PLUS DE RÈGLEMENT (PAYÉE OU ANNULÉE ENTRE-TEMPS).');fermerReglementClient();renderFACJournal();return;}
+  if(f.statut!=='emise'){alert('CETTE FACTURE N\'ATTEND PLUS DE RÈGLEMENT (PAYÉE OU ANNULÉE ENTRE-TEMPS).');fermerReglementClient();apresReglement();return;}
   if(!mode){alert('SÉLECTIONNEZ UN MODE DE PAIEMENT.');return;}
   if(montant<=0){alert('MONTANT INVALIDE.');return;}
   if(!cptId){alert('SÉLECTIONNEZ UN COMPTE.');return;}
@@ -5013,19 +5199,21 @@ function enregistrerReglementClient(){
   // Créer opération caisse
   nextOpId++;
   operationsCaisse.push({id:nouvelId(),date:dt,type:'encaissement',compteId:cptId,montant:montant,auto:true,docId:f.id,libelle:'RÈGLEMENT '+f.numero+' — '+f.clientNom,categorie:'RECOUVREMENT',mode:mode,ref:ref||f.numero,tiers:f.clientNom});
-  sauvegarder();fermerReglementClient();renderFACJournal();
+  sauvegarder();fermerReglementClient();apresReglement();
   alert('PAIEMENT ENREGISTRÉ: '+fmtN(montant)+(f.timbre>0&&premier?'\nDONT DROIT DE TIMBRE : '+fmtN(f.timbre):'')+'\nRESTE: '+fmtN(Math.max(0,arr2(duFacture(f)-f.montantPaye))));
 }
 
 // CRÉANCES
 function renderCreances(){
-  var cliId=document.getElementById('cr-filter-client')?.value||'';
-  var stat=document.getElementById('cr-filter-statut')?.value||'';
+  var cliId=(document.getElementById('cr-filter-client')||{}).value||'';
+  var stat=(document.getElementById('cr-filter-statut')||{}).value||'';
   var facs=factures.filter(function(f){return f.statut==='emise'||f.statut==='payee';});
   if(cliId)facs=facs.filter(function(f){return f.clientId===parseInt(cliId);});
-  if(stat)facs=facs.filter(function(f){var r=duFacture(f)-(f.montantPaye||0);if(stat==='soldee')return r<=0.01;if(stat==='partielle')return r>0.01&&(f.montantPaye||0)>0;if(stat==='impayee')return (f.montantPaye||0)===0;return true;});
-  var totalC=factures.filter(function(f){return f.statut==='emise'||f.statut==='payee';}).reduce(function(s,f){return s+duFacture(f);},0);
-  var totalP=factures.filter(function(f){return f.statut==='emise'||f.statut==='payee';}).reduce(function(s,f){return s+(f.montantPaye||0);},0);
+  if(stat)facs=facs.filter(function(f){var r=duFacture(f)-(f.montantPaye||0);if(stat==='reste')return r>0.01;if(stat==='soldee')return r<=0.01;if(stat==='partielle')return r>0.01&&(f.montantPaye||0)>0;if(stat==='impayee')return (f.montantPaye||0)===0;return true;});
+  /* le résumé porte sur le client choisi (ou sur tous) ; le filtre de statut ne joue que sur la liste */
+  var duClient=factures.filter(function(f){return (f.statut==='emise'||f.statut==='payee')&&(!cliId||f.clientId===parseInt(cliId));});
+  var totalC=duClient.reduce(function(s,f){return s+duFacture(f);},0);
+  var totalP=duClient.reduce(function(s,f){return s+(f.montantPaye||0);},0);
   var resume=document.getElementById('cr-resume');
   if(resume)resume.innerHTML='<div style="background:#FCEBEC;border-left:4px solid #CD2026;border-radius:8px;padding:14px;"><div style="font-size:11px;color:#5E6683;font-weight:600;">TOTAL CRÉANCES</div><div style="font-size:18px;font-weight:700;color:#CD2026;">'+fmtN(totalC)+'</div></div><div style="background:#E7F5EE;border-left:4px solid #178455;border-radius:8px;padding:14px;"><div style="font-size:11px;color:#5E6683;font-weight:600;">TOTAL ENCAISSÉ</div><div style="font-size:18px;font-weight:700;color:#178455;">'+fmtN(totalP)+'</div></div><div style="background:#FFF4E0;border-left:4px solid #B36B00;border-radius:8px;padding:14px;"><div style="font-size:11px;color:#5E6683;font-weight:600;">RESTE À ENCAISSER</div><div style="font-size:18px;font-weight:700;color:#B36B00;">'+fmtN(totalC-totalP)+'</div></div>';
   document.getElementById('cr-empty').style.display=facs.length===0?'block':'none';
@@ -5126,6 +5314,7 @@ function saveOperation(){
 }
 function resetOpForm(){initOpForm();}
 function renderCaisseBord(){
+  renderRaccourcisCaisse();
   var kpis=document.getElementById('ca-kpis-comptes');
   if(kpis)kpis.innerHTML=comptesCaisse.map(function(c){
     var sol=getSoldeCompte(c.id);
@@ -5342,6 +5531,7 @@ function renderRapAchats(){
 // ============================================================
 function renderDashboard(){
   document.getElementById('dash-date').textContent=new Date().toLocaleDateString('fr-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  renderRaccourcisAccueil();
   // KPIs
   var totalSolde=comptesCaisse.reduce(function(s,c){return s+getSoldeCompte(c.id);},0);
   var facsEmises=factures.filter(function(f){return f.statut==='emise';});
@@ -5351,33 +5541,43 @@ function renderDashboard(){
   var nbRuptures=produits.filter(function(p){return (p.stock||0)<=0&&categories.find(function(c){return c.id===p.categorieId&&c.impact;});}).length;
   var nbAlertes=produits.filter(function(p){return p.stockMin>0&&(p.stock||0)>0&&(p.stock||0)<=p.stockMin;}).length;
   var mois=today().slice(0,7);
-  var caM=factures.filter(function(f){return f.date.startsWith(mois)&&(f.statut==='emise'||f.statut==='payee');}).reduce(function(s,f){return s+f.totalTTC;},0);
+  var facsMois=factures.filter(function(f){return f.date.startsWith(mois)&&(f.statut==='emise'||f.statut==='payee');});
+  var caM=facsMois.reduce(function(s,f){return s+f.totalTTC;},0);
+  var du=resteARegler();
   document.getElementById('dash-kpis').innerHTML=
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-wallet"></i> TRÉSORERIE TOTALE</div><div class="val" style="color:'+(totalSolde>=0?'#178455':'#CD2026')+';">'+fmtN(totalSolde)+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-trending-up"></i> CA DU MOIS</div><div class="val" style="color:#3B4FB8;">'+fmtN(caM)+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-credit-card"></i> CRÉANCES CLIENTS</div><div class="val" style="color:#B36B00;">'+fmtN(totalCreances)+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-factory"></i> DETTES FOUR.</div><div class="val" style="color:#CD2026;">'+fmtN(totalDettes)+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-circle-alert"></i> RUPTURES STOCK</div><div class="val" style="color:#CD2026;">'+nbRuptures+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-triangle-alert"></i> ALERTES STOCK MIN</div><div class="val" style="color:#B36B00;">'+nbAlertes+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-clipboard-list"></i> DEVIS EN COURS</div><div class="val" style="color:#6A4BC4;">'+devis.filter(function(d){return d.statut==='envoye';}).length+'</div></div>'+
-    '<div class="stat-card"><div class="lbl"><i class="ic ic-receipt"></i> FACTURES ÉMISES</div><div class="val" style="color:#3B4FB8;">'+facsEmises.length+'</div></div>';
+    tuileLien('<i class="ic ic-wallet"></i> TRÉSORERIE TOTALE',fmtN(totalSolde),totalSolde>=0?'#178455':'#CD2026',pluriel(comptesCaisse.length,'compte','comptes'),'caisse')+
+    tuileLien('<i class="ic ic-trending-up"></i> CA DU MOIS',fmtN(caM),'#3B4FB8',pluriel(facsMois.length,'facture ce mois','factures ce mois'),'ca')+
+    tuileLien('<i class="ic ic-credit-card"></i> CRÉANCES CLIENTS',fmtN(totalCreances),'#B36B00',du.fac.nb?pluriel(du.fac.nb,'facture à encaisser','factures à encaisser'):'Rien à encaisser','creances')+
+    tuileLien('<i class="ic ic-factory"></i> DETTES FOUR.',fmtN(totalDettes),'#CD2026',du.br.nb?pluriel(du.br.nb,'bon à régler','bons à régler'):'Rien à régler','dettes')+
+    tuileLien('<i class="ic ic-circle-alert"></i> RUPTURES STOCK',nbRuptures,'#CD2026','Voir ces produits','ruptures')+
+    tuileLien('<i class="ic ic-triangle-alert"></i> ALERTES STOCK MIN',nbAlertes,'#B36B00','Voir ces produits','alertes')+
+    tuileLien('<i class="ic ic-clipboard-list"></i> DEVIS EN COURS',devis.filter(function(d){return d.statut==='envoye';}).length,'#6A4BC4','Voir ces devis','devis-cours')+
+    tuileLien('<i class="ic ic-receipt"></i> FACTURES ÉMISES',facsEmises.length,'#3B4FB8','Voir ces factures','fac-emises');
   // Alertes stock
+  var versStock=hasDroit('stock');
   var alertProds=produits.filter(function(p){return (p.stock||0)<=0||((p.stock||0)<=p.stockMin&&p.stockMin>0);}).slice(0,8);
   document.getElementById('dash-alertes-stock').innerHTML=alertProds.length===0?'<div class="empty" style="padding:20px;"><i class="ic ic-check"></i> Aucune alerte stock</div>':
-    alertProds.map(function(p){var zero=(p.stock||0)<=0;return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(zero?'badge-red':'badge-orange')+'">'+(zero?'RUPTURE':'ALERTE')+'</span> <b>'+esc(p.nom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#3B4FB8;">'+p.code+'</span></div><div style="text-align:right;"><div style="font-weight:600;color:'+(zero?'#CD2026':'#B36B00')+';">'+(p.stock||0)+' en stock</div><div style="font-size:11px;color:#8D94AD;">min: '+(p.stockMin||0)+'</div></div></div>';}).join('');
+    alertProds.map(function(p){var zero=(p.stock||0)<=0;return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(zero?'badge-red':'badge-orange')+'">'+(zero?'RUPTURE':'ALERTE')+'</span> <b>'+esc(p.nom)+'</b><br>'+
+      (versStock?'<button type="button" class="lien-code" style="font-size:11px;" title="Ouvrir la fiche de stock" onclick="ouvrirFicheStock('+p.id+')">'+esc(p.code)+'</button>':'<span style="font-size:11px;font-family:monospace;color:#3B4FB8;">'+esc(p.code)+'</span>')+
+      '</div><div style="text-align:right;"><div style="font-weight:600;color:'+(zero?'#CD2026':'#B36B00')+';">'+(p.stock||0)+' en stock</div><div style="font-size:11px;color:#8D94AD;">min: '+(p.stockMin||0)+'</div></div></div>';}).join('');
   // Dettes
+  var regler=hasDroit('br');
   var topDettes=brsValides.filter(function(br){return (br.totalTTC-(br.montantPaye||0))>0.01;}).sort(function(a,b){return (b.totalTTC-(b.montantPaye||0))-(a.totalTTC-(a.montantPaye||0));}).slice(0,5);
   document.getElementById('dash-dettes').innerHTML=topDettes.length===0?'<div class="empty" style="padding:20px;"><i class="ic ic-check"></i> Aucune dette</div>':
-    topDettes.map(function(br){var r=br.totalTTC-(br.montantPaye||0);return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><b>'+esc(br.fournisseurNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#5E6683;">'+br.numero+'</span></div><div style="font-weight:700;color:#CD2026;">'+fmtN(r)+'</div></div>';}).join('');
+    topDettes.map(function(br){var r=br.totalTTC-(br.montantPaye||0);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><b>'+esc(br.fournisseurNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#5E6683;">'+br.numero+'</span></div>'+
+      '<div class="fin-ligne"><span style="font-weight:700;color:#CD2026;white-space:nowrap;">'+fmtN(r)+'</span>'+(regler?'<button class="btn btn-success btn-sm" onclick="ouvrirReglement('+br.id+')"><i class="ic ic-credit-card"></i> RÉGLER</button>':'')+'</div></div>';}).join('');
   // Derniers devis
   document.getElementById('dash-devis').innerHTML=devis.slice().sort(function(a,b){return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0)));}).slice(0,5).map(function(d){
     var badges={brouillon:'badge-gray',envoye:'badge-blue',accepte:'badge-green',refuse:'badge-red'};
     return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(badges[d.statut]||'badge-gray')+'">'+d.statut.toUpperCase()+'</span> <b>'+esc(d.clientNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#26367F;">'+d.numero+'</span></div><div style="text-align:right;font-weight:600;">'+fmtN(d.totalTTC)+'<br><span style="font-size:11px;color:#8D94AD;">'+fmtD(d.date)+'</span></div></div>';
   }).join('')||'<div class="empty" style="padding:20px;">Aucun devis</div>';
   // Dernières factures
+  var encaisser=hasDroit('factures');
   document.getElementById('dash-factures').innerHTML=factures.slice().sort(function(a,b){return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0)));}).slice(0,5).map(function(f){
     var badges={brouillon:'badge-gray',emise:'badge-blue',payee:'badge-green',annulee:'badge-red'};
-    return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(badges[f.statut]||'badge-gray')+'">'+f.statut.toUpperCase()+'</span> <b>'+esc(f.clientNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#26367F;">'+f.numero+'</span></div><div style="text-align:right;font-weight:600;">'+fmtN(f.totalTTC)+'<br><span style="font-size:11px;color:#8D94AD;">'+fmtD(f.date)+'</span></div></div>';
+    var aEncaisser=encaisser&&f.statut==='emise'&&arr2(duFacture(f)-(f.montantPaye||0))>0.01;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(badges[f.statut]||'badge-gray')+'">'+f.statut.toUpperCase()+'</span> <b>'+esc(f.clientNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#26367F;">'+f.numero+'</span></div>'+
+      '<div class="fin-ligne"><div style="text-align:right;font-weight:600;white-space:nowrap;">'+fmtN(f.totalTTC)+'<br><span style="font-size:11px;color:#8D94AD;">'+fmtD(f.date)+'</span></div>'+(aEncaisser?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-banknote"></i> ENCAISSER</button>':'')+'</div></div>';
   }).join('')||'<div class="empty" style="padding:20px;">Aucune facture</div>';
 }
 
@@ -5661,8 +5861,10 @@ function voirFicheProduitBL(pId){
 // ============================================================
 // FIX 5 : Règlement BL
 // ============================================================
-function ouvrirReglementBL(blId){
+function ouvrirReglementBL(blId,note){
+  if(!hasDroit('bl')){alert('VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UN BON DE LIVRAISON.');return;}
   var bl=bonsLivraison.find(function(b){return b.id===blId;});if(!bl)return;
+  if(bl.statut!=='valide'){alert('SEUL UN BON DE LIVRAISON VALIDÉ, PAS ENCORE SOLDÉ NI FACTURÉ, PEUT ÊTRE ENCAISSÉ.');return;}
   document.getElementById('regl-bl-id').value=blId;
   document.getElementById('regl-bl-montant').value=Math.max(0,(bl.totalTTC||0)-(bl.montantPaye||0)).toFixed(2);
   document.getElementById('regl-bl-mode').value='';
@@ -5672,11 +5874,13 @@ function ouvrirReglementBL(blId){
   sel.innerHTML='<option value="">-- CHOISIR --</option>';
   sel.innerHTML+=comptesCaisse.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+' ('+fmtN(getSoldeCompte(c.id))+')</option>';}).join('');
   var info=document.getElementById('regl-bl-info');
-  info.innerHTML='<b>'+bl.numero+' — '+esc(bl.clientNom)+'</b>'+
+  info.innerHTML=noteReglement(note)+'<b>'+bl.numero+' — '+esc(bl.clientNom)+'</b>'+
     (bl.vehiculeInfo?'<br><span style="font-size:12px;color:#5E6683;">VÉHICULE: '+esc(bl.vehiculeInfo)+'</span>':'')+
     ((bl.montantPaye||0)>0?'<div style="margin-top:6px;font-size:12px;">TOTAL : <b>'+fmtN(bl.totalTTC)+'</b> — DÉJÀ ENCAISSÉ : <b style="color:#178455;">'+fmtN(bl.montantPaye)+'</b></div>':'')+
     '<div style="margin-top:6px;font-size:15px;font-weight:700;color:#CD2026;">RESTE À ENCAISSER: '+fmtN((bl.totalTTC||0)-(bl.montantPaye||0))+'</div>';
+  proposerCompte('regl-bl-compte');
   document.getElementById('modal-regl-bl').style.display='flex';
+  viserChamp('regl-bl-mode');
 }
 function fermerReglementBL(){document.getElementById('modal-regl-bl').style.display='none';}
 function enregistrerReglementBL(){
@@ -5689,7 +5893,7 @@ function enregistrerReglementBL(){
   if(montant<=0){alert('MONTANT INVALIDE.');return;}
   if(!cptId){alert('SÉLECTIONNEZ UN COMPTE.');return;}
   var bl=bonsLivraison.find(function(b){return b.id===blId;});if(!bl)return;
-  if(bl.statut!=='valide'){alert('CE BL N\'ATTEND PLUS DE RÈGLEMENT (IL A ÉTÉ SOLDÉ, FACTURÉ OU ANNULÉ ENTRE-TEMPS).');fermerReglementBL();renderBLJournal();return;}
+  if(bl.statut!=='valide'){alert('CE BL N\'ATTEND PLUS DE RÈGLEMENT (IL A ÉTÉ SOLDÉ, FACTURÉ OU ANNULÉ ENTRE-TEMPS).');fermerReglementBL();apresReglement();return;}
   var reste=Math.round(((bl.totalTTC||0)-(bl.montantPaye||0))*100)/100;
   if(montant>reste+0.01){alert('MONTANT SUPÉRIEUR AU RESTE À ENCAISSER ('+fmtN(reste)+').');return;}
   var dt=today();
@@ -5701,7 +5905,7 @@ function enregistrerReglementBL(){
   bl.montantPaye=Math.round(((bl.montantPaye||0)+montant)*100)/100;
   var solde=(bl.totalTTC||0)-bl.montantPaye<=0.01;
   if(solde)bl.statut='regle';
-  sauvegarder();fermerReglementBL();renderBLJournal();
+  sauvegarder();fermerReglementBL();apresReglement();
   alert('BL '+bl.numero+(solde?' SOLDÉ.':' : ENCAISSEMENT PARTIEL.')+'\nENCAISSÉ : '+fmtN(montant)+'\nRESTE : '+fmtN(Math.max(0,(bl.totalTTC||0)-bl.montantPaye)));
 }
 
@@ -6432,6 +6636,7 @@ saveFAC=function(statut){
     if(fac.montantPaye>0&&duFacture(fac)-fac.montantPaye<=0.01)fac.statut='payee';
   }
   sauvegarder();resetFACForm();showFacTab('journal');
+  if(reglementEnchaine('fac',fac,fac.numero+' ÉMISE.')) return;
   alert('FACTURE '+fac.numero+' '+(statut==='emise'?'ÉMISE':'ENREGISTRÉE')+'.');
 };
 
@@ -7550,13 +7755,12 @@ var MOTEUR=(function(){
     window[nom]=function(t){onglet[page]=t;return origine.apply(this,arguments);};
   });
   function pageActive(){var p=document.querySelector('.page.active');return p?p.id.replace('page-',''):'dashboard';}
-  function visible(id){var el=document.getElementById(id);return !!el&&getComputedStyle(el).display!=='none';}
   function planifierVue(){clearTimeout(minuteries.vue);minuteries.vue=setTimeout(rafraichirVue,250);}
   function rafraichirVue(){
     if(!lance)return;
     var a=document.activeElement,page=pageActive(),o=onglet[page];
     var saisie=!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(button|submit|checkbox|radio|file)$/.test(a.type||'');
-    var liste=((o==='journal'||o==='creances')&&(page==='bc'||page==='br'||page==='bl'||page==='devis'||page==='factures'||page==='stock'))||(o==='etat'&&page==='stock');
+    var liste=((o==='journal'||o==='creances'||o==='dettes')&&(page==='bc'||page==='br'||page==='bl'||page==='devis'||page==='factures'||page==='stock'))||(o==='etat'&&page==='stock');
     var fenetre=[].some.call(document.querySelectorAll('.modal-overlay'),function(m){return getComputedStyle(m).display!=='none';});
     if(fenetre||(saisie&&(!liste||a.tagName==='SELECT'))){clearTimeout(minuteries.vue);minuteries.vue=setTimeout(rafraichirVue,1500);return;}
     try{
@@ -7571,7 +7775,6 @@ var MOTEUR=(function(){
       else if(page==='donnees'||page==='rapports')window[ONGLETS[page][0]](o);
       else if(ONGLETS[page]&&o!=='nouveau'){
         window[ONGLETS[page][0]](o);
-        if(page==='br'&&visible('brj-dettes'))renderDettes();
       }
     }catch(e){console.error('rafraîchissement',e);}
   }

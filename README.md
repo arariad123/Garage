@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **1.5 du 22/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.0 du 23/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -146,18 +146,47 @@ Quand ce qu'il faut choisir n'existe pas encore, on le crée sur place :
   ils s'impriment en tête des bons de commande, des bons de réception et des factures.
   Ils ne sont pas écrits dans ce dépôt, qui est public.
 
-## Régler un fournisseur (lien entre les réceptions et la caisse)
+## Régler un fournisseur, encaisser un client : les raccourcis
 
-*Réceptions > Journal BR > Dettes fournisseurs* liste chaque bon de réception validé avec son total, ce qui est payé
-et le reste dû. Le bouton **Régler** d'un bon ouvre la fenêtre de règlement : mode de paiement, référence de la pièce,
-compte débité (les comptes de *Caisse > Comptes*, avec leur solde) et montant. Le montant proposé est le reste dû ; on
-peut payer en plusieurs fois (le bon passe par « Partiel » puis « Soldé »).
+Un règlement se fait **sur le bon ou sur la facture**, jamais par une opération saisie à la main dans la caisse :
+il est alors enregistré sur le document **et** dans la caisse, en une seule fois.
 
-Chaque règlement est enregistré sur le bon **et** dans la caisse : une sortie « RÈGLEMENT BR-… — fournisseur »,
-catégorie *Achats*, sur le compte choisi. On la retrouve dans *Caisse > Journal*, et le solde du compte baisse d'autant.
+| Ce que l'on règle | Où se trouve le bouton | Ce que la caisse reçoit |
+|---|---|---|
+| un bon de réception validé (fournisseur) | *Réceptions > Dettes fournisseurs* et *Réceptions > Journal BR* : **Régler** | une sortie « RÈGLEMENT BR-… — fournisseur », catégorie *Achats* |
+| un bon de livraison validé (client) | *Livraisons > Journal BL* : **Régler** | une entrée « RÈGLEMENT BL-… — client », catégorie *Vente* |
+| une facture émise (client) | *Factures > Journal factures* et *Factures > Créances clients* : **Encaisser** | une entrée « RÈGLEMENT FAC-… — client », catégorie *Recouvrement* |
 
-De la version 1.4 à la version 1.8, la rangée d'onglets « Journal BR / Dettes fournisseurs » était cachée sur ordinateur
-par une règle de la feuille de style écrite trop largement ; corrigé en 1.9, avec un essai qui passe par les vrais boutons.
+La fenêtre de règlement demande le mode de paiement, la référence de la pièce, le compte (ceux de *Caisse > Comptes*,
+avec leur solde) et le montant. Le montant proposé est le reste dû ; on peut payer en plusieurs fois (« Partiel » puis
+« Soldé »). S'il n'y a qu'un compte de caisse, il est déjà choisi. **Entrée**, depuis le montant ou la référence,
+enregistre ; **Échap** ferme sans rien enregistrer. Une opération née d'un règlement ne se supprime pas depuis le
+journal de caisse.
+
+Pour aller plus vite :
+
+- **Valider et régler** (réception), **Valider et encaisser** (livraison), **Émettre et encaisser** (facture) :
+  le document est enregistré, puis sa fenêtre de règlement s'ouvre aussitôt. Si l'on ferme la fenêtre, le document
+  reste validé et non payé. Si la saisie est incomplète, rien n'est enregistré et le message habituel le dit.
+- **Accueil** : deux rangées d'accès directs (créer un bon de livraison, un devis, une facture, une réception, une
+  commande ; encaisser une facture, encaisser un BL, régler un fournisseur, saisir une opération de caisse).
+  Les huit tuiles sont cliquables (caisse, rapports, créances, dettes, stock en rupture, stock sous le minimum,
+  devis envoyés, factures émises). « Régler » dans la liste des dettes et « Encaisser » dans les dernières factures
+  ouvrent la fenêtre de règlement sans quitter l'accueil. Le code d'un produit en alerte ouvre sa fiche de stock.
+- **Caisse** : sous les comptes, trois tuiles — *Factures à encaisser*, *BL à encaisser*, *Fournisseurs à régler* —
+  avec le montant, le nombre de documents et l'accès à leur liste. *Nouvelle opération* rappelle la règle ci-dessus
+  et offre les mêmes accès.
+- **Dettes fournisseurs** et **Créances clients** : le filtre *Reste à payer* / *Reste à encaisser* ne garde que ce
+  qui attend ; le résumé (total, payé, reste) est celui du fournisseur ou du client choisi dans le filtre.
+- Un accès direct pose le filtre utile (par exemple *Reste à payer*). Ce filtre ne vaut que pour cette visite :
+  en revenant sur l'écran par le menu, la liste est de nouveau complète.
+
+Chaque rôle ne voit que les raccourcis des écrans qu'il a : le magasinier règle les fournisseurs, le caissier
+encaisse les factures, le commercial encaisse les bons de livraison et les factures ; le caissier ne règle pas un
+fournisseur (les règles de la base ne le laissent pas écrire un bon de réception).
+
+*Dettes fournisseurs* est un onglet de premier niveau des réceptions depuis la version 2.0. De la version 1.4 à la
+version 1.8, il était dans une seconde rangée d'onglets que la feuille de style cachait sur ordinateur (corrigé en 1.9).
 
 ## Droit de timbre (facture payée en espèces)
 
@@ -183,6 +212,9 @@ par une règle de la feuille de style écrite trop largement ; corrigé en 1.9, 
   fournie dans `lib/polices/` ; si elle ne se charge pas, la police du poste prend le relais.
 - Le logo en tête des documents imprimés est intégré à `index.html`. Pour en mettre un autre :
   *Paramètres > Entreprise > Logo de l'entreprise*.
+- Dans les journaux, les boutons d'une ligne (Régler, Facturer, Encaisser, Avoir) restent dans le cadre du tableau
+  à partir de 1280 points de large : le nom du client passe à la ligne, puis les boutons se mettent sur deux rangs.
+  En dessous (tablette, téléphone), le tableau défile dans son cadre.
 - Les dates s'affichent en jour/mois/année (`21/12/2026`). Elles restent enregistrées sous la forme `2026-12-21`.
 - **Documents imprimés** : en bas de chaque page, comme sur le papier à en-tête, le RC, le NIF, le N° ART et le NIS
   de la société (ceux de *Paramètres > Entreprise* ; sans eux, pas de pied de page).
@@ -273,6 +305,9 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 - Le timbre ne se partage pas entre un acompte en espèces et un solde par chèque : il est calculé une fois,
   sur le montant entier, au premier encaissement.
 - Un brouillon prend son numéro dès sa création.
+- Un règlement porte sur **un** bon ou **une** facture, à la date du jour : il n'y a pas encore de règlement global
+  d'un fournisseur ou d'un client réparti sur plusieurs documents, ni de règlement antidaté.
+- Un bon de commande ne se transforme pas encore en bon de réception (la réception se saisit à part).
 - Toutes les données sont chargées à l'ouverture. Essayé avec 19 000 documents sans gêne ;
   au-delà de quelques années d'activité, il faudra archiver les exercices clos.
 - Les documents s'impriment depuis une fenêtre du navigateur (bouton *Imprimer*) ; il n'y a pas

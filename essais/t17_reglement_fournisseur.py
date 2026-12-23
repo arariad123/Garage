@@ -1,6 +1,7 @@
-# Essai 17 : régler un fournisseur, par les vrais boutons de l'écran — Réceptions > Journal BR > Dettes fournisseurs > Régler —
+# Essai 17 : régler un fournisseur, par les vrais boutons de l'écran — Réceptions > Dettes fournisseurs > Régler —
 #            et le retrouver dans la Caisse. Contrôle aussi qu'aucune rangée d'onglets n'est cachée par la feuille de style
-#            (la rangée « Journal BR / Dettes fournisseurs » l'a été de la version 1.4 à la version 1.8).
+#            (la rangée « Journal BR / Dettes fournisseurs » l'a été de la version 1.4 à la version 1.8 ;
+#            depuis la version 2.0, « Dettes fournisseurs » est un onglet de premier niveau des réceptions).
 import sys, json
 from outils import *
 S = Suite()
@@ -37,22 +38,22 @@ with sync_playwright() as pw:
         if c: vus[page] = c
     S.verifie('sur les onze écrans, toutes les rangées d\'onglets affichables sont affichées, et chaque onglet a une taille', vus == {}, str(vus))
 
-    print('2. Réceptions > Journal BR > Dettes fournisseurs, par les boutons')
-    a.aller('br'); p.wait_for_timeout(150); p.click('#br-tab-journal'); p.wait_for_timeout(200)
-    g = a.js("(function(){var r=document.querySelector('#br-journal .onglets'),b=document.getElementById('brj-tab-dettes').getBoundingClientRect();return [getComputedStyle(r).display,b.width>60,b.height>20,b.top>=0&&b.bottom<=innerHeight];})()")
-    S.verifie('dans le journal des réceptions, la rangée « Journal BR / Dettes fournisseurs » est visible', g == ['flex', True, True, True] and p.is_visible('#brj-tab-dettes') and p.is_visible('#brj-tab-bons'), str(g))
-    p.click('#brj-tab-dettes'); p.wait_for_timeout(200)
+    print('2. Réceptions > Dettes fournisseurs, par les boutons')
+    a.aller('br'); p.wait_for_timeout(200)
+    g = a.js("(function(){var r=document.querySelector('#page-br > .onglets'),b=document.getElementById('br-tab-dettes').getBoundingClientRect();return [getComputedStyle(r).display,b.width>60,b.height>20,b.top>=0&&b.bottom<=innerHeight];})()")
+    S.verifie('dans les réceptions, l\'onglet « Dettes fournisseurs » est visible à côté de « Nouveau BR » et « Journal BR »', g == ['flex', True, True, True] and p.is_visible('#br-tab-dettes') and p.is_visible('#br-tab-journal') and p.is_visible('#br-tab-nouveau'), str(g))
+    p.click('#br-tab-dettes'); p.wait_for_timeout(200)
     S.verifie('« Dettes fournisseurs » : les trois bons validés, leur reste dû, et un bouton « Régler » par bon', p.is_visible('#brj-dettes') and p.locator('#dette-list tr').count() == 3 and p.locator('#dette-list button[onclick^="ouvrirReglement("]').count() == 3
               and 'RESTE DÛ' in texte(p, '#dette-resume') and '133 400,00 DA' in texte(p, '#dette-resume') and texte(p, '#dette-list').count('NON SOLDÉ') == 3, texte(p, '#dette-resume').replace('\n', ' | '))
 
     print('3. Régler un fournisseur')
     br3 = a.js("bonsReception.find(function(x){return x.numero==='BR-0003/26';}).id")
     p.click('#dette-list button[onclick="ouvrirReglement(%d)"]' % br3); p.wait_for_timeout(200)
-    S.verifie('« Régler » ouvre la fenêtre de règlement : bon, total, payé, reste, montant proposé = le reste, compte de caisse avec son solde', p.is_visible('#modal-reglement') and 'BR-0003/26 — EURL PIÈCES DU SUD' in texte(p, '#reglement-info')
-              and 'RESTE : 12 900,00 DA' in texte(p, '#reglement-info') and p.input_value('#reg-montant') == '12900.00' and a.js("[].map.call(document.getElementById('reg-compte').options,function(o){return o.text.replace(/\\u00a0/g,' ');})") == ['-- CHOISIR --', 'CAISSE PRINCIPALE (0,00 DA)'],
+    S.verifie('« Régler » ouvre la fenêtre de règlement : bon, total, payé, reste, montant proposé = le reste, compte de caisse avec son solde, déjà choisi puisqu\'il n\'y en a qu\'un', p.is_visible('#modal-reglement') and 'BR-0003/26 — EURL PIÈCES DU SUD' in texte(p, '#reglement-info')
+              and 'RESTE : 12 900,00 DA' in texte(p, '#reglement-info') and p.input_value('#reg-montant') == '12900.00' and a.js("[].map.call(document.getElementById('reg-compte').options,function(o){return o.text.replace(/\\u00a0/g,' ');})") == ['-- CHOISIR --', 'CAISSE PRINCIPALE (0,00 DA)'] and p.input_value('#reg-compte') == str(a.js('comptesCaisse[0].id')),
               texte(p, '#reglement-info').replace('\n', ' | '))
     a.vider(); p.click('button[onclick="enregistrerReglement()"]'); p.wait_for_timeout(100); r1 = a.dernier()
-    p.select_option('#reg-mode', 'CHEQUE'); p.click('button[onclick="enregistrerReglement()"]'); p.wait_for_timeout(100); r2 = a.dernier()
+    p.select_option('#reg-mode', 'CHEQUE'); p.select_option('#reg-compte', ''); p.click('button[onclick="enregistrerReglement()"]'); p.wait_for_timeout(100); r2 = a.dernier()
     p.select_option('#reg-compte', index=1); p.fill('#reg-montant', '20000'); a.vider(); a.reponses = [True]; p.click('button[onclick="enregistrerReglement()"]'); p.wait_for_timeout(100); r3 = [d[1].replace('\u00a0', ' ') for d in a.dialogues if d[0] == 'alert']
     S.verifie('contrôles : mode de paiement exigé, compte exigé, montant supérieur au reste refusé ; rien n\'est enregistré', r1 == ['SÉLECTIONNEZ UN MODE DE PAIEMENT.'] and r2 == ['CHOISISSEZ LE COMPTE QUI PAIE.'] and r3 == ['MONTANT SUPÉRIEUR AU RESTE DÛ (12 900,00 DA).']
               and len(docs('operationsCaisse')) == 0 and p.is_visible('#modal-reglement'), str(r1) + str(r2) + str(r3))
@@ -83,13 +84,13 @@ with sync_playwright() as pw:
 
     print('5. Sur téléphone')
     t = Poste(nav, 'tel', mobile=True).ouvrir().connexion('patron@essai.dz', 'secret1'); tp = t.page; t.repos()
-    tp.click('.btn-menu'); tp.wait_for_timeout(330); t.aller('br'); tp.wait_for_timeout(200); tp.click('#br-tab-journal'); tp.wait_for_timeout(200)
-    gt = t.js("(function(){var r=document.querySelector('#br-journal .onglets'),b=document.getElementById('brj-tab-dettes').getBoundingClientRect();return [getComputedStyle(r).display,b.width>60&&b.height>20,b.left>=0&&b.right<=innerWidth];})()")
-    tp.click('#brj-tab-dettes'); tp.wait_for_timeout(200); br1 = t.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
+    tp.click('.btn-menu'); tp.wait_for_timeout(330); t.aller('br'); tp.wait_for_timeout(200)
+    gt = t.js("(function(){var r=document.querySelector('#page-br > .onglets'),b=document.getElementById('br-tab-dettes').getBoundingClientRect();return [getComputedStyle(r).display,b.width>60&&b.height>20,b.left>=0&&b.right<=innerWidth];})()")
+    tp.click('#br-tab-dettes'); tp.wait_for_timeout(200); br1 = t.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
     tp.click('#dette-list button[onclick="ouvrirReglement(%d)"]' % br1); tp.wait_for_timeout(250)
     bo = t.js("(function(){var r=document.querySelector('#modal-reglement > div').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+0.5&&r.top>=0;})()")
     tp.select_option('#reg-mode', 'VIREMENT'); tp.select_option('#reg-compte', index=1); tp.fill('#reg-montant', '84000'); t.vider(); t.reponses = [True]; tp.click('button[onclick="enregistrerReglement()"]'); t.repos(400)
-    S.verifie('téléphone : les deux onglets sont visibles, la fenêtre de règlement tient dans l\'écran, le règlement s\'enregistre', gt == ['flex', True, True] and bo and len(docs('operationsCaisse')) == 3
+    S.verifie('téléphone : l\'onglet « Dettes fournisseurs » est visible, la fenêtre de règlement tient dans l\'écran, le règlement s\'enregistre', gt == ['flex', True, True] and bo and len(docs('operationsCaisse')) == 3
               and [x['montantPaye'] for x in docs('bonsReception') if x['numero'] == 'BR-0001/26'] == [84000] and t.js(CACHEES) == [] and t.js("document.documentElement.scrollWidth-innerWidth") <= 1, str(gt) + str(bo) + str(t.dialogues[-2:]))
 
     for x, nom in ((a, 'patron'), (t, 'téléphone')):

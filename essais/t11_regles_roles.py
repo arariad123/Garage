@@ -207,6 +207,46 @@ with sync_playwright() as pw:
     photo = a.js("JSON.stringify(MOTEUR.instantane())"); avant = {t: len(docs(t)) for t in ['produits', 'bonsReception', 'bonsLivraison', 'factures', 'avoirs', 'operationsCaisse']}
     r = a.js("(js)=>new Promise(function(ok){MOTEUR.restaurer(JSON.parse(js),function(e){ok(e?String(e.code||e.message):'fait');});})", photo); time.sleep(0.6)
     S.verifie('l\'administrateur restaure une sauvegarde complète malgré les règles : rien de perdu', r == 'fait' and {t: len(docs(t)) for t in avant} == avant and base()['logispro']['compteurs']['BR']['a2026'] == 3, str(r) + str({t: len(docs(t)) for t in avant}))
+    print('9. Les raccourcis de la version 2.0, avec les vraies règles de la base')
+    ACTIONS = "()=>[].map.call(document.querySelectorAll('#dash-raccourcis button'),function(b){return b.textContent.trim();})"
+    TUILES = "()=>[].map.call(document.querySelectorAll('#dash-kpis button.stat-card'),function(b){return b.getAttribute('data-vers');})"
+    vus = {}
+    for x, nom in ((g, 'gérant'), (k, 'caissier'), (m, 'magasinier'), (c, 'commercial'), (v, 'visiteur')):
+        x.aller('dashboard'); x.page.wait_for_timeout(150); vus[nom] = [x.js(ACTIONS), x.js(TUILES)]
+    S.verifie('accès directs et tuiles de l\'accueil selon le rôle : le gérant a tout, le visiteur seulement le chiffre d\'affaires', vus == {
+        'gérant': [['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'], ['caisse', 'ca', 'creances', 'dettes', 'ruptures', 'alertes', 'devis-cours', 'fac-emises']],
+        'caissier': [['Facture', 'Encaisser une facture', 'Opération de caisse'], ['caisse', 'creances', 'fac-emises']],
+        'magasinier': [['Réception', 'Commande', 'Régler un fournisseur'], ['dettes', 'ruptures', 'alertes']],
+        'commercial': [['Bon de livraison', 'Devis', 'Facture', 'Encaisser une facture', 'Encaisser un BL'], ['creances', 'devis-cours', 'fac-emises']],
+        'visiteur': [[], ['ca']]}, str(vus))
+    cpt = m.js("comptesCaisse[0].id"); avant = len(docs('operationsCaisse'))
+    # magasinier : « Valider et régler » (le bon et sa sortie de caisse partent dans le même envoi)
+    pm.click('#dash-raccourcis button[data-vers="br-nouveau"]'); pm.wait_for_timeout(150); pm.fill('#br-fournisseur-txt', 'four'); pm.click('#ac-br-fournisseur .ac-item'); pm.fill('#br-rech-des', 'FILTRE'); pm.click('#br-rech-resultats > div')
+    nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(0).fill('3'); nb.nth(0).dispatch_event('change')
+    nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(1).fill('600'); nb.nth(1).dispatch_event('change')
+    m.vider(); pm.click('#br-valider-regler'); pm.wait_for_timeout(300); ouvert = pm.is_visible('#modal-reglement') and pm.input_value('#reg-compte') == ''
+    pm.select_option('#reg-mode', 'ESPECES'); pm.select_option('#reg-compte', str(cpt)); pm.fill('#reg-montant', '500'); m.reponses = [True]; pm.press('#reg-montant', 'Enter'); m.repos(400)
+    br4 = [x for x in docs('bonsReception') if x['numero'] == 'BR-0004/26']
+    S.verifie('magasinier : « Valider et régler » — le BR-0004/26 validé et son acompte de 500 sont acceptés par la base (deux comptes : il a dû choisir le compte)', ouvert and len(br4) == 1 and br4[0]['statut'] == 'valide' and br4[0].get('montantPaye') == 500
+              and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == br4[0]['id']] == [500] and pas_de_refus(m), str(m.dialogues))
+    # commercial : « Valider et encaisser »
+    bl(1, 1200); c.vider(); pc.click('#bl-valider-regler'); pc.wait_for_timeout(300); ouvert = pc.is_visible('#modal-regl-bl')
+    pc.select_option('#regl-bl-mode', 'ESPECES'); pc.select_option('#regl-bl-compte', str(cpt)); pc.press('#regl-bl-montant', 'Enter'); c.repos(400)
+    bl4 = [x for x in docs('bonsLivraison') if x['numero'] == 'BL-0004/26']
+    S.verifie('commercial : « Valider et encaisser » — le BL-0004/26 validé et réglé (1 200) est accepté par la base', ouvert and len(bl4) == 1 and bl4[0]['statut'] == 'regle' and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == bl4[0]['id']] == [1200] and pas_de_refus(c), str(c.dialogues))
+    # caissier : « Émettre et encaisser »
+    pk.click('#dash-raccourcis button[data-vers="fac-nouveau"]'); pk.wait_for_timeout(200); k.js('resetFACForm()'); pk.fill('#fac-client-txt', 'client a'); pk.click('#ac-fac-client .ac-item'); pk.wait_for_timeout(100)
+    pk.click('button[onclick="addFACLine()"]'); pk.wait_for_timeout(100); pk.locator('#fac-lines-container input').nth(0).click(); pk.keyboard.type('diagnostic')
+    pk.locator('#fac-lines-container input[type=number]').nth(1).click(); pk.keyboard.press('Control+a'); pk.keyboard.type('3000'); pk.keyboard.press('Tab'); pk.wait_for_timeout(150)
+    k.vider(); pk.click('#fac-valider-regler'); pk.wait_for_timeout(300); ouvert = pk.is_visible('#modal-reglement-client')
+    pk.select_option('#reg-cli-mode', 'CHEQUE'); pk.select_option('#reg-cli-compte', str(cpt)); pk.press('#reg-cli-montant', 'Enter'); k.repos(400)
+    f3 = [x for x in docs('factures') if x['numero'] == 'FAC-0003/26']
+    S.verifie('caissier : « Émettre et encaisser » — la facture FAC-0003/26 émise et payée par chèque (3 000, sans timbre) est acceptée par la base', ouvert and len(f3) == 1 and f3[0]['statut'] == 'payee' and f3[0]['montantPaye'] == 3000 and f3[0]['timbre'] == 0
+              and len(docs('operationsCaisse')) == avant + 3 and pas_de_refus(k), str(k.dialogues))
+    # le caissier ne règle pas un fournisseur : ni l'application ni la base ne le laissent faire
+    k.vider(); k.js("ouvrirReglement(%d)" % br4[0]['id']); pk.wait_for_timeout(120)
+    S.verifie('caissier : régler un fournisseur lui est refusé par l\'application, et la base refuse aussi qu\'il écrive un bon de réception', not pk.is_visible('#modal-reglement') and any('RÉGLER UN FOURNISSEUR' in x for _, x in k.dialogues)
+              and not refuse(k, [('logispro/bonsReception/k%d' % br4[0]['id'], json.dumps(dict(br4[0], montantPaye=1800)))]), str(k.dialogues))
     for x, nom in ((a, 'patron'), (g, 'gérant'), (k, 'caissier'), (m, 'magasinier'), (c, 'commercial'), (v, 'visiteur')):
         # une écriture interdite tentée à la main apparaît un instant sur le poste avant d'être refusée : le moteur l'ignore et le note
         x.erreurs[:] = [e for e in x.erreurs if 'enregistrement ignoré' not in e and 'enregistrement illisible' not in e]
