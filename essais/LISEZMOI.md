@@ -29,10 +29,12 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t8_tout_ouvrir.py` | bons de commande, tous les écrans, impressions et exports avec des données |
 | `t9_apparence_fiscal.py` | coordonnées fiscales du fournisseur (saisie, recherche, impression), icônes et textes de tous les écrans, largeur des pages sur PC et téléphone, menu selon le rôle, dates, journal de caisse |
 | `t10_timbre_pied_excel.py` | droit de timbre (calcul, facture, encaissement selon le mode, rapports), pied de page sur chaque page imprimée, export Excel lu avec `openpyxl` |
-| `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran, puis tente ce qui lui est interdit |
+| `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran (y compris les fiches créées depuis un bon), puis tente ce qui lui est interdit |
 | `t12_fiches.py` | données de base : la liste d'abord, le bouton « Nouveau … », la fenêtre de saisie (ouverture, annulation, clavier), les sept fiches, deux postes en même temps, petits écrans et téléphone |
 | `t13_stock_import.py` | écran Stock : une ligne par produit (quantités, PMP, valeur, prix de vente, états), recherche, filtres, tri, fiche produit avec les tiers, mise à jour entre deux postes, exports, 711 produits, téléphone ; import des services depuis Excel (aperçu, doublons, colonnes prix et durée, fichiers illisibles, deux postes) |
 | `t14_choix_console.py` | choisir en tapant, à la place des listes déroulantes : un service (bon de livraison), un élément du catalogue (devis), un produit en stock (bon de livraison), le produit d'un ajustement d'inventaire : filtre, clavier, prix automatique, texte repris de la recherche en cours ; bouton d'accès à la console Firebase dans Paramètres > Utilisateurs |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t14
+| `t15_ajouts_bons.py` | ajouter une fiche sans quitter le bon : « Nouveau fournisseur », « Nouveau client », « Nouveau véhicule », « Nouveau produit » dans les bons de commande, de réception, de livraison, les devis et les factures ; fiche choisie dans le bon, rien de perdu, boutons selon le rôle, deux postes, téléphone, mise en page de 1920 à 910 points |
+
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t15
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

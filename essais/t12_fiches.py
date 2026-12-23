@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     p.keyboard.press('Escape')
     a.js("showDTab('vehicules')")
     p.click('button[onclick="editVehicule(%d)"]' % ve[1]['id']); p.fill('#veh-mat', '12345-116-16'); a.vider(); p.click('button[onclick="saveVehicule()"]'); p.wait_for_timeout(150)
-    S.verifie('véhicule : en modification, prendre le matricule d\'un autre véhicule est refusé', a.dernier() == ['CE MATRICULE EXISTE DÉJÀ.'] and p.is_visible('#fiche-veh') and sorted(x['matricule'] for x in docs('vehicules')) == ['12345-116-16', '54321-120-30'], str(a.dernier()))
+    S.verifie('véhicule : en modification, prendre le matricule d\'un autre véhicule est refusé', len(a.dernier()) == 1 and a.dernier()[0].startswith('CE MATRICULE EXISTE DÉJÀ') and p.is_visible('#fiche-veh') and sorted(x['matricule'] for x in docs('vehicules')) == ['12345-116-16', '54321-120-30'], str(a.dernier()))
     p.fill('#veh-mat', '54321-120-30'); p.fill('#veh-km', '12000'); a.vider(); p.click('button[onclick="saveVehicule()"]'); a.repos(200)
     S.verifie('véhicule : modifier une fiche en gardant son matricule fonctionne', not a.dialogues and not p.is_visible('#fiche-veh') and [x['km'] for x in docs('vehicules') if x['matricule'] == '54321-120-30'] == [12000], str(a.dialogues))
 

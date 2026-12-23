@@ -233,6 +233,17 @@ th[aria-sort]{color:var(--bleu);}
 .choix-compte{font-size:12px;color:var(--gris);}
 a.btn{text-decoration:none;}
 .btn:disabled{opacity:.5;cursor:not-allowed;}
+/* bouton « Nouveau … » sur la ligne du libellé d'un champ, dans les bons : il ne change pas la hauteur de la ligne */
+.form-group.avec-ajout{min-width:auto;}          /* jamais plus étroit que son libellé et son bouton : la rangée passe à la ligne plutôt que de les serrer */
+.tete-champ{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.tete-champ label,.btn-ajout{flex:none;white-space:nowrap;}
+.avec-ajout select{width:100%;min-width:0;}
+.btn-ajout{display:inline-flex;align-items:center;gap:5px;margin:-4px 0;padding:2px 10px 2px 8px;border:1px solid var(--trait-fort);border-radius:999px;background:var(--papier);color:var(--bleu);font:700 12px/1.35 var(--police);white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s;}
+.btn-ajout:hover{background:var(--bleu-pale);border-color:var(--bleu-vif);}
+.btn-ajout:focus-visible{outline:none;border-color:var(--bleu-vif);box-shadow:0 0 0 3px rgba(59,79,184,.22);}
+.btn-ajout .ic{width:13px;height:13px;}
+.ac-item.ac-creer{justify-content:flex-start;gap:7px;color:var(--bleu);font-weight:700;}
+.fiche select:disabled{background:var(--fond);color:var(--texte);opacity:1;cursor:not-allowed;}
 
 /* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
 .import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
@@ -468,14 +479,14 @@ a.btn{text-decoration:none;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.6 — 22/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.7 — 23/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.6 — 22/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.7 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -497,7 +508,7 @@ a.btn{text-decoration:none;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.6 — 22/12/2026</div>
+  <div class="nav-pied">Version 1.7 — 23/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -552,8 +563,8 @@ a.btn{text-decoration:none;}
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group">
-          <label>Fournisseur *</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="bc-fournisseur-txt">Fournisseur *</label><button type="button" class="btn-ajout" data-ajout="four" data-champ="bc-fournisseur" onclick="nouveauTiersBon('bc-fournisseur',this)"><i class="ic ic-plus"></i> Nouveau fournisseur</button></div>
           <div class="ac-wrap"><input class="ac-input" id="bc-fournisseur-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('bc-fournisseur');acSearch(this,'bc-fournisseur','fournisseurs')" onblur="acBlur('bc-fournisseur')" onfocus="acSearch(this,'bc-fournisseur','fournisseurs')"><div class="ac-list" id="ac-bc-fournisseur"></div></div>
           <input type="hidden" id="bc-fournisseur">
         </div>
@@ -995,17 +1006,14 @@ a.btn{text-decoration:none;}
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group">
-          <label>Client *</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="bl-client-txt">Client *</label><button type="button" class="btn-ajout" data-ajout="cli" data-champ="bl-client" onclick="nouveauTiersBon('bl-client',this)"><i class="ic ic-plus"></i> Nouveau client</button></div>
           <div class="ac-wrap"><input class="ac-input" id="bl-client-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('bl-client');acSearch(this,'bl-client','clients',onBLClientChange)" onblur="acBlur('bl-client',onBLClientChange)" onfocus="acSearch(this,'bl-client','clients',onBLClientChange)"><div class="ac-list" id="ac-bl-client"></div></div>
           <input type="hidden" id="bl-client">
         </div>
-        <div class="form-group">
-          <label>Véhicule</label>
-          <div style="display:flex;gap:6px;align-items:flex-start;">
-            <select id="bl-vehicule" style="flex:1;"><option value="">-- Aucun --</option></select>
-            <button class="btn btn-success btn-sm" onclick="ouvrirAjoutVehiculeBL()" title="Ajouter un véhicule" style="margin-top:0;white-space:nowrap;">+ Véhicule</button>
-          </div>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="bl-vehicule">Véhicule</label><button type="button" class="btn-ajout" data-ajout="veh" onclick="nouveauVehiculeBon('bl',this)"><i class="ic ic-plus"></i> Nouveau véhicule</button></div>
+          <select id="bl-vehicule"><option value="">-- Aucun --</option></select>
         </div>
         <div class="form-group" style="max-width:200px;">
           <label>TVA applicable</label>
@@ -1127,29 +1135,6 @@ a.btn{text-decoration:none;}
     </div>
   </div>
 
-  <!-- MODAL AJOUT VÉHICULE DEPUIS BL -->
-  <div id="modal-veh-bl" class="modal-overlay">
-    <div class="modal-box" style="width:480px;">
-      <div class="modal-header">
-        <h3><i class="ic ic-car"></i> AJOUTER UN VÉHICULE</h3>
-        <button class="modal-close" onclick="fermerAjoutVehiculeBL()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
-      </div>
-      <div style="font-size:12px;color:#5E6683;margin-bottom:14px;">Le véhicule sera lié au client sélectionné et ajouté à la liste.</div>
-      <div class="form-row">
-        <div class="form-group"><label>Matricule *</label><input id="vbl-mat" placeholder="EX: 123-456-07"></div>
-        <div class="form-group"><label>Marque *</label><input id="vbl-marque" placeholder="EX: TOYOTA"></div>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><label>Modèle</label><input id="vbl-modele" placeholder="EX: COROLLA"></div>
-        <div class="form-group" style="max-width:120px;"><label>Année</label><input type="number" id="vbl-annee" placeholder="2020" min="1970" max="2030"></div>
-        <div class="form-group" style="max-width:140px;"><label>Kilométrage</label><input type="number" id="vbl-km" placeholder="0"></div>
-      </div>
-      <div class="btn-group" style="margin-top:16px;">
-        <button class="btn btn-secondary" onclick="fermerAjoutVehiculeBL()">Annuler</button>
-        <button class="btn btn-success" onclick="sauvegarderVehiculeBL()"><i class="ic ic-check"></i> Enregistrer</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- ==================== PAGE DEVIS ==================== -->
@@ -1175,13 +1160,13 @@ a.btn{text-decoration:none;}
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group">
-          <label>Client *</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="dv-client-txt">Client *</label><button type="button" class="btn-ajout" data-ajout="cli" data-champ="dv-client" onclick="nouveauTiersBon('dv-client',this)"><i class="ic ic-plus"></i> Nouveau client</button></div>
           <div class="ac-wrap"><input class="ac-input" id="dv-client-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('dv-client');acSearch(this,'dv-client','clients',onDVClientChange)" onblur="acBlur('dv-client',onDVClientChange)" onfocus="acSearch(this,'dv-client','clients',onDVClientChange)"><div class="ac-list" id="ac-dv-client"></div></div>
           <input type="hidden" id="dv-client">
         </div>
-        <div class="form-group">
-          <label>Véhicule</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="dv-vehicule">Véhicule</label><button type="button" class="btn-ajout" data-ajout="veh" onclick="nouveauVehiculeBon('dv',this)"><i class="ic ic-plus"></i> Nouveau véhicule</button></div>
           <select id="dv-vehicule"><option value="">-- Aucun --</option></select>
         </div>
         <div class="form-group" style="max-width:200px;">
@@ -1278,8 +1263,8 @@ a.btn{text-decoration:none;}
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group">
-          <label>Client *</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="fac-client-txt">Client *</label><button type="button" class="btn-ajout" data-ajout="cli" data-champ="fac-client" onclick="nouveauTiersBon('fac-client',this)"><i class="ic ic-plus"></i> Nouveau client</button></div>
           <div class="ac-wrap"><input class="ac-input" id="fac-client-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('fac-client');acSearch(this,'fac-client','clients',onFACClientChange)" onblur="acBlur('fac-client',onFACClientChange)" onfocus="acSearch(this,'fac-client','clients',onFACClientChange)"><div class="ac-list" id="ac-fac-client"></div></div>
           <input type="hidden" id="fac-client">
         </div>
@@ -1861,8 +1846,8 @@ a.btn{text-decoration:none;}
         </div>
       </div>
       <div class="form-row">
-        <div class="form-group">
-          <label>Fournisseur *</label>
+        <div class="form-group avec-ajout">
+          <div class="tete-champ"><label for="br-fournisseur-txt">Fournisseur *</label><button type="button" class="btn-ajout" data-ajout="four" data-champ="br-fournisseur" onclick="nouveauTiersBon('br-fournisseur',this)"><i class="ic ic-plus"></i> Nouveau fournisseur</button></div>
           <div class="ac-wrap"><input class="ac-input" id="br-fournisseur-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('br-fournisseur');acSearch(this,'br-fournisseur','fournisseurs')" onblur="acBlur('br-fournisseur')" onfocus="acSearch(this,'br-fournisseur','fournisseurs')"><div class="ac-list" id="ac-br-fournisseur"></div></div>
       <input type="hidden" id="br-fournisseur">
         </div>
@@ -1892,7 +1877,10 @@ a.btn{text-decoration:none;}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <span style="font-weight:600;font-size:14px;">Lignes de réception</span>
-        <button class="btn btn-success btn-sm" onclick="addBRLine()">+ Ajouter une ligne</button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary btn-sm" id="br-nouveau-produit" data-ajout="prod" onclick="nouveauProduitBR(this)"><i class="ic ic-plus"></i> Nouveau produit</button>
+          <button class="btn btn-success btn-sm" onclick="addBRLine()">+ Ajouter une ligne</button>
+        </div>
       </div>
 
       <!-- Recherche produit rapide -->
@@ -1931,38 +1919,6 @@ a.btn{text-decoration:none;}
       </div>
     </div>
 
-    <!-- MODAL CRÉATION PRODUIT RAPIDE -->
-    <div id="br-modal-produit" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
-      <div style="background:white;border-radius:12px;padding:24px;width:600px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,0.3);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <h3 style="font-size:16px;font-weight:700;"><i class="ic ic-plus"></i> CRÉER UN NOUVEAU PRODUIT</h3>
-          <button onclick="fermerModalProd()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#5E6683;" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button>
-        </div>
-        <div style="background:#FFF4E0;border:1px solid #EBD09A;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#8A5200;">
-          <i class="ic ic-triangle-alert"></i> CE PRODUIT N'EXISTE PAS ENCORE. REMPLISSEZ LES INFORMATIONS POUR LE CRÉER.
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Désignation *</label><input id="qp-nom" placeholder="DÉSIGNATION DU PRODUIT"></div>
-          <div class="form-group"><label>Réf. fabricant *</label><input id="qp-ref" placeholder="RÉFÉRENCE"></div>
-          <div class="form-group"><label>Marque *</label><input id="qp-marque" placeholder="MARQUE"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Catégorie *</label><select id="qp-cat"><option value="">-- Choisir --</option></select></div>
-          <div class="form-group"><label>Unité *</label><select id="qp-unite"><option value="">-- Choisir --</option></select></div>
-          <div class="form-group" style="max-width:110px;"><label>Stock min</label><input type="number" id="qp-stockmin" value="2" min="0"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group" style="max-width:110px;"><label id="qp-lbl1">NIV.1 (%)</label><input type="number" id="qp-niv1" value="25" min="0"></div>
-          <div class="form-group" style="max-width:110px;"><label id="qp-lbl2">NIV.2 (%)</label><input type="number" id="qp-niv2" value="20" min="0"></div>
-          <div class="form-group" style="max-width:110px;"><label id="qp-lbl3">NIV.3 (%)</label><input type="number" id="qp-niv3" value="15" min="0"></div>
-        </div>
-        <input type="hidden" id="qp-ligne-idx">
-        <div class="btn-group" style="margin-top:16px;">
-          <button class="btn btn-secondary" onclick="fermerModalProd()">Annuler</button>
-          <button class="btn btn-success" onclick="creerProduitRapide()"><i class="ic ic-check"></i> Créer et ajouter au BR</button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- JOURNAL -->
@@ -2302,6 +2258,7 @@ function applyRoleNav(){
     if(p==='dashboard')return;
     btn.style.display=hasDroit(p)?'':'none';
   });
+  majBoutonsAjout();
 }
 
 // ============================================================
@@ -2349,7 +2306,7 @@ function baseTimbre(f){return arr2((f.totalTTC||0)-(f.avecRG?(f.montantRG||0):0)
 function duFacture(f){return arr2((f.totalTTC||0)+(f.timbre||0));}
 /* Net à payer imprimé sur la facture. */
 function netFacture(f){return arr2((f.avecRG&&f.netAPayer!=null?f.netAPayer:(f.totalTTC||0))+(f.timbre||0));}
-function doublon(liste,nom,id){var n=String(nom||'').trim().toUpperCase();return liste.some(function(x){return x.id!==id&&String(x.nom||'').trim().toUpperCase()===n;});}
+function doublon(liste,nom,id){var n=sansAccent(String(nom||'').trim());return liste.some(function(x){return x.id!==id&&sansAccent(String(x.nom||'').trim())===n;});}
 /* Affiche une page sans passer par un clic sur le menu. */
 function allerPage(nom){
   if(ficheOuverte)fermerFiche(ficheOuverte,true);
@@ -2976,115 +2933,11 @@ function calcBRTotaux(){
   document.getElementById('br-lettres').textContent   = numLetters(ht+tva);
 }
 
-// ============================================================
-// MODAL CRÉER PRODUIT RAPIDE
-// ============================================================
-function ouvrirModalProd(idx){
-  var l = currentBRLines[idx];
-  if(!l) return;
 
-  // Fill with data from the line
-  var catOpts = categories.map(function(c){
-    return '<option value="'+c.id+'">'+esc(c.nom)+(c.impact?'':' — HORS STOCK')+'</option>';
-  }).join('');
-  var uniOpts = unites.map(function(u){
-    return '<option value="'+u.id+'">'+esc(u.nom)+' ('+u.abr+')</option>';
-  }).join('');
 
-  document.getElementById('qp-cat').innerHTML    = '<option value="">-- CHOISIR --</option>'+catOpts;
-  document.getElementById('qp-unite').innerHTML  = '<option value="">-- CHOISIR --</option>'+uniOpts;
-  document.getElementById('qp-nom').value        = (l.designation||'').toUpperCase();
-  document.getElementById('qp-ref').value        = (l.refFab||'').toUpperCase();
-  document.getElementById('qp-marque').value     = (l.marque||'').toUpperCase();
-  document.getElementById('qp-niv1').value       = '25';
-  document.getElementById('qp-niv2').value       = '20';
-  document.getElementById('qp-niv3').value       = '15';
-  document.getElementById('qp-stockmin').value   = '2';
-  document.getElementById('qp-ligne-idx').value  = idx;
 
-  // Apply niveau labels
-  document.getElementById('qp-lbl1').textContent = niveauxLabels.niv1+' (%)';
-  document.getElementById('qp-lbl2').textContent = niveauxLabels.niv2+' (%)';
-  document.getElementById('qp-lbl3').textContent = niveauxLabels.niv3+' (%)';
 
-  document.getElementById('br-modal-produit').style.display = 'flex';
-}
 
-function fermerModalProd(){
-  document.getElementById('br-modal-produit').style.display = 'none';
-}
-
-function creerProduitRapide(){
-  var nom    = document.getElementById('qp-nom').value.trim();
-  var ref    = document.getElementById('qp-ref').value.trim();
-  var marque = document.getElementById('qp-marque').value.trim();
-  var catId  = parseInt(document.getElementById('qp-cat').value)||0;
-  var uniId  = parseInt(document.getElementById('qp-unite').value)||0;
-  var idx    = parseInt(document.getElementById('qp-ligne-idx').value);
-
-  if(!nom)   { alert('DÉSIGNATION REQUISE.'); return; }
-  if(!catId) { alert('CATÉGORIE REQUISE.'); return; }
-  if(!uniId) { alert('UNITÉ REQUISE.'); return; }
-
-  // Check uniqueness: nom + ref + marque
-  var existe = produits.find(function(p){
-    return p.nom.toUpperCase()===nom.toUpperCase() &&
-           (p.refFab||'').toUpperCase()===(ref||'').toUpperCase() &&
-           (p.marque||'').toUpperCase()===(marque||'').toUpperCase();
-  });
-  if(existe){
-    alert('CE PRODUIT EXISTE DÉJÀ : '+existe.code+' — '+existe.nom+'\nIl sera sélectionné automatiquement.');
-    fermerModalProd();
-    // Link to existing line
-    var l = currentBRLines[idx];
-    if(l){
-      var cat = categories.find(function(c){ return c.id===existe.categorieId; });
-      var uni = unites.find(function(u){ return u.id===existe.uniteId; });
-      l.produitId=existe.id; l.code=existe.code; l.designation=existe.nom;
-      l.refFab=existe.refFab||''; l.marque=existe.marque||'';
-      l.categorieId=existe.categorieId; l.categorieNom=cat?cat.nom:'';
-      l.impactStock=cat?cat.impact:false;
-      l.uniteId=existe.uniteId; l.uniteAbr=uni?uni.abr:'';
-      l.pu=existe.pmp||0; l.total=l.qte*(existe.pmp||0);
-      l.stockActuel=existe.stock||0;
-    }
-    renderBRLines();
-    return;
-  }
-
-  var cat = categories.find(function(c){ return c.id===catId; });
-  var uni = unites.find(function(u){ return u.id===uniId; });
-
-  var newProd = {
-    id: nouvelId(),
-    code: MOTEUR.apercu('P'),
-    nom: nom, refFab: ref, marque: marque,
-    categorieId: catId, uniteId: uniId,
-    stockMin: parseInt(document.getElementById('qp-stockmin').value)||2,
-    niv1: parseFloat(document.getElementById('qp-niv1').value)||25,
-    niv2: parseFloat(document.getElementById('qp-niv2').value)||20,
-    niv3: parseFloat(document.getElementById('qp-niv3').value)||15,
-    stock: 0, pmp: 0, mouvements: []
-  };
-  nextProdId++;
-  produits.push(newProd);
-  sauvegarder();
-
-  // Link to the BR line
-  var l = currentBRLines[idx];
-  if(l){
-    l.produitId=newProd.id; l.code=newProd.code; l.designation=newProd.nom;
-    l.refFab=newProd.refFab||''; l.marque=newProd.marque||'';
-    l.categorieId=catId; l.categorieNom=cat?cat.nom:'';
-    l.impactStock=cat?cat.impact:false;
-    l.uniteId=uniId; l.uniteAbr=uni?uni.abr:'';
-    l.stockActuel=0;
-  }
-
-  fermerModalProd();
-  renderBRLines();
-  alert('PRODUIT CRÉÉ : '+newProd.code+' — '+newProd.nom);
-}
 
 // ============================================================
 // BR — SAUVEGARDE
@@ -3885,7 +3738,11 @@ function nouvelleFiche(p){
 function fermerFiche(p,sansDemander){
   var f=FICHES[p],el=document.getElementById('fiche-'+p);if(!f||!el)return true;
   if(ficheOuverte===p&&!sansDemander&&etatFiche(p)!==ficheDepart&&!confirm('FERMER SANS ENREGISTRER ? CE QUE VOUS AVEZ SAISI SERA PERDU.'))return false;
-  el.style.display='none';f.vider();
+  el.style.display='none';
+  /* fiche ouverte depuis un bon : les champs repris du bon redeviennent libres, et la suite prévue est oubliée */
+  [].forEach.call(el.querySelectorAll('[data-fige]'),function(c){c.disabled=false;c.removeAttribute('data-fige');});
+  if(ficheSuite&&ficheSuite.p===p)ficheSuite=null;
+  f.vider();
   if(ficheOuverte===p){
     var retour=ficheRetour;ficheOuverte=null;ficheRetour=null;ficheDepart='';
     /* le curseur retourne d'où l'on venait ; si la ligne a été redessinée entre-temps, sur le bouton « Nouveau … » */
@@ -3916,6 +3773,85 @@ document.addEventListener('keydown',function(e){
   if(e.shiftKey&&(a===premier||dehors)){e.preventDefault();dernier.focus();}
   else if(!e.shiftKey&&(a===dernier||(dehors&&a!==boite))){e.preventDefault();premier.focus();}
 });
+/* ── Ajouter une fiche sans quitter le bon ──
+   Les boutons « Nouveau fournisseur », « Nouveau client », « Nouveau véhicule », « Nouveau produit » des bons ouvrent la même
+   fenêtre que Données de base, par-dessus le bon ; la fiche enregistrée est aussitôt choisie dans le bon, dont rien n'est perdu. */
+/* Les fenêtres sont rattachées à la page entière : elles peuvent s'ouvrir par-dessus n'importe quel écran. */
+Object.keys(FICHES).forEach(function(p){ var e=document.getElementById('fiche-'+p); if(e) document.body.appendChild(e); });
+/* Qui peut créer quelle fiche : les mêmes rôles que dans les règles de la base (regles-base.json) ; l'administrateur peut tout.
+   Un bouton que la base refuserait n'est pas montré : un refus ferait perdre l'enregistrement en cours. */
+var CREATEURS={four:['manager'],cli:['manager','commercial'],veh:['manager','commercial'],prod:['manager','magasinier'],svc:['manager'],cat:['manager'],uni:['manager']};
+function peutCreerFiche(p){ var r=sessionUser?sessionUser.role:''; return r==='admin'||(CREATEURS[p]||[]).indexOf(r)>=0; }
+function majBoutonsAjout(){ [].forEach.call(document.querySelectorAll('[data-ajout]'),function(b){ b.style.display=peutCreerFiche(b.getAttribute('data-ajout'))?'':'none'; }); }
+var ficheSuite=null;      /* fiche ouverte depuis un bon : {p, apres(fiche)} — ce qu'il faut faire de la fiche une fois enregistrée */
+/* Ouvre la fenêtre « Nouveau … » par-dessus le bon. preparer() y reporte ce qui est déjà connu dans le bon ;
+   apres(fiche) reçoit la fiche enregistrée ; retour = le bouton où le curseur revient à la fermeture. */
+function ajouterDepuisBon(p,apres,preparer,retour){
+  if(!peutCreerFiche(p)){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER CETTE FICHE.'); return false; }
+  nouvelleFiche(p);
+  if(ficheOuverte!==p) return false;
+  if(preparer) preparer();
+  ficheDepart=etatFiche(p);            /* ce qui est repris du bon n'est pas une saisie à confirmer avant de fermer */
+  if(retour) ficheRetour=retour;
+  ficheSuite={p:p,apres:apres};
+  return true;
+}
+function prendreSuite(p){ var x=ficheSuite; if(!x||x.p!==p) return null; ficheSuite=null; return x.apres; }
+/* Un champ repris du bon et qui ne doit pas changer (le client du véhicule) : rempli et verrouillé jusqu'à la fermeture. */
+function figer(id,valeur){ var c=document.getElementById(id); if(!c) return; c.value=valeur; c.disabled=true; c.setAttribute('data-fige','1'); }
+
+/* Fournisseur (bon de commande, bon de réception) ou client (bon de livraison, devis, facture). champ = 'br-fournisseur', 'bl-client'… */
+function nouveauTiersBon(champ,bouton){
+  var p=/fournisseur$/.test(champ)?'four':'cli';
+  var t=document.getElementById(champ+'-txt');
+  var tape=(t&&!acGetValue(champ))?(t.value||'').trim().toUpperCase():'';      /* un nom tapé qui ne correspond à aucune fiche est repris dans la fenêtre */
+  var liste=document.getElementById('ac-'+champ); if(liste) liste.classList.remove('open');
+  ajouterDepuisBon(p,function(x){ acSetValue(champ,x.id,x.nom); acRappel(champ); },
+    function(){ if(tape) document.getElementById(p+'-nom').value=tape; },
+    bouton||document.querySelector('[data-champ="'+champ+'"]'));
+}
+/* Ligne « Créer … » proposée par la liste quand le nom tapé ne correspond à aucune fiche. */
+function acCreer(ev,champ){ ev.preventDefault(); nouveauTiersBon(champ); }
+/* Véhicule (bon de livraison, devis) : il est rattaché au client du bon. doc = 'bl' ou 'dv' */
+function nouveauVehiculeBon(doc,bouton){
+  var cliId=acGetValue(doc+'-client');
+  if(!cliId){ alert("CHOISISSEZ D'ABORD LE CLIENT : LE VÉHICULE LUI SERA RATTACHÉ."); var t=document.getElementById(doc+'-client-txt'); if(t) t.focus(); return; }
+  ajouterDepuisBon('veh',function(v){ acRappel(doc+'-client'); document.getElementById(doc+'-vehicule').value=v.id; },
+    function(){ figer('veh-client',cliId); }, bouton);
+}
+/* Produit (bon de réception). */
+function lierProduitLigneBR(l,p){
+  var cat=categories.find(function(c){ return c.id===p.categorieId; }), uni=unites.find(function(u){ return u.id===p.uniteId; });
+  l.produitId=p.id; l.code=p.code; l.designation=p.nom; l.refFab=p.refFab||''; l.marque=p.marque||'';
+  l.categorieId=p.categorieId; l.categorieNom=cat?cat.nom:''; l.impactStock=cat?cat.impact:false;
+  l.uniteId=p.uniteId; l.uniteAbr=uni?uni.abr:''; l.stockActuel=p.stock||0;
+  if(!l.pu&&(p.dernierPA||p.pmp)){ l.pu=p.dernierPA||p.pmp; l.total=(l.qte||0)*l.pu; }
+}
+/* le curseur va dans la quantité de la ligne i du bon de réception */
+function curseurLigneBR(i){
+  setTimeout(function(){ var q=document.querySelectorAll('#br-lines-container input[type=number]')[i*2]; if(q){ q.focus(); q.select(); } },0);
+}
+/* Bouton « Nouveau produit » : le produit créé devient une ligne du bon ; ce qui vient d'être cherché sans résultat est repris dans la fiche. */
+function nouveauProduitBR(bouton){
+  var v=function(id){ var e=document.getElementById(id); return e?(e.value||'').trim().toUpperCase():''; };
+  var des=v('br-rech-des'), ref=v('br-rech-ref'), mar=v('br-rech-marque');
+  ajouterDepuisBon('prod',function(p){ ajouterProduitDepuisRecherche(p.id); curseurLigneBR(currentBRLines.length-1); },
+    function(){ if(des) document.getElementById('prod-nom').value=des; if(ref) document.getElementById('prod-ref').value=ref; if(mar) document.getElementById('prod-marque').value=mar; },
+    document.getElementById('br-nouveau-produit'));
+}
+/* Bouton « CRÉER » d'une ligne dont le produit n'existe pas : la fiche s'ouvre avec ce qui est tapé dans la ligne,
+   et le produit créé prend place dans cette ligne. */
+function ouvrirModalProd(idx){
+  var l=currentBRLines[idx]; if(!l) return;
+  ajouterDepuisBon('prod',function(p){
+      var i=currentBRLines.indexOf(l);
+      if(i<0){ ajouterProduitDepuisRecherche(p.id); i=currentBRLines.length-1; }
+      else { lierProduitLigneBR(l,p); renderBRLines(); }
+      curseurLigneBR(i);
+    },
+    function(){ document.getElementById('prod-nom').value=(l.designation||'').toUpperCase(); document.getElementById('prod-ref').value=(l.refFab||'').toUpperCase(); document.getElementById('prod-marque').value=(l.marque||'').toUpperCase(); },
+    document.getElementById('br-nouveau-produit'));
+}
 function showDTab(tab){
   if(ficheOuverte&&FICHES[ficheOuverte].onglet!==tab)fermerFiche(ficheOuverte,true);
   var tabs=['categories','unites','fournisseurs','clients','produits','services','vehicules'];
@@ -4029,8 +3965,10 @@ function saveFournisseur(){
   var memeNif=data.nif?fournisseurs.filter(function(x){return x.id!==id&&String(x.nif||'').replace(/\s/g,'')===data.nif.replace(/\s/g,'');})[0]:null;
   if(memeNif&&!confirm('CE NIF EST DÉJÀ CELUI DU FOURNISSEUR « '+memeNif.nom+' ». ENREGISTRER QUAND MÊME ?')) return;
   if(id){ var f=fournisseurs.find(function(x){ return x.id===id; }); if(f) Object.assign(f,data); }
-  else fournisseurs.push(Object.assign({id:nouvelId()},data));
+  var cree=null; if(!id){ cree=Object.assign({id:nouvelId()},data); fournisseurs.push(cree); }
+  var suite=prendreSuite('four');
   sauvegarder(); fermerFiche('four',true); renderFournisseurs(); refreshBCFourSelect(); refreshBRFourSelect();
+  if(suite&&cree) suite(cree);
 }
 function editFournisseur(id){
   var f=fournisseurs.find(function(x){ return x.id===id; }); if(!f) return;
@@ -4072,8 +4010,10 @@ function saveClient(){
     val1:document.getElementById('cli-val1').value.trim(),lib2:document.getElementById('cli-lib2').value.trim(),
     val2:document.getElementById('cli-val2').value.trim()};
   if(id){ var c=clients.find(function(x){ return x.id===id; }); if(c) Object.assign(c,data); }
-  else clients.push(Object.assign({id:nouvelId()},data));
+  var cree=null; if(!id){ cree=Object.assign({id:nouvelId()},data); clients.push(cree); }
+  var suite=prendreSuite('cli');
   sauvegarder(); fermerFiche('cli',true); renderClients();
+  if(suite&&cree) suite(cree);
 }
 function editClient(id){
   var c=clients.find(function(x){ return x.id===id; }); if(!c) return;
@@ -4121,11 +4061,17 @@ function saveProduit(){
   if(!nom){ alert('DÉSIGNATION REQUISE.'); return; } if(!catId){ alert('CATÉGORIE REQUISE.'); return; } if(!uniId){ alert('UNITÉ REQUISE.'); return; }
   var refP=document.getElementById('prod-ref').value.trim().toUpperCase(),marP=document.getElementById('prod-marque').value.trim().toUpperCase();
   var meme=produits.filter(function(x){return x.id!==id&&String(x.nom||'').trim().toUpperCase()===nom.toUpperCase()&&String(x.refFab||'').trim().toUpperCase()===refP&&String(x.marque||'').trim().toUpperCase()===marP;})[0];
-  if(meme){ alert('CE PRODUIT EXISTE DÉJÀ : '+meme.code+' — '+meme.nom+'.'); return; }
+  if(meme){
+    var reprise=id?null:prendreSuite('prod');
+    if(reprise){ alert('CE PRODUIT EXISTE DÉJÀ : '+meme.code+' — '+meme.nom+'.\nIL EST REPRIS DANS LE BON.'); fermerFiche('prod',true); reprise(meme); return; }
+    alert('CE PRODUIT EXISTE DÉJÀ : '+meme.code+' — '+meme.nom+'.'); return;
+  }
   var data={nom:nom,categorieId:catId,refFab:document.getElementById('prod-ref').value.trim(),marque:document.getElementById('prod-marque').value.trim(),uniteId:uniId,stockMin:parseInt(document.getElementById('prod-stockmin').value)||0,niv1:parseFloat(document.getElementById('prod-niv1').value)||0,niv2:parseFloat(document.getElementById('prod-niv2').value)||0,niv3:parseFloat(document.getElementById('prod-niv3').value)||0};
   if(id){ var p=produits.find(function(x){ return x.id===id; }); if(p) Object.assign(p,data); }
   else { data.id=nouvelId(); data.code=MOTEUR.apercu('P'); data.stock=0; data.pmp=0; data.mouvements=[]; nextProdId++; produits.push(data); }
+  var suite=prendreSuite('prod');
   sauvegarder(); fermerFiche('prod',true); renderProduits();
+  if(suite&&!id) suite(data);
 }
 function editProduit(id){
   var p=produits.find(function(x){ return x.id===id; }); if(!p) return;
@@ -4328,11 +4274,16 @@ function saveVehicule(){
   if(ficheDisparue('veh',vehicules,id)) return;
   if(!mat){ alert('MATRICULE REQUIS.'); return; } if(!marque){ alert('MARQUE REQUISE.'); return; }
   var vAvant=id?vehicules.find(function(x){ return x.id===id; }):null;
-  if((!vAvant||vAvant.matricule!==mat)&&vehicules.find(function(v){ return v.matricule===mat&&v.id!==id; })){ alert('CE MATRICULE EXISTE DÉJÀ.'); return; }
+  if((!vAvant||vAvant.matricule!==mat)&&vehicules.find(function(v){ return v.matricule===mat&&v.id!==id; })){
+    var pris=vehicules.find(function(v){ return v.matricule===mat&&v.id!==id; }), aQui=clients.find(function(c){ return c.id===pris.clientId; });
+    alert('CE MATRICULE EXISTE DÉJÀ'+(aQui?' : IL EST AU NOM DU CLIENT « '+aQui.nom+' »':'')+'.'); return;
+  }
   var data={matricule:mat,marque:marque,modele:document.getElementById('veh-modele').value.trim(),annee:document.getElementById('veh-annee').value,km:parseInt(document.getElementById('veh-km').value)||0,clientId:parseInt(document.getElementById('veh-client').value)||null};
   if(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(v) Object.assign(v,data); }
-  else vehicules.push(Object.assign({id:nouvelId()},data));
+  var cree=null; if(!id){ cree=Object.assign({id:nouvelId()},data); vehicules.push(cree); }
+  var suite=prendreSuite('veh');
   sauvegarder(); fermerFiche('veh',true); renderVehicules();
+  if(suite&&cree) suite(cree);
 }
 function editVehicule(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(!v) return; refreshVehSelects(); document.getElementById('veh-mat').value=v.matricule; document.getElementById('veh-marque').value=v.marque; document.getElementById('veh-modele').value=v.modele||''; document.getElementById('veh-annee').value=v.annee||''; document.getElementById('veh-km').value=v.km||0; document.getElementById('veh-client').value=v.clientId||''; document.getElementById('veh-id').value=v.id;
   ouvrirFiche('veh',true);
@@ -5449,7 +5400,7 @@ function saveNiveaux(){
   sauvegarder();applyNiveauxLabels();alert('NIVEAUX DE PRIX ENREGISTRÉS.');
 }
 function applyNiveauxLabels(){
-  var els={'lbl-niv1':niveauxLabels.niv1+' (%)','lbl-niv2':niveauxLabels.niv2+' (%)','lbl-niv3':niveauxLabels.niv3+' (%)','th-niv1':niveauxLabels.niv1+' %','th-niv2':niveauxLabels.niv2+' %','th-niv3':niveauxLabels.niv3+' %','qp-lbl1':niveauxLabels.niv1+' (%)','qp-lbl2':niveauxLabels.niv2+' (%)','qp-lbl3':niveauxLabels.niv3+' (%)'};
+  var els={'lbl-niv1':niveauxLabels.niv1+' (%)','lbl-niv2':niveauxLabels.niv2+' (%)','lbl-niv3':niveauxLabels.niv3+' (%)','th-niv1':niveauxLabels.niv1+' %','th-niv2':niveauxLabels.niv2+' %','th-niv3':niveauxLabels.niv3+' %'};
   Object.keys(els).forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=els[id];});
 }
 // Sauvegarde
@@ -5575,7 +5526,7 @@ function rechercherProduitBRGlobal(){
     if(mar&&!(p.marque||'').toUpperCase().includes(mar))return false;
     return true;
   }).slice(0,6);
-  if(results.length===0){zone.innerHTML='<div style="padding:8px;color:#8D94AD;font-size:12px;">AUCUN RÉSULTAT</div>';return;}
+  if(results.length===0){zone.innerHTML='<div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px;color:#8D94AD;font-size:12px;">AUCUN RÉSULTAT'+(peutCreerFiche('prod')?' <button type="button" class="btn btn-primary btn-sm" id="br-creer-produit" onclick="nouveauProduitBR(this)"><i class="ic ic-plus"></i> Créer ce produit</button>':'')+'</div>';return;}
   zone.innerHTML=results.map(function(p){
     var pv=getPrixVente(p);
     return '<div onclick="ajouterProduitDepuisRecherche('+p.id+')" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:white;border-radius:6px;margin-bottom:4px;cursor:pointer;border:1px solid #DADFEB;"">'+
@@ -5599,36 +5550,9 @@ function resetRechBR(){
   var z=document.getElementById('br-rech-resultats');if(z)z.innerHTML='';
 }
 
-// ============================================================
-// FIX 3 : Véhicule depuis BL
-// ============================================================
-function ouvrirAjoutVehiculeBL(){
-  var cliId=parseInt(document.getElementById('bl-client').value)||0;
-  if(!cliId){alert("SÉLECTIONNEZ D'ABORD UN CLIENT.");return;}
-  document.getElementById('vbl-mat').value='';
-  document.getElementById('vbl-marque').value='';
-  document.getElementById('vbl-modele').value='';
-  document.getElementById('vbl-annee').value='';
-  document.getElementById('vbl-km').value='';
-  document.getElementById('modal-veh-bl').style.display='flex';
-}
-function fermerAjoutVehiculeBL(){document.getElementById('modal-veh-bl').style.display='none';}
-function sauvegarderVehiculeBL(){
-  var cliId=parseInt(document.getElementById('bl-client').value)||0;
-  var mat=document.getElementById('vbl-mat').value.trim();
-  var marque=document.getElementById('vbl-marque').value.trim();
-  if(!mat){alert('MATRICULE REQUIS.');return;}
-  if(!marque){alert('MARQUE REQUISE.');return;}
-  var veh={id:nouvelId(),clientId:cliId,matricule:mat,marque:marque,
-    modele:document.getElementById('vbl-modele').value.trim(),
-    annee:parseInt(document.getElementById('vbl-annee').value)||0,
-    km:parseInt(document.getElementById('vbl-km').value)||0};
-  vehicules.push(veh);sauvegarder();fermerAjoutVehiculeBL();
-  // Recharger le select véhicule et sélectionner le nouveau
-  onBLClientChange();
-  document.getElementById('bl-vehicule').value=veh.id;
-  alert('VÉHICULE '+mat+' AJOUTÉ.');
-}
+
+
+
 
 // ============================================================
 // FIX 4 : Fiche produit depuis modal BL stock
@@ -6065,12 +5989,16 @@ var _acData={
 function acSearch(input,fieldId,dataKey,onSelectCb){
   var q=(input.value||'').toUpperCase().trim();
   var conf=_acData[dataKey];if(!conf)return;
+  var qs=sansAccent(q);
   var items=conf.arr().filter(function(x){
-    return !q||conf.labelFn(x).toUpperCase().includes(q);
+    return !qs||sansAccent(conf.labelFn(x)).indexOf(qs)>=0;
   }).slice(0,8);
   var listEl=document.getElementById('ac-'+fieldId);if(!listEl)return;
   if(items.length===0){
-    listEl.innerHTML='<div class="ac-empty">Aucun résultat — créez d\'abord la fiche dans « Données »</div>';
+    var aCreer={fournisseurs:'four',clients:'cli'}[dataKey];
+    listEl.innerHTML=(aCreer&&peutCreerFiche(aCreer))
+      ?'<div class="ac-item ac-creer" onmousedown="acCreer(event,\''+fieldId+'\')"><i class="ic ic-plus"></i> Créer '+(aCreer==='four'?(q?'le fournisseur':'un fournisseur'):(q?'le client':'un client'))+(q?' « '+esc(q)+' »':'')+'</div>'
+      :'<div class="ac-empty">Aucun résultat</div>';
   } else {
     listEl.innerHTML=items.map(function(x){
       var sub=conf.subFn?conf.subFn(x):'';
@@ -6108,7 +6036,7 @@ function acBlur(fieldId,cb){
     var nom=(t.value||'').trim().toUpperCase();if(!nom)return;
     var liste={'bc-fournisseur':fournisseurs,'br-fournisseur':fournisseurs,'bl-client':clients,'dv-client':clients,'fac-client':clients}[fieldId];
     if(!liste)return;
-    var trouves=liste.filter(function(x){return (x.nom||'').trim().toUpperCase()===nom;});
+    var trouves=liste.filter(function(x){return sansAccent((x.nom||'').trim())===sansAccent(nom);});
     if(trouves.length===1){h.value=trouves[0].id;t.value=trouves[0].nom;acRappel(fieldId);}
   },200);
 }

@@ -75,6 +75,30 @@ choisit la ligne, le prix se remplit, et Entrée dans la quantité ou le prix aj
 - *Ajustement inventaire* ouvert depuis la fiche d'un produit : ce produit est déjà choisi. Ouvert depuis l'état du stock
   avec une recherche en cours : la fenêtre reprend cette recherche.
 
+### Ajouter une fiche sans quitter le bon
+
+Quand le fournisseur, le client, le véhicule ou le produit n'existe pas encore, on le crée depuis le bon :
+
+| Écran | Boutons |
+|---|---|
+| Bon de commande | **Nouveau fournisseur** |
+| Bon de réception | **Nouveau fournisseur**, **Nouveau produit** |
+| Bon de livraison, devis | **Nouveau client**, **Nouveau véhicule** |
+| Facture | **Nouveau client** |
+
+- Le bouton ouvre la même fenêtre que *Données de base*, par-dessus le bon, avec les mêmes contrôles. À l'enregistrement,
+  la fiche est choisie dans le bon ; ce qui y était déjà saisi (date, notes, lignes) ne bouge pas.
+- Un nom tapé qui ne correspond à aucune fiche : la liste propose **Créer le fournisseur « … »** (ou le client), et le nom
+  est repris dans la fenêtre. Les noms se comparent sans tenir compte des accents (`PIECES` trouve `PIÈCES`), pour ne pas
+  créer deux fois la même fiche.
+- **Nouveau véhicule** demande d'abord le client du bon : le véhicule lui est rattaché. Si le matricule existe déjà,
+  le message dit à quel client il appartient.
+- **Nouveau produit** (bon de réception) ajoute le produit créé comme ligne du bon. Après une recherche sans résultat,
+  **Créer ce produit** reprend ce qui était cherché ; le bouton **CRÉER** d'une ligne dont le produit n'existe pas reprend
+  la ligne. Un produit qui existe déjà n'est pas créé une seconde fois : il est repris dans le bon.
+- Chaque rôle ne voit que les boutons que la base lui accepte (tableau des règles plus bas) : le magasinier crée un
+  produit mais pas un fournisseur ; le commercial crée un client et un véhicule ; le caissier ne crée pas de client.
+
 ## Stock
 
 - **État du stock** (premier écran) : une ligne par produit, avec la quantité, le PMP, la valeur (quantité × PMP) et les

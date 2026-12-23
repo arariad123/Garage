@@ -49,6 +49,7 @@ def refuse(x, essais):
 def menu(x): return x.js("[].filter.call(document.querySelectorAll('.nav-btn[data-page]'),function(e){return e.style.display!=='none';}).map(function(e){return e.dataset.page;})")
 def pas_de_refus(x): return not [m for _, m in x.dialogues if 'REFUS' in m or 'PAS PU' in m or 'PERMISSION' in m.upper()] and x.js("MOTEUR.enAttente()") == 0
 def docs(table): return [json.loads(v) for v in ((base().get('logispro') or {}).get(table) or {}).values()]
+BOUTONS = "(page)=>[].map.call(document.querySelectorAll('#page-'+page+' [data-ajout]'),function(b){return [b.textContent.trim(),getComputedStyle(b).display!=='none'];})"
 
 with sync_playwright() as pw:
     nav = navigateur(pw)
@@ -101,12 +102,17 @@ with sync_playwright() as pw:
     pm.click('button[onclick="saveBR(\'valide\')"]'); m.repos(300)
     # un produit créé à la volée depuis une ligne de réception
     m.js("showBRTab('nouveau')"); pm.fill('#br-fournisseur-txt', 'four'); pm.click('#ac-br-fournisseur .ac-item'); m.js("addBRLine()")
-    m.js("updateBRLineText(0,0,'COURROIE');renderBRLines();ouvrirModalProd(0)"); pm.wait_for_timeout(150)
-    pm.select_option('#qp-cat', '1'); pm.select_option('#qp-unite', '1'); pm.click('button[onclick="creerProduitRapide()"]'); m.repos(300)
+    m.js("updateBRLineText(0,0,'COURROIE');renderBRLines()"); pm.click('#br-lines-container button[onclick="ouvrirModalProd(0)"]'); pm.wait_for_selector('#fiche-prod', state='visible')
+    repris = pm.input_value('#prod-nom'); pm.select_option('#prod-cat', '1'); pm.select_option('#prod-unite', '1'); pm.click('#fiche-prod .fiche-pied .btn-success'); m.repos(300)
     nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(0).fill('4'); nb.nth(0).dispatch_event('change')
     nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(1).fill('1200'); nb.nth(1).dispatch_event('change')
     pm.click('button[onclick="saveBR(\'valide\')"]'); m.repos(300)
     S.verifie('magasinier : BC-0001/26, BR-0001/26 et BR-0002/26 validés, produit P00002 créé depuis la réception, stock 10 et 4', [[x['numero'] for x in docs('bonsCommande')], sorted(x['numero'] for x in docs('bonsReception')), sorted(x['code'] for x in docs('produits'))] == [['BC-0001/26'], ['BR-0001/26', 'BR-0002/26'], ['P00001', 'P00002']] and m.js("produits.map(function(x){return x.stock;})") == [10, 4] and pas_de_refus(m), str(m.dialogues))
+    m.js("showBRTab('nouveau')"); pm.wait_for_timeout(120); pm.click('#br-fournisseur-txt'); pm.keyboard.type('zzz'); pm.wait_for_timeout(120)
+    S.verifie('magasinier : la fiche produit ouverte depuis la ligne reprend sa désignation ; « Nouveau produit » lui est proposé, « Nouveau fournisseur » non (la base le lui refuserait)',
+              repris == 'COURROIE' and m.js(BOUTONS, 'br') == [['Nouveau fournisseur', False], ['Nouveau produit', True]] and m.js(BOUTONS, 'bc') == [['Nouveau fournisseur', False]] and pm.inner_text('#ac-br-fournisseur').strip() == 'Aucun résultat',
+              repris + str(m.js(BOUTONS, 'br')) + pm.inner_text('#ac-br-fournisseur'))
+    pm.fill('#br-fournisseur-txt', ''); m.js("resetBRForm()")
     br1 = m.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
     m.js("showBRTab('journal');showBRJournalTab('dettes')"); m.js("ouvrirReglement(%d)" % br1); pm.fill('#reg-montant', '2000'); pm.select_option('#reg-mode', index=1); pm.select_option('#reg-compte', index=1)
     m.vider(); m.reponses = [True]; pm.click('button[onclick="enregistrerReglement()"]'); m.repos(300)
@@ -132,10 +138,11 @@ with sync_playwright() as pw:
         q = pc.locator('#bl-lines-container input[type=number]'); q.nth(0).fill(str(qte)); q.nth(0).dispatch_event('change')
         q = pc.locator('#bl-lines-container input[type=number]'); q.nth(1).fill(str(pu)); q.nth(1).dispatch_event('change')
     bl(1, 1000)
-    c.js("ouvrirAjoutVehiculeBL()"); pc.fill('#vbl-mat', '12345-116-30'); pc.fill('#vbl-marque', 'TOYOTA'); pc.click('button[onclick="sauvegarderVehiculeBL()"]'); c.repos(250)
+    pc.click('#page-bl [data-ajout="veh"]'); pc.wait_for_selector('#fiche-veh', state='visible'); pc.fill('#veh-mat', '12345-116-30'); pc.fill('#veh-marque', 'TOYOTA'); pc.click('#fiche-veh .fiche-pied .btn-success'); c.repos(250)
+    vehBL = c.js("(function(){var s=document.getElementById('bl-vehicule');return s.options[s.selectedIndex].text;})()")
     pc.click('button[onclick="saveBL(\'valide\')"]'); c.repos(350)
     bl(1, 1100); pc.click('button[onclick="saveBL(\'valide\')"]'); c.repos(350)
-    S.verifie('commercial : devis accepté et transformé en BL, deux autres BL, un véhicule ajouté depuis le BL, stock 9 − 4 = 5', [[x['numero'] for x in docs('devis')], sorted(x['numero'] for x in docs('bonsLivraison')), [x['matricule'] for x in docs('vehicules')]] == [['DEV-0001/26'], ['BL-0001/26', 'BL-0002/26', 'BL-0003/26'], ['12345-116-30']] and c.js("produits[0].stock") == 5 and pas_de_refus(c), str(c.dialogues))
+    S.verifie('commercial : devis accepté et transformé en BL, deux autres BL, un véhicule ajouté depuis le BL, stock 9 − 4 = 5', vehBL == '12345-116-30 TOYOTA' and [[x['numero'] for x in docs('devis')], sorted(x['numero'] for x in docs('bonsLivraison')), [x['matricule'] for x in docs('vehicules')]] == [['DEV-0001/26'], ['BL-0001/26', 'BL-0002/26', 'BL-0003/26'], ['12345-116-30']] and c.js("produits[0].stock") == 5 and pas_de_refus(c), str(c.dialogues))
     bl2 = c.js("bonsLivraison.find(function(x){return x.numero==='BL-0002/26';}).id")
     c.js("showBLTab('journal')"); pc.click('button[onclick="ouvrirReglementBL(%d)"]' % bl2); pc.fill('#regl-bl-montant', '400'); pc.select_option('#regl-bl-mode', index=1); pc.select_option('#regl-bl-compte', index=1)
     c.vider(); pc.click('button[onclick="enregistrerReglementBL()"]'); c.repos(300)
@@ -147,6 +154,13 @@ with sync_playwright() as pw:
     S.verifie('commercial : acompte sur BL, facture FAC-0001/26 depuis le BL, encaissée en espèces avec son timbre (1 800 + 18)', [f['numero'], f['statut'], f['totalTTC'], f['timbre'], f['montantPaye']] == ['FAC-0001/26', 'payee', 1800, 18, 1818] and sorted(o['montant'] for o in docs('operationsCaisse')) == [400, 1818, 2000] and [x['statut'] for x in docs('bonsLivraison') if x['numero'] == 'BL-0001/26'] == ['facture'] and pas_de_refus(c), str(f) + str(c.dialogues))
     c.vider(); c.reponses = [True, True, True]; c.js("creerAvoir(%d)" % fac1); c.repos(400)
     S.verifie('commercial : avoir AV-0001/26, facture annulée, client remboursé de 1 818, pièces revenues en stock', [x['numero'] for x in docs('avoirs')] == ['AV-0001/26'] and docs('factures')[0]['statut'] == 'annulee' and sorted(o['montant'] for o in docs('operationsCaisse') if o['type'] == 'decaissement') == [1818, 2000] and c.js("produits[0].stock") == 7 and pas_de_refus(c), str(c.dialogues))
+    c.aller('devis'); c.js("showDevisTab('nouveau')"); pc.wait_for_timeout(120); pc.click('#dv-client-txt'); pc.keyboard.type('client de passage'); pc.wait_for_timeout(120)
+    pc.click('#ac-dv-client .ac-creer'); pc.wait_for_selector('#fiche-cli', state='visible'); pc.fill('#cli-tel', '0770 00 11 22'); c.vider(); pc.click('#fiche-cli .fiche-pied .btn-success'); c.repos(300)
+    S.verifie('commercial : il crée un client depuis un devis (la base l\'accepte), le client est choisi ; ses boutons : client et véhicule dans le BL et le devis, client dans la facture',
+              sorted(x['nom'] for x in docs('clients')) == ['CLIENT A', 'CLIENT DE PASSAGE'] and pc.input_value('#dv-client-txt') == 'CLIENT DE PASSAGE' and pas_de_refus(c)
+              and c.js(BOUTONS, 'bl') == [['Nouveau client', True], ['Nouveau véhicule', True]] and c.js(BOUTONS, 'devis') == [['Nouveau client', True], ['Nouveau véhicule', True]] and c.js(BOUTONS, 'factures') == [['Nouveau client', True]],
+              str([x['nom'] for x in docs('clients')]) + str(c.dialogues) + str(c.js(BOUTONS, 'bl')))
+    c.js("resetDVForm()")
     mal = refuse(c, [('logispro/produits/k1', '{"id":1}'), ('logispro/bonsReception/k1', '{"id":1}'), ('logispro/bonsCommande/k1', '{"id":1}'), ('logispro/fournisseurs/k1', '{"id":1}'), ('logispro/comptesCaisse/k1', '{"id":1}'), ('logispro/ajustements/k1', '{"id":1}'),
                      ('logispro/factures/k%d' % fac1, None), ('logispro/avoirs/k%d' % docs('avoirs')[0]['id'], None), ('logispro/operationsCaisse/' + cle_op, None), ('logispro/reglages/permissions', '{}'), ('logispro/utilisateurs/uidVente/role', 'manager'), ('logispro/compteurs/BR/a2026', 3), ('logispro/compteurs/FAC/a2026', 9)])
     S.verifie('commercial : 13 écritures interdites toutes refusées (produits, réceptions, commandes, fournisseurs, comptes, suppressions, compteurs…)', not mal, 'acceptées à tort : ' + str(mal))
@@ -167,6 +181,10 @@ with sync_playwright() as pw:
     mal = refuse(k, [('logispro/produits/k1', '{"id":1}'), ('logispro/bonsReception/k1', '{"id":1}'), ('logispro/devis/k1', '{"id":1}'), ('logispro/clients/k1', '{"id":1}'), ('logispro/ajustements/k1', '{"id":1}'), ('logispro/factures/k%d' % fac2, None),
                      ('logispro/reglages/exercices', '{}'), ('logispro/utilisateurs/uidCaisse/role', 'admin'), ('logispro/utilisateurs/uidCaisse/actif', True), ('logispro/compteurs/BL/a2026', 4), ('logispro/compteurs/P/tous', 3)])
     S.verifie('caissier : 11 écritures interdites toutes refusées (produits, réceptions, devis, clients, inventaire, suppression de facture, rôle…)', not mal, 'acceptées à tort : ' + str(mal))
+    k.aller('factures'); k.js("showFacTab('nouveau')"); pk.wait_for_timeout(120)
+    S.verifie('caissier : la facture ne lui propose pas de créer un client (la base le lui refuserait) ; le gérant, lui, a tous les boutons', k.js(BOUTONS, 'factures') == [['Nouveau client', False]]
+              and [g.js(BOUTONS, x) for x in ('bc', 'br', 'bl', 'devis', 'factures')] == [[['Nouveau fournisseur', True]], [['Nouveau fournisseur', True], ['Nouveau produit', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True]]],
+              str(k.js(BOUTONS, 'factures')) + str([g.js(BOUTONS, x) for x in ('bc', 'br')]))
 
     print('7. Le visiteur (lecture seule)')
     v.aller('rapports'); v.page.wait_for_timeout(200)
