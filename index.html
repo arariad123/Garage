@@ -200,7 +200,9 @@ table.dense th,table.dense td{padding:8px 10px;}
 table.dense td{font-size:13px;}
 table.dense th{line-height:1.25;vertical-align:bottom;}
 table.dense td.col-nom{min-width:220px;font-weight:500;}
-.sous{display:none;margin-top:2px;font-size:11px;font-weight:400;color:var(--gris);}
+/* seconde ligne d'une cellule de tableau (référence et marque sous le nom, sur téléphone). Limité aux tableaux : la même
+   règle écrite « .sous » tout court cachait aussi la rangée d'onglets de second niveau (.onglets.sous) du journal des réceptions. */
+td .sous{display:none;margin-top:2px;font-size:11px;font-weight:400;color:var(--gris);}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 th button.tri{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap;}
 th button.tri:hover{color:var(--bleu);}
@@ -358,7 +360,7 @@ a.btn{text-decoration:none;}
   /* téléphone : la référence et la marque passent sous la désignation, pour que la quantité reste visible sans faire défiler */
   table.dense .col-ref{display:none;}
   table.dense td.col-nom{min-width:150px;}
-  .sous{display:block;}
+  td .sous{display:block;}
   .kpi-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .stat-card .val{font-size:18px;}
   #boite-erreur{left:12px;right:12px;}
@@ -486,14 +488,14 @@ a.btn{text-decoration:none;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.8 — 23/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.9 — 23/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.8 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.9 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -515,7 +517,7 @@ a.btn{text-decoration:none;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.8 — 23/12/2026</div>
+  <div class="nav-pied">Version 1.9 — 23/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">

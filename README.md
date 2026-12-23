@@ -146,6 +146,19 @@ Quand ce qu'il faut choisir n'existe pas encore, on le crée sur place :
   ils s'impriment en tête des bons de commande, des bons de réception et des factures.
   Ils ne sont pas écrits dans ce dépôt, qui est public.
 
+## Régler un fournisseur (lien entre les réceptions et la caisse)
+
+*Réceptions > Journal BR > Dettes fournisseurs* liste chaque bon de réception validé avec son total, ce qui est payé
+et le reste dû. Le bouton **Régler** d'un bon ouvre la fenêtre de règlement : mode de paiement, référence de la pièce,
+compte débité (les comptes de *Caisse > Comptes*, avec leur solde) et montant. Le montant proposé est le reste dû ; on
+peut payer en plusieurs fois (le bon passe par « Partiel » puis « Soldé »).
+
+Chaque règlement est enregistré sur le bon **et** dans la caisse : une sortie « RÈGLEMENT BR-… — fournisseur »,
+catégorie *Achats*, sur le compte choisi. On la retrouve dans *Caisse > Journal*, et le solde du compte baisse d'autant.
+
+De la version 1.4 à la version 1.8, la rangée d'onglets « Journal BR / Dettes fournisseurs » était cachée sur ordinateur
+par une règle de la feuille de style écrite trop largement ; corrigé en 1.9, avec un essai qui passe par les vrais boutons.
+
 ## Droit de timbre (facture payée en espèces)
 
 - Le timbre se calcule tout seul quand une facture est réglée **en espèces** :

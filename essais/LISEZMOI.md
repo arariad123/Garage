@@ -38,5 +38,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 
 | `t16_sans_retour_base.py` | ne plus retourner dans Données de base : filtres par fournisseur ou par client où l'on tape (six écrans), client de la fiche véhicule, « Nouveau client » depuis la fiche véhicule, « Nouvelle catégorie » et « Nouvelle unité » depuis la fiche produit (aussi depuis un bon de réception), « Nouveau service » dans le bon de livraison et le devis ; rôles, téléphone |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t16
+| `t17_reglement_fournisseur.py` | régler un fournisseur par les vrais boutons (Réceptions > Journal BR > Dettes fournisseurs > Régler) : contrôles de la fenêtre, acompte puis solde, sortie de caisse rattachée au bon, journal et solde de la caisse, téléphone ; et aucune rangée d'onglets cachée sur les onze écrans |
+
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t17
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).
