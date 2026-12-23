@@ -75,16 +75,24 @@ choisit la ligne, le prix se remplit, et Entrée dans la quantité ou le prix aj
 - *Ajustement inventaire* ouvert depuis la fiche d'un produit : ce produit est déjà choisi. Ouvert depuis l'état du stock
   avec une recherche en cours : la fenêtre reprend cette recherche.
 
-### Ajouter une fiche sans quitter le bon
+Les clients et les fournisseurs se choisissent de la même façon partout, en tapant quelques lettres du nom :
+dans les bons, dans la fiche véhicule (son client), et dans les filtres **Fournisseur** et **Client** des journaux
+(commandes, réceptions, dettes fournisseurs, livraisons, créances clients, véhicules). Dans un filtre, cliquer dans
+le champ montre les premiers noms ; un nom choisi filtre la liste ; vider le champ ou *Réinitialiser* remet « Tous ».
 
-Quand le fournisseur, le client, le véhicule ou le produit n'existe pas encore, on le crée depuis le bon :
+### Ajouter une fiche sans retourner dans Données de base
+
+Quand ce qu'il faut choisir n'existe pas encore, on le crée sur place :
 
 | Écran | Boutons |
 |---|---|
-| Bon de commande | **Nouveau fournisseur** |
+| Bon de commande | **Nouveau fournisseur** ; pour ses lignes : **Nouvelle catégorie**, **Nouvelle unité** |
 | Bon de réception | **Nouveau fournisseur**, **Nouveau produit** |
 | Bon de livraison, devis | **Nouveau client**, **Nouveau véhicule** |
+| Bon de livraison (*Depuis services*), devis (*Depuis catalogue*) | **Nouveau service** |
 | Facture | **Nouveau client** |
+| Fiche produit | **Nouvelle catégorie**, **Nouvelle unité** |
+| Fiche véhicule | **Nouveau client** |
 
 - Le bouton ouvre la même fenêtre que *Données de base*, par-dessus le bon, avec les mêmes contrôles. À l'enregistrement,
   la fiche est choisie dans le bon ; ce qui y était déjà saisi (date, notes, lignes) ne bouge pas.
@@ -96,8 +104,16 @@ Quand le fournisseur, le client, le véhicule ou le produit n'existe pas encore,
 - **Nouveau produit** (bon de réception) ajoute le produit créé comme ligne du bon. Après une recherche sans résultat,
   **Créer ce produit** reprend ce qui était cherché ; le bouton **CRÉER** d'une ligne dont le produit n'existe pas reprend
   la ligne. Un produit qui existe déjà n'est pas créé une seconde fois : il est repris dans le bon.
+- **Nouveau service** : dans la fenêtre de choix, quand rien ne correspond, **Créer le service « … »** reprend ce qui
+  est tapé ; le service créé est aussitôt choisi, avec son prix. La fenêtre s'ouvre même s'il n'y a encore aucun service.
+- Depuis une fiche (**Nouvelle catégorie**, **Nouvelle unité**, **Nouveau client**), la petite fenêtre se pose
+  par-dessus la fiche, qui reste ouverte avec ce qui y était saisi ; ce qui est créé y est aussitôt choisi.
+  Cela marche aussi quand la fiche produit vient elle-même d'un bon de réception.
+- Dans le bon de commande, la catégorie ou l'unité créée est mise sur la dernière ligne qui n'en a pas encore.
+- Une catégorie ou une unité qui existe déjà est refusée ; un service du même nom demande confirmation.
 - Chaque rôle ne voit que les boutons que la base lui accepte (tableau des règles plus bas) : le magasinier crée un
-  produit mais pas un fournisseur ; le commercial crée un client et un véhicule ; le caissier ne crée pas de client.
+  produit, mais pas un fournisseur, une catégorie ou une unité ; le commercial crée un client et un véhicule, mais
+  pas un service ; le caissier ne crée pas de client.
 
 ## Stock
 

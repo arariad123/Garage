@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     for nom, ref in [("FILTRE À HUILE", 'W712/75'), ("PLAQUETTES D'AVANT", 'P-44')]:
         fiche(p, 'prod'); p.fill('#prod-nom', nom); p.fill('#prod-ref', ref); p.select_option('#prod-cat', '1'); p.select_option('#prod-unite', '1'); p.click('button[onclick="saveProduit()"]'); a.repos(150)
     a.js("showDTab('services')"); fiche(p, 'svc'); p.fill('#svc-nom', 'VIDANGE'); p.fill('#svc-prix', '1500'); p.click('button[onclick="saveService()"]')
-    a.js("showDTab('vehicules')"); fiche(p, 'veh'); p.fill('#veh-mat', '12345-116-16'); p.fill('#veh-marque', 'TOYOTA'); p.select_option('#veh-client', index=1); p.click('button[onclick="saveVehicule()"]')
+    a.js("showDTab('vehicules')"); fiche(p, 'veh'); p.fill('#veh-mat', '12345-116-16'); p.fill('#veh-marque', 'TOYOTA'); p.click('#veh-client-txt'); p.click('#ac-veh-client .ac-item'); p.click('button[onclick="saveVehicule()"]')
     a.repos()
     b = base()['logispro']
     prods = sorted(docs(b, 'produits'), key=lambda d: d['code'])

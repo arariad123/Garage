@@ -107,7 +107,7 @@ with sync_playwright() as pw:
 
     print('3. Bon de commande : nouveau fournisseur')
     a.aller('bc'); a.js("showBCTab('nouveau')"); p.wait_for_timeout(150)
-    S.verifie('le bouton « Nouveau fournisseur » est dans le bon de commande', a.js(BOUTONS, 'bc') == [['Nouveau fournisseur', True]], str(a.js(BOUTONS, 'bc')))
+    S.verifie('le bouton « Nouveau fournisseur » est dans le bon de commande (avec « Nouvelle catégorie » et « Nouvelle unité » pour ses lignes)', a.js(BOUTONS, 'bc') == [['Nouveau fournisseur', True], ['Nouvelle catégorie', True], ['Nouvelle unité', True]], str(a.js(BOUTONS, 'bc')))
     p.click('#page-bc [data-ajout="four"]'); ouverte(p, 'four'); p.fill('#four-nom', 'sarl pneus du sahara'); enregistrer(p, 'four'); a.repos(250)
     lig = p.locator('#bc-lines tr').nth(0)
     lig.locator('input').nth(0).fill('pneu 205/70 r15'); lig.locator('select').nth(0).select_option('3'); lig.locator('select').nth(1).select_option('1'); lig.locator('input[type=number]').nth(0).fill('4'); lig.locator('input[type=number]').nth(1).fill('14500')
@@ -128,7 +128,7 @@ with sync_playwright() as pw:
     S.verifie('client créé depuis le bon et choisi ; la liste des véhicules est celle de ce client (encore vide)', len(cl) == 1 and cl[0]['tel'] == '0661 00 11 22' and cl[0]['nif'] == '001230045678901' and p.input_value('#bl-client') == str(cl[0]['id'])
               and p.input_value('#bl-client-txt') == 'TRANSPORT BENALI' and a.js("document.getElementById('bl-vehicule').options.length") == 1 and not a.dialogues and a.js(PAGE_ACTIVE) == 'page-bl', str(cl)[:200] + str(a.dialogues))
     p.click('#page-bl [data-ajout="veh"]'); ouverte(p, 'veh')
-    etat = a.js("(function(){var s=document.getElementById('veh-client');return [s.value,s.options[s.selectedIndex].text,s.disabled];})()")
+    etat = a.js("(function(){var h=document.getElementById('veh-client'),t=document.getElementById('veh-client-txt');return [h.value,t.value,t.disabled&&getComputedStyle(document.querySelector('#fiche-veh .btn-ajout')).display==='none'];})()")
     S.verifie('« Nouveau véhicule » : la fenêtre s\'ouvre avec le client du bon, verrouillé', etat == [str(cl[0]['id']), 'TRANSPORT BENALI', True] and a.js(ACTIF) == 'veh-mat' and p.inner_text('#fiche-veh-titre') == 'Nouveau véhicule', str(etat) + a.js(ACTIF))
     a.vider(); p.keyboard.press('Escape'); p.wait_for_timeout(250)
     S.verifie('fermée sans rien taper : pas de question (le client repris du bon n\'est pas une saisie), rien n\'est créé', not a.dialogues and not p.is_visible('#fiche-veh') and len(docs('vehicules')) == 1, str(a.dialogues))
@@ -143,7 +143,7 @@ with sync_playwright() as pw:
     bl = docs('bonsLivraison')
     S.verifie('le bon de livraison se valide avec le client et le véhicule créés depuis le bon (stock 10 → 8)', len(bl) == 1 and bl[0]['clientId'] == cl[0]['id'] and bl[0]['vehiculeId'] == ve[0]['id'] and a.js("produits[2].stock") == 8, str(bl)[:250] + str(a.dialogues))
     a.aller('donnees'); a.js("showDTab('vehicules')"); fiche(p, 'veh')
-    S.verifie('dans Données de base, la fiche véhicule a de nouveau son client libre et vide', a.js("(function(){var s=document.getElementById('veh-client');return [s.disabled,s.value,s.hasAttribute('data-fige')];})()") == [False, '', False])
+    S.verifie('dans Données de base, la fiche véhicule a de nouveau son client libre et vide, et son bouton « Nouveau client »', a.js("(function(){var h=document.getElementById('veh-client'),t=document.getElementById('veh-client-txt');return [t.disabled,h.value,t.value,t.hasAttribute('data-fige'),getComputedStyle(document.querySelector('#fiche-veh .btn-ajout')).display!=='none'];})()") == [False, '', '', False, True])
     p.keyboard.press('Escape'); p.wait_for_timeout(200)
 
     print('5. Devis et facture')
@@ -181,7 +181,7 @@ with sync_playwright() as pw:
     pb.click('#br-fournisseur-txt'); pb.keyboard.type('nouvelle'); pb.wait_for_timeout(120); vuB = pb.inner_text('#ac-br-fournisseur')
     pb.fill('#br-fournisseur-txt', ''); pb.click('#br-fournisseur-txt'); pb.keyboard.type('inconnu sarl'); pb.wait_for_timeout(120); inconnuB = pb.inner_text('#ac-br-fournisseur').strip(); creerB = pb.locator('#ac-br-fournisseur .ac-creer').count()
     S.verifie('magasinier, bon de réception : « Nouveau produit » oui, « Nouveau fournisseur » non ; il voit le fournisseur créé sur l\'autre poste ; un nom inconnu ne propose pas de création',
-              b.js(BOUTONS, 'br') == [['Nouveau fournisseur', False], ['Nouveau produit', True]] and b.js(BOUTONS, 'bc') == [['Nouveau fournisseur', False]] and 'SARL NOUVELLE' in vuB and inconnuB == 'Aucun résultat' and creerB == 0,
+              b.js(BOUTONS, 'br') == [['Nouveau fournisseur', False], ['Nouveau produit', True]] and b.js(BOUTONS, 'bc') == [['Nouveau fournisseur', False], ['Nouvelle catégorie', False], ['Nouvelle unité', False]] and 'SARL NOUVELLE' in vuB and inconnuB == 'Aucun résultat' and creerB == 0,
               str(b.js(BOUTONS, 'br')) + str(b.js(BOUTONS, 'bc')) + vuB + ' | ' + inconnuB)
     b.vider(); b.js("nouveauTiersBon('br-fournisseur')"); pb.wait_for_timeout(120)
     S.verifie('même appelée directement, la création d\'un fournisseur lui est refusée par l\'application, sans ouvrir de fenêtre', b.dernier() == ['VOTRE RÔLE NE PERMET PAS DE CRÉER CETTE FICHE.'] and not pb.is_visible('#fiche-four'), str(b.dernier()))

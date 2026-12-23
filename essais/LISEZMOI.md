@@ -36,5 +36,7 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 
 | `t15_ajouts_bons.py` | ajouter une fiche sans quitter le bon : « Nouveau fournisseur », « Nouveau client », « Nouveau véhicule », « Nouveau produit » dans les bons de commande, de réception, de livraison, les devis et les factures ; fiche choisie dans le bon, rien de perdu, boutons selon le rôle, deux postes, téléphone, mise en page de 1920 à 910 points |
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t15
+| `t16_sans_retour_base.py` | ne plus retourner dans Données de base : filtres par fournisseur ou par client où l'on tape (six écrans), client de la fiche véhicule, « Nouveau client » depuis la fiche véhicule, « Nouvelle catégorie » et « Nouvelle unité » depuis la fiche produit (aussi depuis un bon de réception), « Nouveau service » dans le bon de livraison et le devis ; rôles, téléphone |
+
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t16
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     S.verifie('les 7 écrans montrent la liste et le bouton « Nouveau … », la fiche est fermée', all(v[0] and v[1] and not v[3] for v in etat.values()), str(etat))
     S.verifie('libellé du bouton sur chaque écran', [etat[f[0]][2] for f in FICHES] == [f[2] for f in FICHES], str([etat[f[0]][2] for f in FICHES]))
     S.verifie('à l\'écran il ne reste que les champs de recherche et de filtre', {k: v[4] for k, v in etat.items()} == {'cat': ['cat-search'], 'uni': ['uni-search'], 'four': ['four-search'], 'cli': ['cli-search'],
-              'prod': ['prod-search', 'prod-filter-cat'], 'svc': ['svc-search'], 'veh': ['veh-search', 'veh-filter-cli']}, str({k: v[4] for k, v in etat.items()}))
+              'prod': ['prod-search', 'prod-filter-cat'], 'svc': ['svc-search'], 'veh': ['veh-search', 'veh-filter-cli-txt']}, str({k: v[4] for k, v in etat.items()}))
 
     print('2. Nouveau fournisseur : ouverture, annulation, contrôles')
     a.js("showDTab('fournisseurs')"); avant = json.dumps(base(), sort_keys=True)
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
     creer('prod', 'produits', lambda: (p.fill('#prod-nom', 'filtre à huile'), p.select_option('#prod-cat', '1'), p.fill('#prod-ref', 'w712/75'), p.fill('#prod-marque', 'mann'), p.select_option('#prod-unite', '1'),
                                        p.fill('#prod-stockmin', '4'), p.fill('#prod-niv1', '0'), p.fill('#prod-niv2', '12.5'), p.fill('#prod-niv3', '10')), 'saveProduit')
     creer('svc', 'services', lambda: (p.fill('#svc-nom', 'vidange'), p.fill('#svc-duree', '45'), p.fill('#svc-prix', '2500'), p.fill('#svc-desc', 'huile et filtre')), 'saveService')
-    creer('veh', 'vehicules', lambda: (p.fill('#veh-mat', '12345-116-16'), p.fill('#veh-marque', 'toyota'), p.fill('#veh-modele', 'hilux'), p.fill('#veh-annee', '2019'), p.fill('#veh-km', '85000'), p.select_option('#veh-client', index=1)), 'saveVehicule')
+    creer('veh', 'vehicules', lambda: (p.fill('#veh-mat', '12345-116-16'), p.fill('#veh-marque', 'toyota'), p.fill('#veh-modele', 'hilux'), p.fill('#veh-annee', '2019'), p.fill('#veh-km', '85000'), p.click('#veh-client-txt'), p.click('#ac-veh-client .ac-item')), 'saveVehicule')
     creer('veh', 'vehicules', lambda: (p.fill('#veh-mat', '54321-120-30'), p.fill('#veh-marque', 'renault')), 'saveVehicule'); res['veh2'] = res['veh']
     S.verifie('chaque fenêtre porte son titre « Nouveau … / Nouvelle … » et se referme après l\'enregistrement, sans message',
               [res[f[0]][0] for f in FICHES if f[0] != 'four'] == [f[2] for f in FICHES if f[0] != 'four'] and all(not v[1] and not v[2] for v in res.values()), str(res))

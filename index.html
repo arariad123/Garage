@@ -242,8 +242,15 @@ a.btn{text-decoration:none;}
 .btn-ajout:hover{background:var(--bleu-pale);border-color:var(--bleu-vif);}
 .btn-ajout:focus-visible{outline:none;border-color:var(--bleu-vif);box-shadow:0 0 0 3px rgba(59,79,184,.22);}
 .btn-ajout .ic{width:13px;height:13px;}
+.btn-group .btn-ajout{margin:0;align-self:center;min-height:30px;padding:4px 12px 4px 10px;}      /* à côté d'autres boutons : même hauteur qu'eux */
 .ac-item.ac-creer{justify-content:flex-start;gap:7px;color:var(--bleu);font-weight:700;}
-.fiche select:disabled{background:var(--fond);color:var(--texte);opacity:1;cursor:not-allowed;}
+.fiche select:disabled,.fiche .ac-input:disabled{background:var(--fond);color:var(--texte);opacity:1;cursor:not-allowed;}
+/* une fenêtre de fiche passe par-dessus les autres fenêtres (elle peut être ouverte depuis une fenêtre de choix) */
+.modal-overlay.fiche{z-index:1100;}
+/* fenêtre de choix : bouton « Créer … » quand rien ne correspond */
+.choix-creer{padding:0 12px 16px;text-align:center;}
+/* filtre par client ou par fournisseur : on tape le nom */
+.filters .form-group.filtre-nom{min-width:200px;}
 
 /* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
 .import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
@@ -479,14 +486,14 @@ a.btn{text-decoration:none;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.7 — 23/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 1.8 — 23/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 1.7 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 1.8 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -508,7 +515,7 @@ a.btn{text-decoration:none;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 1.7 — 23/12/2026</div>
+  <div class="nav-pied">Version 1.8 — 23/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -589,7 +596,11 @@ a.btn{text-decoration:none;}
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <span style="font-weight:600;font-size:14px;">Lignes de commande</span>
-        <button class="btn btn-success btn-sm" onclick="addBCLine()">+ Ajouter une ligne</button>
+        <div class="btn-group">
+          <button type="button" class="btn-ajout" data-ajout="cat" onclick="nouvelleListeBC('cat',this)"><i class="ic ic-plus"></i> Nouvelle catégorie</button>
+          <button type="button" class="btn-ajout" data-ajout="uni" onclick="nouvelleListeBC('uni',this)"><i class="ic ic-plus"></i> Nouvelle unité</button>
+          <button class="btn btn-success btn-sm" onclick="addBCLine()">+ Ajouter une ligne</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="lines-table">
@@ -632,7 +643,7 @@ a.btn{text-decoration:none;}
         <div class="form-group"><label>Recherche</label><input type="text" id="bc-filter-search" placeholder="N° BC, fournisseur..." oninput="renderBCJournal()"></div>
         <div class="form-group"><label>Date début</label><input type="date" id="bc-filter-debut" onchange="renderBCJournal()"></div>
         <div class="form-group"><label>Date fin</label><input type="date" id="bc-filter-fin" onchange="renderBCJournal()"></div>
-        <div class="form-group"><label>Fournisseur</label><select id="bc-filter-fourn" onchange="renderBCJournal()"><option value="">Tous</option></select></div>
+        <div class="form-group filtre-nom"><label for="bc-filter-fourn-txt">Fournisseur</label><div class="ac-wrap"><input class="ac-input" id="bc-filter-fourn-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('bc-filter-fourn');acSearch(this,'bc-filter-fourn','fournisseurs',true)" onblur="acBlur('bc-filter-fourn')" onfocus="acSearch(this,'bc-filter-fourn','fournisseurs',true)"><div class="ac-list" id="ac-bc-filter-fourn"></div></div><input type="hidden" id="bc-filter-fourn"></div>
         <div class="form-group"><label>Statut</label>
           <select id="bc-filter-statut" onchange="renderBCJournal()">
             <option value="">Tous</option><option value="brouillon">Brouillon</option>
@@ -872,12 +883,12 @@ a.btn{text-decoration:none;}
         <div class="fiche-corps">
           <div class="form-row">
             <div class="form-group"><label for="prod-nom">Désignation *</label><input id="prod-nom" placeholder="Ex: Filtre à huile Toyota"></div>
-            <div class="form-group"><label for="prod-cat">Catégorie *</label><select id="prod-cat"><option value="">-- Choisir --</option></select></div>
+            <div class="form-group avec-ajout"><div class="tete-champ"><label for="prod-cat">Catégorie *</label><button type="button" class="btn-ajout" data-ajout="cat" onclick="nouvelleListeProduit('cat',this)"><i class="ic ic-plus"></i> Nouvelle catégorie</button></div><select id="prod-cat"><option value="">-- Choisir --</option></select></div>
             <div class="form-group"><label for="prod-ref">Réf. fabricant</label><input id="prod-ref" placeholder="Ex: 90915-YZZD3"></div>
           </div>
           <div class="form-row">
             <div class="form-group"><label for="prod-marque">Marque</label><input id="prod-marque" placeholder="Ex: Toyota"></div>
-            <div class="form-group"><label for="prod-unite">Unité *</label><select id="prod-unite"><option value="">--</option></select></div>
+            <div class="form-group avec-ajout"><div class="tete-champ"><label for="prod-unite">Unité *</label><button type="button" class="btn-ajout" data-ajout="uni" onclick="nouvelleListeProduit('uni',this)"><i class="ic ic-plus"></i> Nouvelle unité</button></div><select id="prod-unite"><option value="">--</option></select></div>
             <div class="form-group"><label for="prod-stockmin">Stock min</label><input type="number" id="prod-stockmin" value="2" min="0"></div>
           </div>
           <div class="form-row">
@@ -951,7 +962,7 @@ a.btn{text-decoration:none;}
       </div>
       <div class="filters">
         <div class="form-group recherche"><label for="veh-search">Recherche</label><input id="veh-search" placeholder="Matricule, marque, client..." oninput="renderVehicules()"></div>
-        <div class="form-group"><label>Client</label><select id="veh-filter-cli" onchange="renderVehicules()"><option value="">Tous</option></select></div>
+        <div class="form-group filtre-nom"><label for="veh-filter-cli-txt">Client</label><div class="ac-wrap"><input class="ac-input" id="veh-filter-cli-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('veh-filter-cli');acSearch(this,'veh-filter-cli','clients',true)" onblur="acBlur('veh-filter-cli')" onfocus="acSearch(this,'veh-filter-cli','clients',true)"><div class="ac-list" id="ac-veh-filter-cli"></div></div><input type="hidden" id="veh-filter-cli"></div>
         <button class="btn btn-secondary btn-sm" onclick="resetVehFilters()">Réinitialiser</button>
       </div>
       <div class="table-wrap">
@@ -973,7 +984,7 @@ a.btn{text-decoration:none;}
           <div class="form-row">
             <div class="form-group"><label for="veh-annee">Année</label><input type="number" id="veh-annee" placeholder="2020"></div>
             <div class="form-group"><label for="veh-km">Kilométrage</label><input type="number" id="veh-km" placeholder="0"></div>
-            <div class="form-group"><label for="veh-client">Client</label><select id="veh-client"><option value="">-- Aucun --</option></select></div>
+            <div class="form-group avec-ajout"><div class="tete-champ"><label for="veh-client-txt">Client</label><button type="button" class="btn-ajout" data-ajout="cli" data-champ="veh-client" onclick="nouveauTiersBon('veh-client',this)"><i class="ic ic-plus"></i> Nouveau client</button></div><div class="ac-wrap"><input class="ac-input" id="veh-client-txt" placeholder="TAPEZ LE NOM..." autocomplete="off" oninput="acTape('veh-client');acSearch(this,'veh-client','clients')" onblur="acBlur('veh-client')" onfocus="acSearch(this,'veh-client','clients')"><div class="ac-list" id="ac-veh-client"></div></div><input type="hidden" id="veh-client"></div>
           </div>
         </div>
         <div class="fiche-pied">
@@ -1070,7 +1081,7 @@ a.btn{text-decoration:none;}
         <div class="form-group"><label>Recherche</label><input id="bl-filter-search" placeholder="N° BL, client..." oninput="renderBLJournal()"></div>
         <div class="form-group"><label>Date début</label><input type="date" id="bl-filter-debut" onchange="renderBLJournal()"></div>
         <div class="form-group"><label>Date fin</label><input type="date" id="bl-filter-fin" onchange="renderBLJournal()"></div>
-        <div class="form-group"><label>Client</label><select id="bl-filter-client" onchange="renderBLJournal()"><option value="">Tous</option></select></div>
+        <div class="form-group filtre-nom"><label for="bl-filter-client-txt">Client</label><div class="ac-wrap"><input class="ac-input" id="bl-filter-client-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('bl-filter-client');acSearch(this,'bl-filter-client','clients',true)" onblur="acBlur('bl-filter-client')" onfocus="acSearch(this,'bl-filter-client','clients',true)"><div class="ac-list" id="ac-bl-filter-client"></div></div><input type="hidden" id="bl-filter-client"></div>
         <div class="form-group"><label>Statut</label>
           <select id="bl-filter-statut" onchange="renderBLJournal()">
             <option value="">Tous</option>
@@ -1371,7 +1382,7 @@ a.btn{text-decoration:none;}
     <div class="card">
       <div style="font-weight:600;font-size:14px;margin-bottom:12px;"><i class="ic ic-credit-card"></i> CRÉANCES CLIENTS</div>
       <div class="filters">
-        <div class="form-group"><label>Client</label><select id="cr-filter-client" onchange="renderCreances()"><option value="">Tous</option></select></div>
+        <div class="form-group filtre-nom"><label for="cr-filter-client-txt">Client</label><div class="ac-wrap"><input class="ac-input" id="cr-filter-client-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('cr-filter-client');acSearch(this,'cr-filter-client','clients',true)" onblur="acBlur('cr-filter-client')" onfocus="acSearch(this,'cr-filter-client','clients',true)"><div class="ac-list" id="ac-cr-filter-client"></div></div><input type="hidden" id="cr-filter-client"></div>
         <div class="form-group"><label>Statut</label>
           <select id="cr-filter-statut" onchange="renderCreances()">
             <option value="">Tous</option>
@@ -1941,7 +1952,7 @@ a.btn{text-decoration:none;}
         <div class="form-group"><label>Recherche</label><input id="br-filter-search" placeholder="N° BR, BC, FOURNISSEUR..." oninput="renderBRJournal()"></div>
         <div class="form-group"><label>Date début</label><input type="date" id="br-filter-debut" onchange="renderBRJournal()"></div>
         <div class="form-group"><label>Date fin</label><input type="date" id="br-filter-fin" onchange="renderBRJournal()"></div>
-        <div class="form-group"><label>Fournisseur</label><select id="br-filter-fourn" onchange="renderBRJournal()"><option value="">Tous</option></select></div>
+        <div class="form-group filtre-nom"><label for="br-filter-fourn-txt">Fournisseur</label><div class="ac-wrap"><input class="ac-input" id="br-filter-fourn-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('br-filter-fourn');acSearch(this,'br-filter-fourn','fournisseurs',true)" onblur="acBlur('br-filter-fourn')" onfocus="acSearch(this,'br-filter-fourn','fournisseurs',true)"><div class="ac-list" id="ac-br-filter-fourn"></div></div><input type="hidden" id="br-filter-fourn"></div>
         <div class="form-group"><label>Statut</label>
           <select id="br-filter-statut" onchange="renderBRJournal()">
             <option value="">Tous</option>
@@ -1968,7 +1979,7 @@ a.btn{text-decoration:none;}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
           <span style="font-weight:600;font-size:14px;"><i class="ic ic-credit-card"></i> DETTES FOURNISSEURS</span>
           <div class="filters" style="margin:0;">
-            <div class="form-group"><label>Fournisseur</label><select id="dette-filter-fourn" onchange="renderDettes()"><option value="">Tous</option></select></div>
+            <div class="form-group filtre-nom"><label for="dette-filter-fourn-txt">Fournisseur</label><div class="ac-wrap"><input class="ac-input" id="dette-filter-fourn-txt" placeholder="Tous — tapez un nom" autocomplete="off" oninput="acTape('dette-filter-fourn');acSearch(this,'dette-filter-fourn','fournisseurs',true)" onblur="acBlur('dette-filter-fourn')" onfocus="acSearch(this,'dette-filter-fourn','fournisseurs',true)"><div class="ac-list" id="ac-dette-filter-fourn"></div></div><input type="hidden" id="dette-filter-fourn"></div>
             <div class="form-group"><label>Statut</label>
               <select id="dette-filter-statut" onchange="renderDettes()">
                 <option value="">Tous</option>
@@ -2309,7 +2320,7 @@ function netFacture(f){return arr2((f.avecRG&&f.netAPayer!=null?f.netAPayer:(f.t
 function doublon(liste,nom,id){var n=sansAccent(String(nom||'').trim());return liste.some(function(x){return x.id!==id&&sansAccent(String(x.nom||'').trim())===n;});}
 /* Affiche une page sans passer par un clic sur le menu. */
 function allerPage(nom){
-  if(ficheOuverte)fermerFiche(ficheOuverte,true);
+  fermerFiches();
   document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
   var pg=document.getElementById('page-'+nom);if(pg){pg.classList.add('active');pg.style.display='block';}
@@ -2545,9 +2556,9 @@ function renderBCLines(){
   var uniOpts=unites.map(function(u){return '<option value="'+u.id+'">'+esc(u.abr)+'</option>';}).join('');
   document.getElementById('bc-lines').innerHTML=currentBCLines.map(function(l,i){
     return '<tr>'+
-      '<td><input value="'+esc(l.designation)+'" oninput="currentBCLines['+i+'].designation=this.value" placeholder="Désignation"></td>'+
+      '<td><input value="'+esc(l.designation)+'" oninput="currentBCLines['+i+'].designation=this.value.toUpperCase()" placeholder="Désignation"></td>'+
       '<td><select onchange="currentBCLines['+i+'].categorieId=this.value"><option value="">-- Choisir --</option>'+catOpts.replace('value="'+l.categorieId+'"','value="'+l.categorieId+'" selected')+'</select></td>'+
-      '<td><input value="'+esc(l.refFab)+'" oninput="currentBCLines['+i+'].refFab=this.value" placeholder="Réf..."></td>'+
+      '<td><input value="'+esc(l.refFab)+'" oninput="currentBCLines['+i+'].refFab=this.value.toUpperCase()" placeholder="Réf..."></td>'+
       '<td><select onchange="currentBCLines['+i+'].uniteId=this.value"><option value="">--</option>'+uniOpts.replace('value="'+l.uniteId+'"','value="'+l.uniteId+'" selected')+'</select></td>'+
       '<td><input type="number" min="0.01" step="any" value="'+l.qte+'" oninput="updateBCCalc('+i+',\'qte\',this.value)" style="text-align:center;"></td>'+
       '<td><input type="number" min="0" step="any" value="'+l.pu+'" oninput="updateBCCalc('+i+',\'pu\',this.value)" style="text-align:right;"></td>'+
@@ -2651,7 +2662,7 @@ function renderBCJournal(){
 
 function resetBCFilters(){
   ['bc-filter-search','bc-filter-debut','bc-filter-fin'].forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('bc-filter-fourn').value='';document.getElementById('bc-filter-statut').value='';
+  acSetValue('bc-filter-fourn','','');document.getElementById('bc-filter-statut').value='';
   renderBCJournal();
 }
 
@@ -3055,7 +3066,7 @@ function renderBRJournal(){
 
 function resetBRFilters(){
   ['br-filter-search','br-filter-debut','br-filter-fin'].forEach(function(id){ document.getElementById(id).value=''; });
-  document.getElementById('br-filter-fourn').value='';
+  acSetValue('br-filter-fourn','','');
   document.getElementById('br-filter-statut').value='';
   renderBRJournal();
 }
@@ -3161,14 +3172,6 @@ function renderDettes(){
   var filterFourn  = document.getElementById('dette-filter-fourn')?.value  || '';
   var filterStatut = document.getElementById('dette-filter-statut')?.value || '';
 
-  // Refresh fournisseur filter
-  var fs = document.getElementById('dette-filter-fourn');
-  if(fs){
-    var fv = fs.value;
-    fs.innerHTML = '<option value="">Tous</option>';
-    fs.innerHTML+=fournisseurs.map(function(f){return '<option value="'+f.id+'">'+esc(f.nom)+'</option>';}).join('');
-    fs.value = fv;
-  }
 
   var brs = bonsReception.filter(function(br){ return br.statut==='valide'; });
 
@@ -3737,18 +3740,26 @@ function nouvelleFiche(p){
 /* Ferme la fenêtre et vide la fiche. Sans « sansDemander », une saisie commencée n'est pas jetée sans accord. Rend false si l'on reste. */
 function fermerFiche(p,sansDemander){
   var f=FICHES[p],el=document.getElementById('fiche-'+p);if(!f||!el)return true;
+  /* la fiche du dessous ne se ferme qu'après celle qui est posée dessus */
+  if(ficheDessous&&ficheDessous.p===p&&ficheOuverte&&ficheOuverte!==p)fermerFiche(ficheOuverte,true);
   if(ficheOuverte===p&&!sansDemander&&etatFiche(p)!==ficheDepart&&!confirm('FERMER SANS ENREGISTRER ? CE QUE VOUS AVEZ SAISI SERA PERDU.'))return false;
-  el.style.display='none';
+  el.style.display='none';el.style.zIndex='';
   /* fiche ouverte depuis un bon : les champs repris du bon redeviennent libres, et la suite prévue est oubliée */
-  [].forEach.call(el.querySelectorAll('[data-fige]'),function(c){c.disabled=false;c.removeAttribute('data-fige');});
+  var figes=el.querySelectorAll('[data-fige]');
+  [].forEach.call(figes,function(c){c.disabled=false;c.removeAttribute('data-fige');});
+  if(figes.length)majBoutonsAjout();
   if(ficheSuite&&ficheSuite.p===p)ficheSuite=null;
   f.vider();
   if(ficheOuverte===p){
-    var retour=ficheRetour;ficheOuverte=null;ficheRetour=null;ficheDepart='';
+    var retour=ficheRetour,dessous=ficheDessous;
+    ficheOuverte=null;ficheRetour=null;ficheDepart='';ficheDessous=null;
+    /* la fiche du dessous redevient la fiche en cours, avec ce qui y était saisi */
+    if(dessous){ficheOuverte=dessous.p;ficheDepart=dessous.depart;ficheRetour=dessous.retour;ficheSuite=dessous.suite;}
+    var attendu=ficheOuverte;
     /* le curseur retourne d'où l'on venait ; si la ligne a été redessinée entre-temps, sur le bouton « Nouveau … » */
     setTimeout(function(){
-      if(ficheOuverte)return;
-      var r=(retour&&retour!==document.body&&document.body.contains(retour)&&retour.offsetParent!==null)?retour:document.getElementById(p+'-nouveau');
+      if(ficheOuverte!==attendu)return;
+      var r=(retour&&retour!==document.body&&document.body.contains(retour)&&retour.offsetParent!==null)?retour:(attendu?null:document.getElementById(p+'-nouveau'));
       if(r&&r.offsetParent!==null){try{r.focus();}catch(e){}}
     },0);
   }
@@ -3783,22 +3794,40 @@ Object.keys(FICHES).forEach(function(p){ var e=document.getElementById('fiche-'+
 var CREATEURS={four:['manager'],cli:['manager','commercial'],veh:['manager','commercial'],prod:['manager','magasinier'],svc:['manager'],cat:['manager'],uni:['manager']};
 function peutCreerFiche(p){ var r=sessionUser?sessionUser.role:''; return r==='admin'||(CREATEURS[p]||[]).indexOf(r)>=0; }
 function majBoutonsAjout(){ [].forEach.call(document.querySelectorAll('[data-ajout]'),function(b){ b.style.display=peutCreerFiche(b.getAttribute('data-ajout'))?'':'none'; }); }
-var ficheSuite=null;      /* fiche ouverte depuis un bon : {p, apres(fiche)} — ce qu'il faut faire de la fiche une fois enregistrée */
+var ficheSuite=null, ficheDessous=null;      /* ficheDessous : la fiche restée ouverte sous celle du dessus {p, depart, retour, suite} */      /* fiche ouverte depuis un bon : {p, apres(fiche)} — ce qu'il faut faire de la fiche une fois enregistrée */
 /* Ouvre la fenêtre « Nouveau … » par-dessus le bon. preparer() y reporte ce qui est déjà connu dans le bon ;
    apres(fiche) reçoit la fiche enregistrée ; retour = le bouton où le curseur revient à la fermeture. */
 function ajouterDepuisBon(p,apres,preparer,retour){
   if(!peutCreerFiche(p)){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER CETTE FICHE.'); return false; }
+  var dessus=false;
+  if(ficheOuverte){                    /* depuis une fiche déjà ouverte (une catégorie depuis la fiche produit) : la nouvelle fenêtre se pose par-dessus */
+    if(ficheDessous||ficheOuverte===p) return false;
+    ficheDessous={p:ficheOuverte,depart:ficheDepart,retour:ficheRetour,suite:ficheSuite};
+    ficheOuverte=null; ficheSuite=null; dessus=true;
+  }
   nouvelleFiche(p);
-  if(ficheOuverte!==p) return false;
+  if(ficheOuverte!==p){
+    if(dessus){ var d=ficheDessous; ficheDessous=null; ficheOuverte=d.p; ficheDepart=d.depart; ficheRetour=d.retour; ficheSuite=d.suite; }
+    return false;
+  }
+  if(dessus) document.getElementById('fiche-'+p).style.zIndex='1110';
   if(preparer) preparer();
   ficheDepart=etatFiche(p);            /* ce qui est repris du bon n'est pas une saisie à confirmer avant de fermer */
   if(retour) ficheRetour=retour;
   ficheSuite={p:p,apres:apres};
   return true;
 }
+/* Ferme toutes les fenêtres de fiche ouvertes, sans rien demander (changement d'écran). */
+function fermerFiches(){ var n=0; while(ficheOuverte&&n++<4) fermerFiche(ficheOuverte,true); }
 function prendreSuite(p){ var x=ficheSuite; if(!x||x.p!==p) return null; ficheSuite=null; return x.apres; }
 /* Un champ repris du bon et qui ne doit pas changer (le client du véhicule) : rempli et verrouillé jusqu'à la fermeture. */
-function figer(id,valeur){ var c=document.getElementById(id); if(!c) return; c.value=valeur; c.disabled=true; c.setAttribute('data-fige','1'); }
+function figer(id,valeur,texte){
+  var c=document.getElementById(id), t=document.getElementById(id+'-txt'); if(!c) return;
+  c.value=valeur; c.setAttribute('data-fige','1');
+  if(t){ t.value=texte||''; t.disabled=true; t.setAttribute('data-fige','1'); } else c.disabled=true;
+  var g=(t||c).parentNode; while(g&&!(g.classList&&g.classList.contains('form-group'))) g=g.parentNode;
+  var b=g?g.querySelector('.btn-ajout'):null; if(b) b.style.display='none';
+}
 
 /* Fournisseur (bon de commande, bon de réception) ou client (bon de livraison, devis, facture). champ = 'br-fournisseur', 'bl-client'… */
 function nouveauTiersBon(champ,bouton){
@@ -3817,7 +3846,7 @@ function nouveauVehiculeBon(doc,bouton){
   var cliId=acGetValue(doc+'-client');
   if(!cliId){ alert("CHOISISSEZ D'ABORD LE CLIENT : LE VÉHICULE LUI SERA RATTACHÉ."); var t=document.getElementById(doc+'-client-txt'); if(t) t.focus(); return; }
   ajouterDepuisBon('veh',function(v){ acRappel(doc+'-client'); document.getElementById(doc+'-vehicule').value=v.id; },
-    function(){ figer('veh-client',cliId); }, bouton);
+    function(){ var c=clients.find(function(x){ return x.id===cliId; }); figer('veh-client',cliId,c?c.nom:''); }, bouton);
 }
 /* Produit (bon de réception). */
 function lierProduitLigneBR(l,p){
@@ -3830,6 +3859,31 @@ function lierProduitLigneBR(l,p){
 /* le curseur va dans la quantité de la ligne i du bon de réception */
 function curseurLigneBR(i){
   setTimeout(function(){ var q=document.querySelectorAll('#br-lines-container input[type=number]')[i*2]; if(q){ q.focus(); q.select(); } },0);
+}
+/* Bon de commande : catégorie ou unité manquante pour une ligne. Elle est créée sans quitter le bon,
+   et mise sur la dernière ligne qui n'en a pas encore. */
+function nouvelleListeBC(p,bouton){
+  ajouterDepuisBon(p,function(x){
+    var cle=p==='cat'?'categorieId':'uniteId';
+    for(var i=currentBCLines.length-1;i>=0;i--){ if(!currentBCLines[i][cle]){ currentBCLines[i][cle]=String(x.id); break; } }
+    renderBCLines();
+  },null,bouton);
+}
+/* Catégorie ou unité manquante : on la crée sans fermer la fiche du produit, et elle y est aussitôt choisie. */
+function nouvelleListeProduit(p,bouton){
+  ajouterDepuisBon(p,function(x){ refreshProdSelects(); document.getElementById(p==='cat'?'prod-cat':'prod-unite').value=x.id; },null,bouton);
+}
+/* Service manquant, depuis la fenêtre « Choisir un service » du bon de livraison (doc = 'bl') ou « Choisir depuis catalogue » du devis (doc = 'dv') :
+   le service créé y est aussitôt choisi, avec son prix. */
+function nouveauServiceBon(doc,bouton,nom){
+  var champ=doc==='bl'?'bls-svc-id':'cat-item', t=document.getElementById(champ+'-txt'), h=document.getElementById(champ);
+  if(nom==null) nom=(t&&h&&!h.value)?(t.value||'').trim().toUpperCase():'';              /* ce qui vient d'être tapé sans résultat est repris dans la fiche */
+  ajouterDepuisBon('svc',function(sv){
+      if(doc==='bl'){ addBLLineFromServices(); choixChoisir('bls-svc-id',sv.id); }
+      else { addDVLineFromCatalogue(); choixChoisir('cat-item','s_'+sv.id); }
+    },
+    function(){ if(nom) document.getElementById('svc-nom').value=nom; },
+    bouton||t);
 }
 /* Bouton « Nouveau produit » : le produit créé devient une ligne du bon ; ce qui vient d'être cherché sans résultat est repris dans la fiche. */
 function nouveauProduitBR(bouton){
@@ -3853,7 +3907,7 @@ function ouvrirModalProd(idx){
     document.getElementById('br-nouveau-produit'));
 }
 function showDTab(tab){
-  if(ficheOuverte&&FICHES[ficheOuverte].onglet!==tab)fermerFiche(ficheOuverte,true);
+  var tours=0; while(ficheOuverte&&FICHES[ficheOuverte].onglet!==tab&&tours++<4)fermerFiche(ficheOuverte,true);
   var tabs=['categories','unites','fournisseurs','clients','produits','services','vehicules'];
   tabs.forEach(function(t){
     document.getElementById('dsec-'+t).style.display = t===tab ? 'block' : 'none';
@@ -3894,9 +3948,12 @@ function saveCategorie(){
   var id=parseInt(document.getElementById('cat-id').value)||0;
   if(ficheDisparue('cat',categories,id)) return;
   if(!nom){ alert('NOM REQUIS.'); return; }
+  if(doublon(categories,nom,id)){ alert('CETTE CATÉGORIE EXISTE DÉJÀ.'); return; }
   if(id){ var c=categories.find(function(x){ return x.id===id; }); if(c){ c.nom=nom; c.impact=impact; } }
-  else categories.push({id:nouvelId(),nom:nom,impact:impact});
+  var cree=null; if(!id){ cree={id:nouvelId(),nom:nom,impact:impact}; categories.push(cree); }
+  var suite=prendreSuite('cat');
   sauvegarder(); fermerFiche('cat',true); renderCategories(); refreshBCFourSelect();
+  if(suite&&cree) suite(cree);
 }
 function editCategorie(id){ var c=categories.find(function(x){ return x.id===id; }); if(!c) return; document.getElementById('cat-nom').value=c.nom; document.getElementById('cat-impact').value=c.impact?'1':'0'; document.getElementById('cat-id').value=c.id;
   ouvrirFiche('cat',true);
@@ -3925,9 +3982,12 @@ function saveUnite(){
   var id=parseInt(document.getElementById('uni-id').value)||0;
   if(ficheDisparue('uni',unites,id)) return;
   if(!nom||!abr){ alert('NOM ET ABRÉVIATION REQUIS.'); return; }
+  if(doublon(unites,nom,id)){ alert('CETTE UNITÉ EXISTE DÉJÀ.'); return; }
   if(id){ var u=unites.find(function(x){ return x.id===id; }); if(u){ u.nom=nom; u.abr=abr; } }
-  else unites.push({id:nouvelId(),nom:nom,abr:abr});
+  var cree=null; if(!id){ cree={id:nouvelId(),nom:nom,abr:abr}; unites.push(cree); }
+  var suite=prendreSuite('uni');
   sauvegarder(); fermerFiche('uni',true); renderUnites();
+  if(suite&&cree) suite(cree);
 }
 function editUnite(id){ var u=unites.find(function(x){ return x.id===id; }); if(!u) return; document.getElementById('uni-nom').value=u.nom; document.getElementById('uni-abr').value=u.abr; document.getElementById('uni-id').value=u.id;
   ouvrirFiche('uni',true);
@@ -4109,10 +4169,13 @@ function saveService(){
   var id=parseInt(document.getElementById('svc-id').value)||0;
   if(ficheDisparue('svc',services,id)) return;
   if(!nom){ alert('DÉSIGNATION REQUISE.'); return; }
+  if(doublon(services,nom,id)&&!confirm('UN SERVICE PORTE DÉJÀ CE NOM. ENREGISTRER QUAND MÊME ?')) return;
   var data={nom:nom,duree:parseInt(document.getElementById('svc-duree').value)||0,prix:parseFloat(document.getElementById('svc-prix').value)||0,desc:document.getElementById('svc-desc').value.trim()};
   if(id){ var sv=services.find(function(x){ return x.id===id; }); if(sv) Object.assign(sv,data); }
-  else services.push(Object.assign({id:nouvelId()},data));
+  var cree=null; if(!id){ cree=Object.assign({id:nouvelId()},data); services.push(cree); }
+  var suite=prendreSuite('svc');
   sauvegarder(); fermerFiche('svc',true); renderServices();
+  if(suite&&cree) suite(cree);
 }
 function editService(id){ var sv=services.find(function(x){ return x.id===id; }); if(!sv) return; document.getElementById('svc-nom').value=sv.nom; document.getElementById('svc-duree').value=sv.duree; document.getElementById('svc-prix').value=sv.prix; document.getElementById('svc-desc').value=sv.desc||''; document.getElementById('svc-id').value=sv.id;
   ouvrirFiche('svc',true);
@@ -4246,10 +4309,7 @@ document.addEventListener('keydown',function(e){
 // ============================================================
 // VÉHICULES
 // ============================================================
-function refreshVehSelects(){
-  var cs=document.getElementById('veh-client'), cf=document.getElementById('veh-filter-cli');
-  [cs,cf].forEach(function(sel){ if(!sel) return; var v=sel.value; sel.innerHTML=(sel===cs?'<option value="">-- AUCUN --</option>':'<option value="">TOUS</option>'); sel.innerHTML+=clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join(''); if(v) sel.value=v; });
-}
+function refreshVehSelects(){}      /* le client de la fiche et le filtre de la liste sont des champs « tapez le nom » : plus rien à remplir */
 function renderVehicules(){
   var s=(document.getElementById('veh-search')?.value||'').toUpperCase();
   var cf=document.getElementById('veh-filter-cli')?.value||'';
@@ -4272,6 +4332,9 @@ function saveVehicule(){
   var marque=document.getElementById('veh-marque').value.trim();
   var id=parseInt(document.getElementById('veh-id').value)||0;
   if(ficheDisparue('veh',vehicules,id)) return;
+  /* un nom de client tapé qui ne correspond à aucune fiche : on ne l'ignore pas en silence */
+  var txtCli=document.getElementById('veh-client-txt');
+  if(txtCli&&txtCli.value.trim()&&!acResoudre('veh-client')){ alert('CLIENT INCONNU : CHOISISSEZ-LE DANS LA LISTE, CRÉEZ-LE AVEC « NOUVEAU CLIENT », OU VIDEZ LE CHAMP.'); txtCli.focus(); return; }
   if(!mat){ alert('MATRICULE REQUIS.'); return; } if(!marque){ alert('MARQUE REQUISE.'); return; }
   var vAvant=id?vehicules.find(function(x){ return x.id===id; }):null;
   if((!vAvant||vAvant.matricule!==mat)&&vehicules.find(function(v){ return v.matricule===mat&&v.id!==id; })){
@@ -4285,12 +4348,12 @@ function saveVehicule(){
   sauvegarder(); fermerFiche('veh',true); renderVehicules();
   if(suite&&cree) suite(cree);
 }
-function editVehicule(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(!v) return; refreshVehSelects(); document.getElementById('veh-mat').value=v.matricule; document.getElementById('veh-marque').value=v.marque; document.getElementById('veh-modele').value=v.modele||''; document.getElementById('veh-annee').value=v.annee||''; document.getElementById('veh-km').value=v.km||0; document.getElementById('veh-client').value=v.clientId||''; document.getElementById('veh-id').value=v.id;
+function editVehicule(id){ var v=vehicules.find(function(x){ return x.id===id; }); if(!v) return; refreshVehSelects(); document.getElementById('veh-mat').value=v.matricule; document.getElementById('veh-marque').value=v.marque; document.getElementById('veh-modele').value=v.modele||''; document.getElementById('veh-annee').value=v.annee||''; document.getElementById('veh-km').value=v.km||0; var cv=clients.find(function(c){ return c.id===v.clientId; }); acSetValue('veh-client',cv?cv.id:'',cv?cv.nom:''); document.getElementById('veh-id').value=v.id;
   ouvrirFiche('veh',true);
 }
 function deleteVehicule(id){ if(refuseSuppression('vehicule',id)) return; if(!confirm('SUPPRIMER ?')) return; vehicules=vehicules.filter(function(v){ return v.id!==id; }); sauvegarder(); renderVehicules(); }
-function resetVehFilters(){ document.getElementById('veh-search').value=''; document.getElementById('veh-filter-cli').value=''; renderVehicules(); }
-function resetVehForm(){ ['veh-mat','veh-marque','veh-modele','veh-annee'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('veh-km').value='0'; document.getElementById('veh-client').value=''; document.getElementById('veh-id').value=''; }
+function resetVehFilters(){ document.getElementById('veh-search').value=''; acSetValue('veh-filter-cli','',''); renderVehicules(); }
+function resetVehForm(){ ['veh-mat','veh-marque','veh-modele','veh-annee'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('veh-km').value='0'; acSetValue('veh-client','',''); document.getElementById('veh-id').value=''; }
 
 // (init moved to initApp)
 
@@ -4521,7 +4584,7 @@ function renderBLJournal(){
       '</div></td></tr>';
   }).join('');
 }
-function resetBLFilters(){['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});document.getElementById('bl-filter-client').value='';document.getElementById('bl-filter-statut').value='';renderBLJournal();}
+function resetBLFilters(){['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});acSetValue('bl-filter-client','','');document.getElementById('bl-filter-statut').value='';renderBLJournal();}
 function editBL(id){var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl||bl.statut!=='brouillon'){alert('SEULS LES BROUILLONS SONT MODIFIABLES.');return;}editingBLId=id;refreshBLClientSelect();onBLClientChange();document.getElementById('bl-numero').textContent=bl.numero;document.getElementById('bl-date').value=bl.date;acSetValue('bl-client',bl.clientId,bl.clientNom);onBLClientChange();document.getElementById('bl-vehicule').value=bl.vehiculeId||'';document.getElementById('bl-tva-check').checked=bl.avecTva;document.getElementById('bl-tva').value=bl.tva||19;document.getElementById('bl-notes').value=bl.notes||'';toggleBLTva();currentBLLines=bl.lignes.map(function(l){return Object.assign({},l);});renderBLLines();showBLTab('nouveau');}
 function annulerBL(id){
   var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl||bl.statut==='annule')return;
@@ -4594,11 +4657,12 @@ function addDVLineLibre(){currentDVLines.push({type:'libre',designation:'',qte:1
 function addDVLineFromCatalogue(){
   var els=services.slice().sort(function(a,b){return cmpTexte(a.nom,b.nom);}).map(function(s){return {v:'s_'+s.id,texte:s.nom,groupe:'SERVICES',note:s.prix?fmtN(s.prix):''};})
     .concat(produits.slice().sort(function(a,b){return cmpTexte(a.nom,b.nom);}).map(function(p){return {v:'p_'+p.id,texte:p.nom,cle:p.code+' '+(p.refFab||'')+' '+(p.marque||''),groupe:'PRODUITS',note:p.code};}));
-  if(!els.length){alert('CATALOGUE VIDE.');return;}
+  var creerSvc=peutCreerFiche('svc');
+  if(!els.length&&!creerSvc){alert('CATALOGUE VIDE.');return;}
   var dejaCat=document.getElementById('modal-dv-cat'); if(dejaCat) dejaCat.remove();
   var entreeCat=' onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmerAjoutDVCatalogue();}"';
   var html='<div class="modal-overlay" id="modal-dv-cat" style="display:flex;"><div class="modal-box" style="width:540px;"><div class="modal-header"><h3><i class="ic ic-clipboard-list"></i> CHOISIR DEPUIS CATALOGUE</h3><button class="modal-close" onclick="document.getElementById(\'modal-dv-cat\').remove()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>';
-  html+=champChoix('cat-item','Élément *','TAPEZ POUR CHERCHER UN SERVICE OU UN PRODUIT...');
+  html+=champChoix('cat-item','Élément *','TAPEZ POUR CHERCHER UN SERVICE OU UN PRODUIT...',creerSvc?'<button type="button" class="btn-ajout" id="cat-svc-nouveau" onclick="nouveauServiceBon(&quot;dv&quot;,this)"><i class="ic ic-plus"></i> Nouveau service</button>':'');
   html+='<div class="form-row"><div class="form-group" style="min-width:0;"><label>Qté</label><input type="number" id="cat-qte" value="1" min="0.01" step="any"'+entreeCat+'></div>';
   html+='<div class="form-group" style="min-width:0;"><label>Prix HT</label><input type="number" id="cat-pu" value="0" min="0" step="any"'+entreeCat+'></div>';
   html+='<div class="form-group" style="min-width:0;"><label>Remise %</label><input type="number" id="cat-remise" value="0" min="0" max="100"'+entreeCat+'></div></div>';
@@ -4609,7 +4673,8 @@ function addDVLineFromCatalogue(){
     if(v.startsWith('s_')){var s=services.find(function(x){return x.id===parseInt(v.slice(2));});if(s)document.getElementById('cat-pu').value=s.prix;}
     if(v.startsWith('p_')){var p=produits.find(function(x){return x.id===parseInt(v.slice(2));});if(p)document.getElementById('cat-pu').value=getPrixVente(p).niv1||p.pmp||0;}
   });
-  choixOuvrir('cat-item',{elements:els,nom:'éléments',vide:'RIEN NE CORRESPOND',
+  choixOuvrir('cat-item',{elements:els,nom:'éléments',vide:els.length?'RIEN NE CORRESPOND':'CATALOGUE VIDE',
+    creer:creerSvc?{texte:'Créer le service',action:function(nom){ nouveauServiceBon('dv',null,nom); }}:null,
     apres:function(e){ var z=document.getElementById((e&&String(e.v).charAt(0)==='p')?'cat-qte':'cat-pu'); if(z){ z.focus(); z.select(); } },   /* un produit : la quantité ; un service : le prix */
     fermer:function(){ var m=document.getElementById('modal-dv-cat'); if(m) m.remove(); }});
 }
@@ -4974,7 +5039,7 @@ function renderCreances(){
     '<td>'+(reste>0.01?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+'</td></tr>';
   }).join('');
 }
-function resetCRFilters(){document.getElementById('cr-filter-client').value='';document.getElementById('cr-filter-statut').value='';renderCreances();}
+function resetCRFilters(){acSetValue('cr-filter-client','','');document.getElementById('cr-filter-statut').value='';renderCreances();}
 
 function voirFAC(id){
   if(MOTEUR.attend(id)){alert('CE DOCUMENT EST EN COURS D\'ENREGISTREMENT : SON NUMÉRO N\'EST PAS ENCORE DÉFINITIF. RÉESSAYEZ DANS UN INSTANT.');return;}
@@ -5438,7 +5503,7 @@ function afficherUsage(){var el=document.getElementById('storage-usage');if(el)e
 document.querySelectorAll('.nav-btn[data-page]').forEach(function(btn){
   btn.addEventListener('click',function(){
     var page=btn.getAttribute('data-page');
-    if(ficheOuverte)fermerFiche(ficheOuverte,true);
+    fermerFiches();
     document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');p.style.display='none';});
     var pageEl=document.getElementById('page-'+page);
     if(pageEl){pageEl.classList.add('active');pageEl.style.display='block';}
@@ -5740,7 +5805,8 @@ function voirFicheProduitBL(pId){voirFicheProduitById(pId);}
 // FIX 3 : BL — Depuis services
 // ============================================================
 function addBLLineFromServices(){
-  if(services.length===0){alert('AUCUN SERVICE ENREGISTRÉ DANS DONNÉES.');return;}
+  var creerSvc=peutCreerFiche('svc');
+  if(services.length===0&&!creerSvc){alert('AUCUN SERVICE ENREGISTRÉ DANS DONNÉES.');return;}
   var deja=document.getElementById('modal-bl-svc'); if(deja) deja.remove();
   var els=services.slice().sort(function(a,b){ return cmpTexte(a.nom,b.nom); }).map(function(s){
     return {v:s.id,texte:s.nom,note:(s.duree?s.duree+' min':'')+(s.duree&&s.prix?' — ':'')+(s.prix?fmtN(s.prix):'')};
@@ -5753,7 +5819,7 @@ function addBLLineFromServices(){
     '<div class="modal-box" style="width:520px;">'+
     '<div class="modal-header"><h3><i class="ic ic-wrench"></i> CHOISIR UN SERVICE</h3>'+
     '<button class="modal-close" onclick="document.getElementById(&quot;modal-bl-svc&quot;).remove()" title="Fermer" aria-label="Fermer"><i class="ic ic-x"></i></button></div>'+
-    champChoix('bls-svc-id','SERVICE *','TAPEZ POUR CHERCHER UN SERVICE...')+
+    champChoix('bls-svc-id','SERVICE *','TAPEZ POUR CHERCHER UN SERVICE...',creerSvc?'<button type="button" class="btn-ajout" id="bls-svc-nouveau" onclick="nouveauServiceBon(&quot;bl&quot;,this)"><i class="ic ic-plus"></i> Nouveau service</button>':'')+
     '<div class="form-row">'+
     '<div class="form-group" style="min-width:0;"><label>QTÉ</label><input type="number" id="bls-svc-qte" value="1" min="0.01" step="any"'+entree+'></div>'+
     '<div class="form-group" style="min-width:0;"><label>PRIX HT (DA)</label><input type="number" id="bls-svc-pu" value="0" min="0" step="any"'+entree+'></div>'+
@@ -5773,7 +5839,8 @@ function addBLLineFromServices(){
   });
   document.getElementById('bls-svc-pu').addEventListener('input',_blsSvcNet);
   document.getElementById('bls-svc-rem').addEventListener('input',_blsSvcNet);
-  choixOuvrir('bls-svc-id',{elements:els,nom:'services',vide:'AUCUN SERVICE NE CORRESPOND',texte:trouve?tape:'',
+  choixOuvrir('bls-svc-id',{elements:els,nom:'services',vide:els.length?'AUCUN SERVICE NE CORRESPOND':'AUCUN SERVICE ENREGISTRÉ',texte:trouve?tape:'',
+    creer:creerSvc?{texte:'Créer le service',action:function(nom){ nouveauServiceBon('bl',null,nom); }}:null,
     apres:function(){ var pu=document.getElementById('bls-svc-pu'); if(pu){ pu.focus(); pu.select(); } },      /* après le choix, le curseur va au prix */
     fermer:function(){ var m=document.getElementById('modal-bl-svc'); if(m) m.remove(); }});
 }
@@ -5893,19 +5960,26 @@ function confirmerAjustement(){
 // ============================================================
 var CHOIX={};
 /* Le balisage du champ, à placer dans une fenêtre. */
-function champChoix(id,libelle,indication){
-  return '<div class="form-group choix" style="margin-bottom:12px;"><label for="'+id+'-txt">'+libelle+'</label>'+
+function champChoix(id,libelle,indication,ajout){
+  var lab='<label for="'+id+'-txt">'+libelle+'</label>';
+  return '<div class="form-group choix" style="margin-bottom:12px;">'+(ajout?'<div class="tete-champ">'+lab+ajout+'</div>':lab)+
     '<input class="ac-input" id="'+id+'-txt" placeholder="'+indication+'" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="'+id+'-liste"'+
     ' oninput="choixTape(&quot;'+id+'&quot;)" onkeydown="choixTouche(event,&quot;'+id+'&quot;)">'+
     '<input type="hidden" id="'+id+'">'+
     '<div class="choix-liste" id="'+id+'-liste" role="listbox"></div>'+
     '<div class="choix-compte" id="'+id+'-compte"></div></div>';
 }
+/* Bouton « Créer … » montré quand rien ne correspond à ce qui est tapé (o.creer = {texte, action(texteTapé)}). */
+function choixCreer(ev,id){
+  ev.preventDefault();
+  var c=CHOIX[id], t=document.getElementById(id+'-txt'); if(!c||!c.creer) return;
+  c.creer.action(t?(t.value||'').trim().toUpperCase():'');
+}
 /* o.elements = [{v, texte, note, groupe, cle}] ; o.nom = « services » ; o.texte = premier filtre ;
    o.apres(element) est appelé après un choix ; o.fermer() par la touche Échap. */
 function choixOuvrir(id,o){
   o.elements.forEach(function(e){ e.cle=sansAccent(String(e.texte||'')+' '+String(e.cle||'')); });
-  CHOIX[id]={elements:o.elements,vus:[],actif:0,nom:o.nom||'lignes',vide:o.vide||'AUCUN RÉSULTAT',apres:o.apres||null,fermer:o.fermer||null};
+  CHOIX[id]={elements:o.elements,vus:[],actif:0,nom:o.nom||'lignes',vide:o.vide||'AUCUN RÉSULTAT',apres:o.apres||null,fermer:o.fermer||null,creer:o.creer||null};
   var t=document.getElementById(id+'-txt'); if(!t) return;
   t.value=o.texte||'';
   choixDessiner(id);
@@ -5929,7 +6003,8 @@ function choixDessiner(id){
     var choisi=!!h.value;
     return tete+'<div class="choix-item'+(i===c.actif&&!choisi?' actif':'')+(choisi?' choisi':'')+'" role="option" aria-selected="'+(choisi?'true':'false')+'" data-v="'+esc(e.v)+'" onmousedown="choixClic(event,&quot;'+id+'&quot;,'+i+')">'+
       (choisi?'<i class="ic ic-check"></i>':'')+'<span class="choix-texte">'+esc(e.texte)+'</span>'+(e.note?'<span class="choix-note">'+esc(e.note)+'</span>':'')+'</div>';
-  }).join('') : '<div class="choix-vide">'+esc(c.vide)+(t.value.trim()?' À « '+esc(t.value.trim().toUpperCase())+' »':'')+'</div>';
+  }).join('') : '<div class="choix-vide">'+esc(c.vide)+(c.elements.length&&t.value.trim()?' À « '+esc(t.value.trim().toUpperCase())+' »':'')+'</div>'+
+    (c.creer?'<div class="choix-creer"><button type="button" class="btn btn-primary btn-sm" onmousedown="choixCreer(event,&quot;'+id+'&quot;)"><i class="ic ic-plus"></i> '+esc(c.creer.texte)+(t.value.trim()?' « '+esc(t.value.trim().toUpperCase())+' »':'')+'</button></div>':'');
   if(n) n.textContent = h.value ? 'Pour en choisir un autre, tapez un autre texte.' :
     (tous.length===c.elements.length ? c.elements.length+' '+c.nom : tous.length+' '+c.nom+' sur '+c.elements.length)+(tous.length>c.vus.length?' — les '+c.vus.length+' premiers sont affichés : tapez pour préciser':'');
   var a=l.querySelector('.choix-item.actif');
@@ -5995,7 +6070,7 @@ function acSearch(input,fieldId,dataKey,onSelectCb){
   }).slice(0,8);
   var listEl=document.getElementById('ac-'+fieldId);if(!listEl)return;
   if(items.length===0){
-    var aCreer={fournisseurs:'four',clients:'cli'}[dataKey];
+    var aCreer=AC_CREATION[fieldId];
     listEl.innerHTML=(aCreer&&peutCreerFiche(aCreer))
       ?'<div class="ac-item ac-creer" onmousedown="acCreer(event,\''+fieldId+'\')"><i class="ic ic-plus"></i> Créer '+(aCreer==='four'?(q?'le fournisseur':'un fournisseur'):(q?'le client':'un client'))+(q?' « '+esc(q)+' »':'')+'</div>'
       :'<div class="ac-empty">Aucun résultat</div>';
@@ -6008,6 +6083,7 @@ function acSearch(input,fieldId,dataKey,onSelectCb){
     }).join('');
   }
   listEl.classList.add('open');
+  acPlacer(fieldId);
 }
 
 function acSelect(e,fieldId,id,label,hasCb){
@@ -6018,33 +6094,59 @@ function acSelect(e,fieldId,id,label,hasCb){
   if(txtEl)txtEl.value=label;
   var listEl=document.getElementById('ac-'+fieldId);
   if(listEl)listEl.classList.remove('open');
-  // Déclencher callbacks
-  if(hasCb){
-    if(fieldId==='bl-client')onBLClientChange();
-    if(fieldId==='dv-client')onDVClientChange();
-    if(fieldId==='fac-client')onFACClientChange();
-  }
+  acRappel(fieldId);
 }
 
 function acBlur(fieldId,cb){
   setTimeout(function(){
     var listEl=document.getElementById('ac-'+fieldId);
-    if(listEl)listEl.classList.remove('open');
-    // un nom tapé en entier sans cliquer dans la liste est accepté s'il correspond exactement à une fiche
     var h=document.getElementById(fieldId),t=document.getElementById(fieldId+'-txt');
+    if(t&&document.activeElement===t)return;          /* le champ a repris le curseur entre-temps : sa liste reste ouverte */
+    if(listEl)listEl.classList.remove('open');
     if(!h||!t||h.value)return;
-    var nom=(t.value||'').trim().toUpperCase();if(!nom)return;
-    var liste={'bc-fournisseur':fournisseurs,'br-fournisseur':fournisseurs,'bl-client':clients,'dv-client':clients,'fac-client':clients}[fieldId];
-    if(!liste)return;
-    var trouves=liste.filter(function(x){return sansAccent((x.nom||'').trim())===sansAccent(nom);});
-    if(trouves.length===1){h.value=trouves[0].id;t.value=trouves[0].nom;acRappel(fieldId);}
+    /* un filtre où rien n'est choisi redevient « Tous » : un bout de nom laissé là ferait croire que la liste est filtrée */
+    if(!acResoudre(fieldId)&&acEstFiltre(fieldId))t.value='';
   },200);
 }
-function acRappel(fieldId){
-  if(fieldId==='bl-client')onBLClientChange();
-  if(fieldId==='dv-client')onDVClientChange();
-  if(fieldId==='fac-client')onFACClientChange();
+/* Chaque champ « tapez le nom » : la liste où il cherche, et ce qu'il faut refaire quand son choix change. */
+var AC_LISTE={'bc-fournisseur':'fournisseurs','br-fournisseur':'fournisseurs','bl-client':'clients','dv-client':'clients','fac-client':'clients','veh-client':'clients',
+  'bc-filter-fourn':'fournisseurs','br-filter-fourn':'fournisseurs','dette-filter-fourn':'fournisseurs','bl-filter-client':'clients','cr-filter-client':'clients','veh-filter-cli':'clients'};
+var AC_APRES={'bl-client':function(){onBLClientChange();},'dv-client':function(){onDVClientChange();},'fac-client':function(){onFACClientChange();},
+  'bc-filter-fourn':function(){renderBCJournal();},'br-filter-fourn':function(){renderBRJournal();},'dette-filter-fourn':function(){renderDettes();},
+  'bl-filter-client':function(){renderBLJournal();},'cr-filter-client':function(){renderCreances();},'veh-filter-cli':function(){renderVehicules();}};
+/* champs où une fiche peut être créée depuis la liste (les filtres ne créent rien) */
+var AC_CREATION={'bc-fournisseur':'four','br-fournisseur':'four','bl-client':'cli','dv-client':'cli','fac-client':'cli','veh-client':'cli'};
+function acRappel(fieldId){ var f=AC_APRES[fieldId]; if(f) f(); }
+function acEstFiltre(fieldId){ return /-filter-/.test(fieldId); }
+/* Un nom tapé en entier sans cliquer dans la liste est accepté s'il correspond exactement à une seule fiche (sans tenir compte des accents). Rend l'identifiant retenu, ou 0. */
+function acResoudre(fieldId){
+  var h=document.getElementById(fieldId),t=document.getElementById(fieldId+'-txt'); if(!h||!t) return 0;
+  if(h.value) return parseInt(h.value)||0;
+  var nom=sansAccent((t.value||'').trim()); if(!nom) return 0;
+  var conf=_acData[AC_LISTE[fieldId]]; if(!conf) return 0;
+  var trouves=conf.arr().filter(function(x){ return sansAccent((x.nom||'').trim())===nom; });
+  if(trouves.length!==1) return 0;
+  h.value=trouves[0].id; t.value=trouves[0].nom; acRappel(fieldId);
+  return trouves[0].id;
 }
+/* Dans une fenêtre de fiche, la liste des noms est posée par-dessus tout (le bord de la fenêtre ne la coupe pas) ;
+   faute de place en dessous, elle s'ouvre vers le haut. */
+function acPlacer(fieldId){
+  var l=document.getElementById('ac-'+fieldId), t=document.getElementById(fieldId+'-txt'); if(!l||!t) return;
+  var n=t, fen=null; while(n&&n!==document.body){ if(n.classList&&n.classList.contains('fiche')){ fen=n; break; } n=n.parentNode; }
+  if(!fen) return;
+  /* la liste ne doit pas recouvrir les boutons « Enregistrer / Annuler » de la fenêtre : la place se compte jusqu'à eux */
+  var pied=fen.querySelector('.fiche-pied'), limite=pied?pied.getBoundingClientRect().top:window.innerHeight;
+  var r=t.getBoundingClientRect(), h=Math.min(l.scrollHeight||0,240), dessous=limite-r.bottom;
+  l.style.position='fixed'; l.style.left=r.left+'px'; l.style.right='auto'; l.style.width=r.width+'px'; l.style.marginTop='0';
+  if(dessous<h+8&&r.top>dessous){ l.style.top='auto'; l.style.bottom=(window.innerHeight-r.top+4)+'px'; l.style.maxHeight=Math.max(96,Math.min(240,r.top-12))+'px'; }
+  else { l.style.bottom='auto'; l.style.top=(r.bottom+4)+'px'; l.style.maxHeight=''; }
+}
+/* une liste posée par-dessus ne suit pas le défilement : elle se referme */
+document.addEventListener('scroll',function(e){
+  var c=e.target; if(c&&c.classList&&c.classList.contains('ac-list')) return;
+  [].forEach.call(document.querySelectorAll('.fiche .ac-list.open'),function(l){ l.classList.remove('open'); });
+},true);
 /* Le texte a été retapé : tant qu'une ligne de la liste n'est pas choisie, aucune fiche n'est retenue. */
 function acTape(fieldId){
   var h=document.getElementById(fieldId);
@@ -6071,16 +6173,11 @@ refreshBRFourSelect=function(){};
 
 // Patch refreshBLClientSelect
 var _origRefreshBLClientSelect=refreshBLClientSelect;
-refreshBLClientSelect=function(){
-  var ff=document.getElementById('bl-filter-client');
-  if(ff){ff.innerHTML='<option value="">Tous</option>';ff.innerHTML+=clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('');}
-};
+refreshBLClientSelect=function(){};
 var _origRefreshDVSelects=refreshDVSelects;
 refreshDVSelects=function(){};
 var _origRefreshFACSelects=refreshFACSelects;
 refreshFACSelects=function(){
-  var ff=document.getElementById('cr-filter-client');
-  if(ff){ff.innerHTML='<option value="">Tous</option>';ff.innerHTML+=clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+'</option>';}).join('');}
   var rc=document.getElementById('reg-cli-compte');
   if(rc){rc.innerHTML='<option value="">-- CHOISIR --</option>';rc.innerHTML+=comptesCaisse.map(function(c){return '<option value="'+c.id+'">'+esc(c.nom)+' ('+fmtN(getSoldeCompte(c.id))+')</option>';}).join('');}
 };

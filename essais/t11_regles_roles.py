@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     S.verifie('magasinier : BC-0001/26, BR-0001/26 et BR-0002/26 validés, produit P00002 créé depuis la réception, stock 10 et 4', [[x['numero'] for x in docs('bonsCommande')], sorted(x['numero'] for x in docs('bonsReception')), sorted(x['code'] for x in docs('produits'))] == [['BC-0001/26'], ['BR-0001/26', 'BR-0002/26'], ['P00001', 'P00002']] and m.js("produits.map(function(x){return x.stock;})") == [10, 4] and pas_de_refus(m), str(m.dialogues))
     m.js("showBRTab('nouveau')"); pm.wait_for_timeout(120); pm.click('#br-fournisseur-txt'); pm.keyboard.type('zzz'); pm.wait_for_timeout(120)
     S.verifie('magasinier : la fiche produit ouverte depuis la ligne reprend sa désignation ; « Nouveau produit » lui est proposé, « Nouveau fournisseur » non (la base le lui refuserait)',
-              repris == 'COURROIE' and m.js(BOUTONS, 'br') == [['Nouveau fournisseur', False], ['Nouveau produit', True]] and m.js(BOUTONS, 'bc') == [['Nouveau fournisseur', False]] and pm.inner_text('#ac-br-fournisseur').strip() == 'Aucun résultat',
+              repris == 'COURROIE' and m.js(BOUTONS, 'br') == [['Nouveau fournisseur', False], ['Nouveau produit', True]] and m.js(BOUTONS, 'bc') == [['Nouveau fournisseur', False], ['Nouvelle catégorie', False], ['Nouvelle unité', False]] and pm.inner_text('#ac-br-fournisseur').strip() == 'Aucun résultat',
               repris + str(m.js(BOUTONS, 'br')) + pm.inner_text('#ac-br-fournisseur'))
     pm.fill('#br-fournisseur-txt', ''); m.js("resetBRForm()")
     br1 = m.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
@@ -183,7 +183,7 @@ with sync_playwright() as pw:
     S.verifie('caissier : 11 écritures interdites toutes refusées (produits, réceptions, devis, clients, inventaire, suppression de facture, rôle…)', not mal, 'acceptées à tort : ' + str(mal))
     k.aller('factures'); k.js("showFacTab('nouveau')"); pk.wait_for_timeout(120)
     S.verifie('caissier : la facture ne lui propose pas de créer un client (la base le lui refuserait) ; le gérant, lui, a tous les boutons', k.js(BOUTONS, 'factures') == [['Nouveau client', False]]
-              and [g.js(BOUTONS, x) for x in ('bc', 'br', 'bl', 'devis', 'factures')] == [[['Nouveau fournisseur', True]], [['Nouveau fournisseur', True], ['Nouveau produit', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True]]],
+              and [g.js(BOUTONS, x) for x in ('bc', 'br', 'bl', 'devis', 'factures')] == [[['Nouveau fournisseur', True], ['Nouvelle catégorie', True], ['Nouvelle unité', True]], [['Nouveau fournisseur', True], ['Nouveau produit', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True]]],
               str(k.js(BOUTONS, 'factures')) + str([g.js(BOUTONS, x) for x in ('bc', 'br')]))
 
     print('7. Le visiteur (lecture seule)')
