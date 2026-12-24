@@ -1,55 +1,9 @@
 # Essai 11 : les règles de la base par rôle (regles-base.json), avec la vraie bibliothèque de connexion de Firebase
 # (les serveurs de Google sont simulés). Chaque rôle fait son travail par l'écran, puis tente ce qui lui est interdit.
-import sys, json, time, base64, os, urllib.parse
-from outils import *
+import sys, json, time
+from postes_regles import *
 S = Suite()
-ICI = os.path.dirname(os.path.abspath(__file__))
-CHEMIN = [c for c in (os.path.join(ICI, '..', 'site', 'regles-base.json'), os.path.join(ICI, '..', 'regles-base.json')) if os.path.exists(c)][0]
-REGLES = json.load(open(CHEMIN, encoding='utf-8'))
-base_vide(); http('/__regles', json.dumps(REGLES))
-COMPTES = {'patron@essai.dz': ('uidPatron', 'mdp-patron'), 'gerant@essai.dz': ('uidGerant', 'mdp-gerant'), 'caisse@essai.dz': ('uidCaisse', 'mdp-caisse'), 'magasin@essai.dz': ('uidMagasin', 'mdp-magasin'),
-           'vente@essai.dz': ('uidVente', 'mdp-vente'), 'visite@essai.dz': ('uidVisite', 'mdp-visite'), 'ancien@essai.dz': ('uidAncien', 'mdp-ancien')}
-EMAILS = {v[0]: k for k, v in COMPTES.items()}
-
-def b64(o): return base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
-def jeton(uid):
-    t = int(time.time()); email = EMAILS[uid]
-    return b64({'alg': 'RS256', 'typ': 'JWT'}) + '.' + b64({'iss': 'https://securetoken.google.com/essai', 'aud': 'essai', 'auth_time': t, 'user_id': uid, 'sub': uid, 'iat': t, 'exp': t + 3600, 'email': email, 'email_verified': False, 'firebase': {'identities': {'email': [email]}, 'sign_in_provider': 'password'}}) + '.signature'
-def google(route):
-    req = route.request; url = req.url
-    def rep(code, o): route.fulfill(status=code, content_type='application/json', body=json.dumps(o))
-    if 'securetoken.googleapis.com' in url:
-        uid = urllib.parse.parse_qs(req.post_data or '').get('refresh_token', ['rafraichir-uidPatron'])[0].replace('rafraichir-', '')
-        return rep(200, {'access_token': jeton(uid), 'expires_in': '3600', 'token_type': 'Bearer', 'refresh_token': 'rafraichir-' + uid, 'id_token': jeton(uid), 'user_id': uid, 'project_id': 'essai'})
-    corps = json.loads(req.post_data or '{}')
-    if 'accounts:signInWithPassword' in url:
-        c = COMPTES.get(corps.get('email', '').lower())
-        if not c or c[1] != corps.get('password'): return rep(400, {'error': {'code': 400, 'message': 'INVALID_LOGIN_CREDENTIALS', 'errors': [{'message': 'INVALID_LOGIN_CREDENTIALS', 'domain': 'global', 'reason': 'invalid'}]}})
-        return rep(200, {'kind': 'identitytoolkit#VerifyPasswordResponse', 'localId': c[0], 'email': corps['email'].lower(), 'displayName': '', 'idToken': jeton(c[0]), 'registered': True, 'refreshToken': 'rafraichir-' + c[0], 'expiresIn': '3600'})
-    if 'accounts:lookup' in url:
-        ch = json.loads(base64.urlsafe_b64decode(corps['idToken'].split('.')[1] + '=='))
-        return rep(200, {'kind': 'identitytoolkit#GetAccountInfoResponse', 'users': [{'localId': ch['user_id'], 'email': ch['email'], 'emailVerified': False, 'passwordHash': 'x', 'passwordUpdatedAt': 1, 'providerUserInfo': [{'providerId': 'password', 'federatedId': ch['email'], 'email': ch['email'], 'rawId': ch['email']}], 'validSince': '1', 'lastLoginAt': '1', 'createdAt': '1'}]})
-    return rep(404, {'error': {'message': 'NON SIMULÉ ' + url}})
-
-def poste(nav, nom, email, attendre=True):
-    x = Poste(nav, nom); p = x.page
-    p.unroute('**/firebasejs/**/firebase-auth-compat.js')
-    p.route('**/firebasejs/**/firebase-auth-compat.js', lambda r: r.fulfill(path='node_modules/firebase/firebase-auth-compat.js', content_type='application/javascript'))
-    x.ctx.route('**/identitytoolkit.googleapis.com/**', google); x.ctx.route('**/securetoken.googleapis.com/**', google)
-    x.ctx.route('**/apis.google.com/**', lambda r: r.abort()); x.ctx.route('**/essai.firebaseapp.com/**', lambda r: r.abort())
-    x.ouvrir().connexion(email, COMPTES[email][1], attendre=attendre)
-    if attendre: x.repos()
-    return x
-
-ECRIRE = "([ch,v])=>firebase.database().ref(ch).set(v).then(function(){return 'ACCEPTÉ';},function(e){return String(e.code||e.message).toUpperCase();})"
-LIRE = "(ch)=>firebase.database().ref(ch).once('value').then(function(){return 'LU';},function(e){return String(e.code||e.message).toUpperCase();})"
-def refuse(x, essais):
-    """Tente des écritures directes ; rend celles qui ont été acceptées à tort."""
-    return [ch for ch, v in essais if 'PERMISSION' not in x.js(ECRIRE, [ch, v])]
-def menu(x): return x.js("[].filter.call(document.querySelectorAll('.nav-btn[data-page]'),function(e){return e.style.display!=='none';}).map(function(e){return e.dataset.page;})")
-def pas_de_refus(x): return not [m for _, m in x.dialogues if 'REFUS' in m or 'PAS PU' in m or 'PERMISSION' in m.upper()] and x.js("MOTEUR.enAttente()") == 0
-def docs(table): return [json.loads(v) for v in ((base().get('logispro') or {}).get(table) or {}).values()]
-BOUTONS = "(page)=>[].map.call(document.querySelectorAll('#page-'+page+' [data-ajout]'),function(b){return [b.textContent.trim(),getComputedStyle(b).display!=='none'];})"
+base_vide(); poser_regles(REGLES)
 
 with sync_playwright() as pw:
     nav = navigateur(pw)
@@ -72,7 +26,7 @@ with sync_playwright() as pw:
         idu = a.js("(uid)=>utilisateurs.find(function(u){return u.uid===uid;}).id", uid)
         pa.click('button[onclick="editUtilisateur(%d)"]' % idu); pa.select_option('#usr-role', r); pa.click('button[onclick="saveUtilisateur()"]'); a.repos(250)
     time.sleep(0.5)
-    S.verifie('rôles donnés par l\'administrateur : chaque poste voit son menu changer sans recharger', [menu(x) for x in (g, k, m, c)] == [['dashboard', 'bc', 'br', 'devis', 'bl', 'factures', 'stock', 'caisse', 'rapports', 'donnees'], ['dashboard', 'factures', 'caisse'], ['dashboard', 'bc', 'br', 'stock'], ['dashboard', 'devis', 'bl', 'factures']] and pas_de_refus(a), str([menu(x) for x in (g, k, m, c)]))
+    S.verifie('rôles donnés par l\'administrateur : chaque poste voit son menu changer sans recharger', [menu(x) for x in (g, k, m, c)] == [['dashboard', 'bc', 'br', 'devis', 'bl', 'factures', 'stock', 'caisse', 'rapports', 'donnees'], ['dashboard', 'br', 'bl', 'factures', 'caisse'], ['dashboard', 'bc', 'br', 'stock'], ['dashboard', 'devis', 'bl', 'factures']] and pas_de_refus(a), str([menu(x) for x in (g, k, m, c)]))
     idAncien = a.js("utilisateurs.find(function(u){return u.uid==='uidAncien';}).id")
     d.vider(); pa.click('button[onclick="toggleUserActif(%d)"]' % idAncien); a.repos(300); d.page.wait_for_timeout(900)
     S.verifie('compte désactivé par l\'administrateur : son poste est prévenu et renvoyé à la connexion', any('DÉSACTIVÉ' in x for _, x in d.dialogues) and d.page.is_visible('#login-overlay'), str(d.dialogues))
@@ -91,7 +45,7 @@ with sync_playwright() as pw:
     g.vider(); g.js("saveEntreprise()"); g.js("saveNiveaux()")
     S.verifie('gérant : l\'application lui refuse les réglages, et la base aussi (réglages, utilisateurs, remise à zéro)', sum('ADMINISTRATEUR' in x for _, x in g.dialogues) == 2 and not refuse(g, [('logispro/reglages/entreprise', '{"nom":"PIRATE"}'), ('logispro/utilisateurs/uidGerant/role', 'admin'), ('logispro/utilisateurs/uidVisite/role', 'manager'), ('logispro/factures', None), ('logispro/meta/initialise', None), ('logispro/compteurs/BR/a2026', 50)]), str(g.dialogues))
 
-    print('4. Le magasinier : commandes, réceptions, règlement fournisseur, inventaire')
+    print('4. Le magasinier : commandes, réceptions, inventaire — et le caissier règle le fournisseur')
     pm = m.page; m.aller('bc'); m.js("showBCTab('nouveau')"); pm.fill('#bc-fournisseur-txt', 'four'); pm.click('#ac-bc-fournisseur .ac-item')
     lig = pm.locator('#bc-lines tr').nth(0)
     lig.locator('input').nth(0).fill('filtre à huile'); lig.locator('select').nth(0).select_option('1'); lig.locator('select').nth(1).select_option('1'); lig.locator('input[type=number]').nth(0).fill('10'); lig.locator('input[type=number]').nth(1).fill('650')
@@ -114,17 +68,31 @@ with sync_playwright() as pw:
               repris + str(m.js(BOUTONS, 'br')) + pm.inner_text('#ac-br-fournisseur'))
     pm.fill('#br-fournisseur-txt', ''); m.js("resetBRForm()")
     br1 = m.js("bonsReception.find(function(x){return x.numero==='BR-0001/26';}).id")
-    m.js("showBRTab('journal');showBRJournalTab('dettes')"); m.js("ouvrirReglement(%d)" % br1); pm.fill('#reg-montant', '2000'); pm.select_option('#reg-mode', index=1); pm.select_option('#reg-compte', index=1)
-    m.vider(); m.reponses = [True]; pm.click('button[onclick="enregistrerReglement()"]'); m.repos(300)
+    # le magasinier ne règle pas : ni bouton, ni fenêtre ; « Dettes fournisseurs » reste lisible
+    m.js("showBRTab('journal')"); pm.wait_for_timeout(120); bj = pm.locator('#br-list button[onclick^="ouvrirReglement("]').count(); pm.click('#br-tab-dettes'); pm.wait_for_timeout(120)
+    bd = [pm.locator('#dette-list tr').count(), pm.locator('#dette-list button[onclick^="ouvrirReglement("]').count()]; m.vider(); m.js("ouvrirReglement(%d)" % br1); pm.wait_for_timeout(120)
+    m.js("showBRTab('nouveau')"); pm.wait_for_timeout(100)
+    S.verifie('magasinier : il voit les dettes (2 bons) mais n\'a aucun bouton « Régler », ni dans le journal ni dans les dettes, ni « Valider et régler » ; la fenêtre de règlement lui est refusée',
+              bj == 0 and bd == [2, 0] and not pm.is_visible('#modal-reglement') and [x for _, x in m.dialogues] == ['VOTRE RÔLE NE PERMET PAS DE RÉGLER UN FOURNISSEUR.'] and not pm.is_visible('#br-valider-regler') and pm.is_visible('button[onclick="saveBR(\'valide\')"]'), str([bj, bd]) + str(m.dialogues))
+    # le caissier règle, depuis Réceptions > Dettes fournisseurs (il n'y a ni « Nouveau BR », ni modification, ni annulation)
+    pk = k.page; k.aller('br'); pk.wait_for_timeout(150)
+    vue = [pk.is_visible('#br-tab-nouveau'), pk.is_visible('#br-tab-journal'), pk.is_visible('#br-tab-dettes'), pk.is_visible('#br-nouveau'),
+           k.js("[].map.call(document.querySelectorAll('#br-list tr:first-child button'),function(b){return (b.getAttribute('onclick')||'').split('(')[0];})")]
+    pk.click('#br-tab-dettes'); pk.wait_for_timeout(120); pk.click('#dette-list button[onclick="ouvrirReglement(%d)"]' % br1); pk.wait_for_timeout(200)
+    pk.fill('#reg-montant', '2000'); pk.select_option('#reg-mode', index=1); pk.select_option('#reg-compte', index=1)
+    k.vider(); k.reponses = [True]; pk.click('button[onclick="enregistrerReglement()"]'); k.repos(300)
+    ops = docs('operationsCaisse')
+    S.verifie('caissier : « Réceptions » lui montre le journal et les dettes, sans « Nouveau BR » ni modification ; son règlement fournisseur de 2 000 (sortie de caisse) est accepté par la base',
+              vue == [False, True, True, False, ['voirBR', 'ouvrirReglement']] and [o['montant'] for o in ops] == [2000] and [x.get('montantPaye') for x in docs('bonsReception') if x['numero'] == 'BR-0001/26'] == [2000] and pas_de_refus(k), str(vue) + str(k.dialogues))
     m.aller('stock'); pm.click('button[onclick="ouvrirInventaire()"]'); choix(pm, 'inv-produit', m.js("produits[0].id")); pm.fill('#inv-stock-reel', '9'); pm.select_option('#inv-motif', 'CASSE / PERTE')
     m.reponses = [True]; pm.click('button[onclick="confirmerAjustement()"]'); m.repos(300)
-    ops = docs('operationsCaisse')
-    S.verifie('magasinier : règlement fournisseur de 2 000 (sortie de caisse) et ajustement d\'inventaire (stock 9) enregistrés', [o['montant'] for o in ops] == [2000] and len(docs('ajustements')) == 1 and m.js("produits[0].stock") == 9 and [x.get('montantPaye') for x in docs('bonsReception') if x['numero'] == 'BR-0001/26'] == [2000] and pas_de_refus(m), str(m.dialogues))
+    S.verifie('magasinier : ajustement d\'inventaire (stock 9) enregistré', len(docs('ajustements')) == 1 and m.js("produits[0].stock") == 9 and pas_de_refus(m), str(m.dialogues))
     cle_op = 'k%d' % ops[0]['id']; cle_br = 'k%d' % br1
     mal = refuse(m, [('logispro/factures/k1', '{"id":1}'), ('logispro/bonsLivraison/k1', '{"id":1}'), ('logispro/clients/k1', '{"id":1}'), ('logispro/comptesCaisse/k1', '{"id":1,"soldeInit":999999}'), ('logispro/reglages/entreprise', '{}'),
                      ('logispro/utilisateurs/uidMagasin/role', 'admin'), ('logispro/bonsReception/' + cle_br, None), ('logispro/operationsCaisse/' + cle_op, None), ('logispro/operationsCaisse/' + cle_op, '{"id":%d,"montant":1}' % ops[0]['id']),
-                     ('logispro/ajustements/k%d' % docs('ajustements')[0]['id'], None), ('logispro/compteurs/FAC/a2026', 1), ('logispro/compteurs/BR/a2026', 40), ('logispro/compteurs/BR/a2026', 1), ('logispro/bonsReception/k77', 12345)])
-    S.verifie('magasinier : 14 écritures interdites toutes refusées par la base (factures, BL, clients, comptes, réglages, rôle, suppressions, compteurs…)', not mal, 'acceptées à tort : ' + str(mal))
+                     ('logispro/ajustements/k%d' % docs('ajustements')[0]['id'], None), ('logispro/compteurs/FAC/a2026', 1), ('logispro/compteurs/BR/a2026', 40), ('logispro/compteurs/BR/a2026', 1), ('logispro/bonsReception/k77', 12345),
+                     ('logispro/operationsCaisse/k999999', '{"id":999999,"type":"decaissement","montant":1}')])
+    S.verifie('magasinier : 15 écritures interdites toutes refusées par la base (factures, BL, clients, comptes, réglages, rôle, suppressions, compteurs, et toute opération de caisse)', not mal, 'acceptées à tort : ' + str(mal))
 
     print('5. Le commercial : devis, livraisons, encaissement, facture avec timbre, avoir')
     pc = c.page; idP = c.js("produits[0].id")
@@ -179,8 +147,9 @@ with sync_playwright() as pw:
     S.verifie('caissier : facture FAC-0002/26 depuis le BL-0003/26 (qui passe à « facturé »), encaissée par chèque sans timbre', [f2['statut'], f2['timbre'], f2['montantPaye']] == ['payee', 0, 1100] and [x['statut'] for x in docs('bonsLivraison') if x['numero'] == 'BL-0003/26'] == ['facture'], str(f2) + str(k.dialogues))
     S.verifie('caissier : compte bancaire créé, opération manuelle saisie puis supprimée', sorted(x['nom'] for x in docs('comptesCaisse')) == ['BANQUE BNA', 'CAISSE PRINCIPALE'] and len(manuelle) == 1 and not [o for o in docs('operationsCaisse') if o.get('libelle') == 'CARBURANT'] and pas_de_refus(k), str(k.dialogues))
     mal = refuse(k, [('logispro/produits/k1', '{"id":1}'), ('logispro/bonsReception/k1', '{"id":1}'), ('logispro/devis/k1', '{"id":1}'), ('logispro/clients/k1', '{"id":1}'), ('logispro/ajustements/k1', '{"id":1}'), ('logispro/factures/k%d' % fac2, None),
-                     ('logispro/reglages/exercices', '{}'), ('logispro/utilisateurs/uidCaisse/role', 'admin'), ('logispro/utilisateurs/uidCaisse/actif', True), ('logispro/compteurs/BL/a2026', 4), ('logispro/compteurs/P/tous', 3)])
-    S.verifie('caissier : 11 écritures interdites toutes refusées (produits, réceptions, devis, clients, inventaire, suppression de facture, rôle…)', not mal, 'acceptées à tort : ' + str(mal))
+                     ('logispro/reglages/exercices', '{}'), ('logispro/utilisateurs/uidCaisse/role', 'admin'), ('logispro/utilisateurs/uidCaisse/actif', True), ('logispro/compteurs/BL/a2026', 4), ('logispro/compteurs/P/tous', 3),
+                     ('logispro/bonsLivraison/k1', '{"id":1}'), ('logispro/bonsReception/k%d' % br1, None), ('logispro/bonsLivraison/k%d' % bl3, None), ('logispro/compteurs/BR/a2026', 3)])
+    S.verifie('caissier : 15 écritures interdites toutes refusées (produits, création ou suppression d\'un bon de réception ou de livraison, devis, clients, inventaire, suppression de facture, rôle…)', not mal, 'acceptées à tort : ' + str(mal))
     k.aller('factures'); k.js("showFacTab('nouveau')"); pk.wait_for_timeout(120)
     S.verifie('caissier : la facture ne lui propose pas de créer un client (la base le lui refuserait) ; le gérant, lui, a tous les boutons', k.js(BOUTONS, 'factures') == [['Nouveau client', False]]
               and [g.js(BOUTONS, x) for x in ('bc', 'br', 'bl', 'devis', 'factures')] == [[['Nouveau fournisseur', True], ['Nouvelle catégorie', True], ['Nouvelle unité', True]], [['Nouveau fournisseur', True], ['Nouveau produit', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True], ['Nouveau véhicule', True]], [['Nouveau client', True]]],
@@ -207,7 +176,7 @@ with sync_playwright() as pw:
     photo = a.js("JSON.stringify(MOTEUR.instantane())"); avant = {t: len(docs(t)) for t in ['produits', 'bonsReception', 'bonsLivraison', 'factures', 'avoirs', 'operationsCaisse']}
     r = a.js("(js)=>new Promise(function(ok){MOTEUR.restaurer(JSON.parse(js),function(e){ok(e?String(e.code||e.message):'fait');});})", photo); time.sleep(0.6)
     S.verifie('l\'administrateur restaure une sauvegarde complète malgré les règles : rien de perdu', r == 'fait' and {t: len(docs(t)) for t in avant} == avant and base()['logispro']['compteurs']['BR']['a2026'] == 3, str(r) + str({t: len(docs(t)) for t in avant}))
-    print('9. Les raccourcis de la version 2.0, avec les vraies règles de la base')
+    print('9. Les raccourcis, avec les vraies règles de la base : chacun selon son rôle')
     ACTIONS = "()=>[].map.call(document.querySelectorAll('#dash-raccourcis button'),function(b){return b.textContent.trim();})"
     TUILES = "()=>[].map.call(document.querySelectorAll('#dash-kpis button.stat-card'),function(b){return b.getAttribute('data-vers');})"
     vus = {}
@@ -215,27 +184,31 @@ with sync_playwright() as pw:
         x.aller('dashboard'); x.page.wait_for_timeout(150); vus[nom] = [x.js(ACTIONS), x.js(TUILES)]
     S.verifie('accès directs et tuiles de l\'accueil selon le rôle : le gérant a tout, le visiteur seulement le chiffre d\'affaires', vus == {
         'gérant': [['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'], ['caisse', 'ca', 'creances', 'dettes', 'ruptures', 'alertes', 'devis-cours', 'fac-emises']],
-        'caissier': [['Facture', 'Encaisser une facture', 'Opération de caisse'], ['caisse', 'creances', 'fac-emises']],
-        'magasinier': [['Réception', 'Commande', 'Régler un fournisseur'], ['dettes', 'ruptures', 'alertes']],
+        'caissier': [['Facture', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'], ['caisse', 'creances', 'dettes', 'fac-emises']],
+        'magasinier': [['Réception', 'Commande'], ['ruptures', 'alertes']],
         'commercial': [['Bon de livraison', 'Devis', 'Facture', 'Encaisser une facture', 'Encaisser un BL'], ['creances', 'devis-cours', 'fac-emises']],
         'visiteur': [[], ['ca']]}, str(vus))
     cpt = m.js("comptesCaisse[0].id"); avant = len(docs('operationsCaisse'))
-    # magasinier : « Valider et régler » (le bon et sa sortie de caisse partent dans le même envoi)
+    # magasinier : il valide sa réception (« Valider et régler » n'est pas pour lui) ; le caissier la règle par l'accès direct de son accueil
     pm.click('#dash-raccourcis button[data-vers="br-nouveau"]'); pm.wait_for_timeout(150); pm.fill('#br-fournisseur-txt', 'four'); pm.click('#ac-br-fournisseur .ac-item'); pm.fill('#br-rech-des', 'FILTRE'); pm.click('#br-rech-resultats > div')
     nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(0).fill('3'); nb.nth(0).dispatch_event('change')
     nb = pm.locator('#br-lines-container input[type=number]'); nb.nth(1).fill('600'); nb.nth(1).dispatch_event('change')
-    m.vider(); pm.click('#br-valider-regler'); pm.wait_for_timeout(300); ouvert = pm.is_visible('#modal-reglement') and pm.input_value('#reg-compte') == ''
-    pm.select_option('#reg-mode', 'ESPECES'); pm.select_option('#reg-compte', str(cpt)); pm.fill('#reg-montant', '500'); m.reponses = [True]; pm.press('#reg-montant', 'Enter'); m.repos(400)
+    sans = not pm.is_visible('#br-valider-regler'); m.vider(); pm.click('button[onclick="saveBR(\'valide\')"]'); m.repos(400)
     br4 = [x for x in docs('bonsReception') if x['numero'] == 'BR-0004/26']
-    S.verifie('magasinier : « Valider et régler » — le BR-0004/26 validé et son acompte de 500 sont acceptés par la base (deux comptes : il a dû choisir le compte)', ouvert and len(br4) == 1 and br4[0]['statut'] == 'valide' and br4[0].get('montantPaye') == 500
-              and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == br4[0]['id']] == [500] and pas_de_refus(m), str(m.dialogues))
+    pk.click('#dash-raccourcis button[data-vers="dettes"]'); pk.wait_for_timeout(250); ou = [pk.is_visible('#brj-dettes'), pk.input_value('#dette-filter-statut')]
+    pk.click('#dette-list button[onclick="ouvrirReglement(%d)"]' % br4[0]['id']); pk.wait_for_timeout(250); ouvert = pk.is_visible('#modal-reglement') and pk.input_value('#reg-compte') == ''
+    pk.select_option('#reg-mode', 'ESPECES'); pk.select_option('#reg-compte', str(cpt)); pk.fill('#reg-montant', '500'); k.vider(); k.reponses = [True]; pk.press('#reg-montant', 'Enter'); k.repos(400)
+    br4 = [x for x in docs('bonsReception') if x['numero'] == 'BR-0004/26']
+    S.verifie('magasinier : le BR-0004/26 validé est accepté par la base ; caissier : « Régler un fournisseur » le mène aux dettes à payer, son acompte de 500 est accepté (deux comptes : il a dû choisir le compte)',
+              sans and ou == [True, 'reste'] and ouvert and len(br4) == 1 and br4[0]['statut'] == 'valide' and br4[0].get('montantPaye') == 500
+              and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == br4[0]['id']] == [500] and pas_de_refus(m) and pas_de_refus(k), str(m.dialogues) + str(k.dialogues))
     # commercial : « Valider et encaisser »
     bl(1, 1200); c.vider(); pc.click('#bl-valider-regler'); pc.wait_for_timeout(300); ouvert = pc.is_visible('#modal-regl-bl')
     pc.select_option('#regl-bl-mode', 'ESPECES'); pc.select_option('#regl-bl-compte', str(cpt)); pc.press('#regl-bl-montant', 'Enter'); c.repos(400)
     bl4 = [x for x in docs('bonsLivraison') if x['numero'] == 'BL-0004/26']
     S.verifie('commercial : « Valider et encaisser » — le BL-0004/26 validé et réglé (1 200) est accepté par la base', ouvert and len(bl4) == 1 and bl4[0]['statut'] == 'regle' and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == bl4[0]['id']] == [1200] and pas_de_refus(c), str(c.dialogues))
     # caissier : « Émettre et encaisser »
-    pk.click('#dash-raccourcis button[data-vers="fac-nouveau"]'); pk.wait_for_timeout(200); k.js('resetFACForm()'); pk.fill('#fac-client-txt', 'client a'); pk.click('#ac-fac-client .ac-item'); pk.wait_for_timeout(100)
+    k.aller('dashboard'); pk.wait_for_timeout(150); pk.click('#dash-raccourcis button[data-vers="fac-nouveau"]'); pk.wait_for_timeout(200); k.js('resetFACForm()'); pk.fill('#fac-client-txt', 'client a'); pk.click('#ac-fac-client .ac-item'); pk.wait_for_timeout(100)
     pk.click('button[onclick="addFACLine()"]'); pk.wait_for_timeout(100); pk.locator('#fac-lines-container input').nth(0).click(); pk.keyboard.type('diagnostic')
     pk.locator('#fac-lines-container input[type=number]').nth(1).click(); pk.keyboard.press('Control+a'); pk.keyboard.type('3000'); pk.keyboard.press('Tab'); pk.wait_for_timeout(150)
     k.vider(); pk.click('#fac-valider-regler'); pk.wait_for_timeout(300); ouvert = pk.is_visible('#modal-reglement-client')
@@ -243,10 +216,25 @@ with sync_playwright() as pw:
     f3 = [x for x in docs('factures') if x['numero'] == 'FAC-0003/26']
     S.verifie('caissier : « Émettre et encaisser » — la facture FAC-0003/26 émise et payée par chèque (3 000, sans timbre) est acceptée par la base', ouvert and len(f3) == 1 and f3[0]['statut'] == 'payee' and f3[0]['montantPaye'] == 3000 and f3[0]['timbre'] == 0
               and len(docs('operationsCaisse')) == avant + 3 and pas_de_refus(k), str(k.dialogues))
-    # le caissier ne règle pas un fournisseur : ni l'application ni la base ne le laissent faire
-    k.vider(); k.js("ouvrirReglement(%d)" % br4[0]['id']); pk.wait_for_timeout(120)
-    S.verifie('caissier : régler un fournisseur lui est refusé par l\'application, et la base refuse aussi qu\'il écrive un bon de réception', not pk.is_visible('#modal-reglement') and any('RÉGLER UN FOURNISSEUR' in x for _, x in k.dialogues)
-              and not refuse(k, [('logispro/bonsReception/k%d' % br4[0]['id'], json.dumps(dict(br4[0], montantPaye=1800)))]), str(k.dialogues))
+    # le caissier encaisse un bon de livraison depuis « Livraisons » (journal seul, sans création ni annulation)
+    bl(1, 900); c.vider(); pc.click('button[onclick="saveBL(\'valide\')"]'); c.repos(400); bl5 = [x for x in docs('bonsLivraison') if x['numero'] == 'BL-0005/26']
+    pk.click('.nav-btn[data-page="dashboard"]'); pk.wait_for_timeout(150); pk.click('#dash-raccourcis button[data-vers="bl-a-regler"]'); pk.wait_for_timeout(250)
+    vue = [pk.is_visible('#bl-tab-nouveau'), pk.is_visible('#bl-tab-journal'), pk.is_visible('#bl-nouveau'), pk.input_value('#bl-filter-statut'),
+           k.js("[].map.call(document.querySelectorAll('#bl-list tr:first-child button'),function(b){return (b.getAttribute('onclick')||'').split('(')[0];})")]
+    pk.click('#bl-list button[onclick="ouvrirReglementBL(%d)"]' % bl5[0]['id']); pk.wait_for_timeout(250)
+    pk.select_option('#regl-bl-mode', 'ESPECES'); pk.select_option('#regl-bl-compte', str(cpt)); k.vider(); pk.press('#regl-bl-montant', 'Enter'); k.repos(400)
+    bl5 = [x for x in docs('bonsLivraison') if x['numero'] == 'BL-0005/26']
+    S.verifie('caissier : « Encaisser un BL » le mène au journal des livraisons (sans « Nouveau BL », ni modification, ni annulation) ; il encaisse le BL-0005/26 du commercial (900), accepté par la base',
+              vue == [False, True, False, 'valide', ['voirBL', 'ouvrirReglementBL', 'creerFACdepuisBL']] and bl5[0]['statut'] == 'regle' and [o['montant'] for o in docs('operationsCaisse') if o.get('docId') == bl5[0]['id']] == [900] and pas_de_refus(k), str(vue) + str(k.dialogues))
+    # ce que l'application refuse au caissier et au magasinier, la base le refuse aussi
+    k.vider(); k.js("saveBR('valide')"); k.js("editBR(%d)" % br4[0]['id']); k.js("annulerBR(%d)" % br4[0]['id']); k.js("saveBL('valide')"); k.js("annulerBL(%d)" % bl5[0]['id']); pk.wait_for_timeout(120)
+    refusK = [x for _, x in k.dialogues]
+    m.vider(); m.js("ouvrirReglement(%d)" % br4[0]['id']); pm.wait_for_timeout(120)
+    S.verifie('caissier : créer, modifier ou annuler un bon de réception ou de livraison lui est refusé par l\'application ; magasinier : régler un fournisseur lui est refusé par l\'application, et la base refuse qu\'il écrive dans la caisse',
+              refusK == ['VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE RÉCEPTION.'] * 3 + ['VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE LIVRAISON.'] * 2
+              and not pm.is_visible('#modal-reglement') and [x for _, x in m.dialogues] == ['VOTRE RÔLE NE PERMET PAS DE RÉGLER UN FOURNISSEUR.']
+              and not refuse(m, [('logispro/operationsCaisse/k888888', '{"id":888888,"type":"decaissement","montant":500}')]) and [x['statut'] for x in docs('bonsReception') if x['numero'] == 'BR-0004/26'] == ['valide'], str(refusK) + str(m.dialogues))
+    S.verifie('l\'état des règles en ligne est connu de chaque poste : « à jour »', [x.js("MOTEUR.etatRegles()") for x in (a, g, k, m, c, v)] == ['ajour'] * 6 and not pa.is_visible('#dash-regles'), str([x.js("MOTEUR.etatRegles()") for x in (a, g, k, m, c, v)]))
     for x, nom in ((a, 'patron'), (g, 'gérant'), (k, 'caissier'), (m, 'magasinier'), (c, 'commercial'), (v, 'visiteur')):
         # une écriture interdite tentée à la main apparaît un instant sur le poste avant d'être refusée : le moteur l'ignore et le note
         x.erreurs[:] = [e for e in x.erreurs if 'enregistrement ignoré' not in e and 'enregistrement illisible' not in e]

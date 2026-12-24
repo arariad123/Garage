@@ -1,0 +1,162 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "logispro": {
+      ".read": "auth != null && (!root.child('logispro/utilisateurs/'+auth.uid).exists() || root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true)",
+      ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'admin')",
+      "meta": {
+        "premierAdmin": {
+          ".write": "auth != null && !data.exists() && !root.child('logispro/utilisateurs').exists() && newData.val() === auth.uid"
+        }
+      },
+      "utilisateurs": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('actif').val() === true && (newData.child('role').val() === 'lecture' || (newData.child('role').val() === 'admin' && root.child('logispro/meta/premierAdmin').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['id', 'login', 'nom', 'role', 'actif']) && newData.child('actif').isBoolean() && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'manager' || newData.child('role').val() === 'caissier' || newData.child('role').val() === 'magasinier' || newData.child('role').val() === 'commercial' || newData.child('role').val() === 'lecture')"
+        }
+      },
+      "compteurs": {
+        "BC": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "BR": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "P": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "BL": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "DEV": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "FAC": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "AV": {
+          "$an": {
+            ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+      "categories": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "unites": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "services": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "fournisseurs": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "clients": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "vehicules": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "produits": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "comptesCaisse": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier'))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "bonsCommande": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "bonsReception": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "bonsLivraison": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "devis": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "factures": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "avoirs": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "ajustements": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && !data.exists() && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      },
+      "operationsCaisse": {
+        "$cle": {
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && !data.exists() && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length < 1000000"
+        }
+      }
+    }
+  }
+}

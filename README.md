@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.0 du 23/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.1 du 24/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -16,8 +16,10 @@ Version en ligne : **2.0 du 23/12/2026** (elle est écrite en bas du menu et sou
   *Paramètres > Utilisateurs* (il faut être connecté à Google avec le compte propriétaire du projet).
 - Le **premier** compte qui se connecte devient **administrateur**. Les suivants arrivent en
   **lecture seule** ; l'administrateur leur donne un rôle dans *Paramètres > Utilisateurs*.
-- Rôles : administrateur, manager, caissier, magasinier, commercial, lecture seule.
+- Rôles : administrateur, manager (le gérant), caissier, magasinier, commercial, lecture seule.
   Un rôle ouvre ou ferme des pages du menu. Un compte se désactive dans la même page.
+  *Paramètres > Utilisateurs* affiche **ce que fait chaque rôle** : ses écrans, s'il règle les fournisseurs,
+  s'il encaisse les bons de livraison et les factures.
 - Mot de passe oublié : bouton sur l'écran de connexion (Firebase envoie un e-mail).
 
 ## Ce qu'il faut savoir
@@ -181,9 +183,27 @@ Pour aller plus vite :
 - Un accès direct pose le filtre utile (par exemple *Reste à payer*). Ce filtre ne vaut que pour cette visite :
   en revenant sur l'écran par le menu, la liste est de nouveau complète.
 
-Chaque rôle ne voit que les raccourcis des écrans qu'il a : le magasinier règle les fournisseurs, le caissier
-encaisse les factures, le commercial encaisse les bons de livraison et les factures ; le caissier ne règle pas un
-fournisseur (les règles de la base ne le laissent pas écrire un bon de réception).
+### Qui règle, qui encaisse (depuis la version 2.1)
+
+| Rôle | Règle les fournisseurs | Encaisse les bons de livraison | Encaisse les factures |
+|---|---|---|---|
+| Administrateur, manager | oui | oui | oui |
+| Caissier | oui | oui | oui |
+| Commercial | non | oui | oui |
+| Magasinier | non | non | non |
+| Lecture seule | non | non | non |
+
+- **Le caissier tient la caisse** : il encaisse les bons de livraison et les factures et règle les fournisseurs.
+  Pour cela il voit *Réceptions* (Journal BR, Dettes fournisseurs) et *Livraisons* (Journal BL) ; il n'y crée, n'y
+  modifie et n'y annule aucun bon. Il facture un bon de livraison comme avant.
+- **Le commercial** encaisse les bons de livraison et les factures (y compris par *Valider et encaisser* et
+  *Émettre et encaisser*) ; il ne voit pas l'écran *Caisse*.
+- **Le magasinier** crée et valide les bons de réception et voit les dettes, mais ne règle pas : il n'a ni
+  bouton *Régler* ni *Valider et régler*. (Jusqu'à la version 2.0, c'était l'inverse : le magasinier réglait les
+  fournisseurs et le caissier non.)
+- Chaque rôle ne voit que les boutons et les raccourcis de ce qu'il peut faire ; la base refuse de son côté ce
+  que le rôle n'a pas le droit d'écrire (règles plus bas).
+- Cette répartition demande les règles de la base de la version 2.1 : voir *Mettre les règles en place*.
 
 *Dettes fournisseurs* est un onglet de premier niveau des réceptions depuis la version 2.0. De la version 1.4 à la
 version 1.8, il était dans une seconde rangée d'onglets que la feuille de style cachait sur ordinateur (corrigé en 1.9).
@@ -253,46 +273,70 @@ seulement le menu de l'application qui limite un rôle : c'est la base elle-mêm
 - **Écrire** : l'administrateur partout (réglages, utilisateurs, sauvegarde, restauration, remise à zéro).
   Les autres rôles, seulement dans les tables de leur travail :
 
-| Table | Créer, modifier, supprimer | Créer et modifier | Créer seulement |
-|---|---|---|---|
-| `categories` | manager | — | — |
-| `unites` | manager | — | — |
-| `services` | manager | — | — |
-| `fournisseurs` | manager | — | — |
-| `clients` | manager, commercial | — | — |
-| `vehicules` | manager, commercial | — | — |
-| `produits` | manager, magasinier | — | — |
-| `comptesCaisse` | manager, caissier | — | — |
-| `bonsCommande` | — | manager, magasinier | — |
-| `bonsReception` | — | manager, magasinier | — |
-| `bonsLivraison` | — | manager, commercial, caissier | — |
-| `devis` | — | manager, commercial | — |
-| `factures` | — | manager, commercial, caissier | — |
-| `avoirs` | — | manager, commercial, caissier | — |
-| `ajustements` | — | — | manager, magasinier |
-| `operationsCaisse` | manager, caissier | — | magasinier, commercial |
+| Table | Créer, modifier, supprimer | Créer et modifier | Créer seulement | Modifier seulement |
+|---|---|---|---|---|
+| `categories` | manager | — | — | — |
+| `unites` | manager | — | — | — |
+| `services` | manager | — | — | — |
+| `fournisseurs` | manager | — | — | — |
+| `clients` | manager, commercial | — | — | — |
+| `vehicules` | manager, commercial | — | — | — |
+| `produits` | manager, magasinier | — | — | — |
+| `comptesCaisse` | manager, caissier | — | — | — |
+| `bonsCommande` | — | manager, magasinier | — | — |
+| `bonsReception` | — | manager, magasinier | — | caissier |
+| `bonsLivraison` | — | manager, commercial | — | caissier |
+| `devis` | — | manager, commercial | — | — |
+| `factures` | — | manager, commercial, caissier | — | — |
+| `avoirs` | — | manager, commercial, caissier | — | — |
+| `ajustements` | — | — | manager, magasinier | — |
+| `operationsCaisse` | manager, caissier | — | commercial | — |
 
   (La lecture seule n'écrit nulle part. « Créer et modifier » : un document numéroté ne s'efface pas, il s'annule.
-  Le caissier écrit dans `bonsLivraison` parce que facturer un BL change son état.)
+  « Modifier seulement » : le caissier ne crée pas de bon, mais régler un bon de réception, encaisser ou facturer
+  un bon de livraison change le bon. Le magasinier n'écrit plus dans la caisse depuis la version 2.1.)
 - **Numéros** : un compteur n'avance que d'un numéro à la fois, et seulement pour qui peut créer ce document.
 - **Utilisateurs** : un compte crée sa propre fiche à sa première connexion, en lecture seule, et ne peut plus
   la changer ; seul l'administrateur donne un rôle, désactive ou supprime une fiche.
 
 ### Mettre les règles en place
 
-1. Ouvrir `regles-base.json` sur GitHub et copier tout son contenu (bouton *Copy raw file*).
-2. Console Firebase, projet Logispro : *Realtime Database > Règles*.
-3. Garder de côté les règles actuelles (les copier dans le Bloc-notes), pour pouvoir revenir en arrière.
-4. Tout remplacer par le contenu copié, puis *Publier*.
-5. Sur chaque poste : recharger la page (Ctrl + F5). L'indicateur doit afficher « EN LIGNE » ; enregistrer une fiche pour vérifier.
+L'application sait si les règles en ligne sont celles de sa version. *Paramètres > Utilisateurs*, carte
+**Règles de la base** :
 
-Pour revenir en arrière : remettre les anciennes règles et publier.
+| État affiché | Ce que cela veut dire |
+|---|---|
+| À JOUR | les règles en ligne sont celles de cette version |
+| À METTRE À JOUR | les règles en ligne sont plus anciennes : il faut les publier une fois |
+| SANS PROTECTION | les règles en ligne laissent tout compte connecté écrire partout (seuls les menus limitent les rôles) |
+| NON VÉRIFIÉ | l'état n'a pas pu être lu (connexion coupée) : bouton *Vérifier* |
+
+Pour publier (l'administrateur, connecté à Google avec le compte propriétaire du projet) :
+
+1. **Copier les règles** : le contenu de `regles-base.json` est mis dans le presse-papiers.
+2. **Ouvrir la page des règles** : la page *Realtime Database > Règles* du projet s'ouvre dans un nouvel onglet.
+3. Dans la console : cliquer dans le texte des règles, Ctrl + A, Ctrl + V, puis *Publier*.
+4. Revenir dans Logis Pro : l'état passe à « À JOUR » (sinon, bouton *Vérifier* ; la console peut mettre un moment).
+
+Aucun mot de passe n'est demandé par Logis Pro pour cela : la console Firebase utilise la session Google du navigateur.
+
+Tant que les règles de la version 2.1 ne sont pas publiées : l'accueil de l'administrateur l'affiche, et le caissier
+qui veut régler un fournisseur reçoit un message clair au lieu d'un refus du serveur. Tout le reste fonctionne.
+Dès qu'elles sont publiées, le caissier règle sans recharger sa page.
+
+Comment l'application le sait : les règles de chaque version autorisent la lecture d'un repère vide
+(`logisproRegles/v21`). S'il est lisible, les règles sont à jour ; si la lecture est refusée, elles sont plus anciennes.
+
+À la main, sans l'application : ouvrir `regles-base.json` sur GitHub, copier tout son contenu (*Copy raw file*) et le
+coller dans la même page de la console. Les règles d'avant la version 2.1 restent dans
+`essais/regles-avant-2.1.json`, pour revenir en arrière. Et pour revenir à des règles sans protection par rôle :
 
     { "rules": { ".read": "auth != null", ".write": "auth != null" } }
 
-Ces règles ont été essayées avec un moteur de règles local (voir `essais/`), rôle par rôle. Elles sont en place sur la base
-en ligne depuis le 22/12/2026 : vérifié avec le compte administrateur (lecture et écriture). Les autres rôles n'ont pas
-encore été vérifiés sur la base en ligne.
+Ces règles sont essayées avec un moteur de règles local (voir `essais/`), rôle par rôle, y compris le passage des
+anciennes règles aux nouvelles. Les règles de la version 1.2 sont en place sur la base en ligne depuis le 22/12/2026
+(vérifié avec le compte administrateur). Celles de la version 2.1 sont à publier par l'administrateur ; elles n'ont
+pas été essayées sur la base en ligne elle-même.
 
 Si plus aucun administrateur ne peut entrer : dans la console Firebase, *Realtime Database*,
 mettre `logispro/utilisateurs/<uid>/role` à `admin`.
@@ -300,7 +344,10 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 ## Limites connues
 
 - Les permissions fines (grille *Paramètres > Permissions*) ne sont appliquées qu'aux exports ;
-  le reste suit le rôle (menu de l'application, et règles de la base une fois mises en place).
+  le reste suit le rôle (boutons de l'application et règles de la base). La grille le dit elle-même.
+- On ne peut pas encore choisir, compte par compte, qui règle ou qui encaisse : cela suit le rôle.
+- « SANS PROTECTION » n'est détecté que dans *Paramètres > Utilisateurs* (à l'ouverture de l'onglet et par
+  *Vérifier*), pas à la connexion.
 - Avec les règles par rôle, tout compte actif peut encore **lire** toutes les données.
 - Le timbre ne se partage pas entre un acompte en espèces et un solde par chèque : il est calculé une fois,
   sur le montant entier, au premier encaissement.
@@ -318,7 +365,8 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 - `index.html` : l'application. Le dernier bloc `<script>` est le moteur (base de données,
   numérotation, stock recalculé).
 - `config.js` : identifiants publics du projet Firebase (ce n'est pas un mot de passe).
-- `regles-base.json` : les règles de la base par rôle, à coller dans la console Firebase.
+- `regles-base.json` : les règles de la base par rôle, à publier dans la console Firebase
+  (*Paramètres > Utilisateurs > Règles de la base* les copie et ouvre la bonne page).
 - `lib/` : le logo du menu et de l'écran de connexion (`logo-blanc.png`), les polices (`polices/`),
   la bibliothèque d'export Excel (`xlsx.mini.min.js`), et les licences des composants libres
   (`LICENCES.txt`, `LICENCE-xlsx.txt`, `polices/OFL.txt`).

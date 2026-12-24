@@ -278,6 +278,19 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 .aide-liens{display:flex;flex-wrap:wrap;gap:6px;}
 .aide-liens .btn-ajout{margin:0;}
 
+/* ── PARAMÈTRES > UTILISATEURS : ce que fait chaque rôle, règles de la base ── */
+.texte-regles{margin:2px 0 14px;font-size:13.5px;line-height:1.5;max-width:82ch;}
+.etapes-regles{margin:16px 0 0;padding-left:22px;font-size:13px;line-height:1.75;max-width:82ch;}
+.etapes-regles li{padding-left:3px;}
+#carte-regles .btn-group{flex-wrap:wrap;}
+#roles-list td{vertical-align:top;white-space:normal;}
+#roles-list td:first-child{white-space:nowrap;}
+#roles-list td:nth-child(2){min-width:210px;}
+#roles-list td.oui,#roles-list td.non{text-align:center;position:relative;}   /* relative : le mot caché (.sr) reste dans sa case, donc dans le cadre du tableau */
+#roles-list td.oui .ic{width:18px;height:18px;color:var(--vert);}
+#roles-list td.non{color:var(--gris-clair);}
+#carte-roles th{white-space:normal;vertical-align:bottom;}
+
 /* ── IMPORT D'UN FICHIER EXCEL : aperçu avant ajout ── */
 .import-source{font-size:13px;color:var(--gris);margin-bottom:12px;}
 .import-source b{color:var(--encre);}
@@ -394,6 +407,15 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
   .login-devise{font-size:14px;margin-top:14px;}
   .login-traits{display:none;}
   .login-cote{align-items:flex-start;padding-top:28px;}
+  /* téléphone : le tableau des rôles devient une fiche par rôle, pour voir d'un coup qui règle et qui encaisse */
+  #carte-roles table,#carte-roles tbody,#carte-roles tr,#carte-roles td{display:block;}
+  #carte-roles thead{display:none;}
+  #carte-roles tr{padding:10px 12px;border-bottom:1px solid var(--trait);}
+  #carte-roles tr:last-child{border-bottom:0;}
+  #roles-list td{padding:2px 0;border:0;min-width:0;}
+  #roles-list td:first-child{font-size:14px;}
+  #roles-list td.oui,#roles-list td.non{text-align:left;}
+  #roles-list td[data-titre]::before{content:attr(data-titre) " : ";color:var(--gris);}
 }
 @media(max-width:520px){.user-zone .btn span{display:none;}.etat{padding:5px 9px;}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
@@ -512,14 +534,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.0 — 23/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.1 — 24/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.0 — 23/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.1 — 24/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -541,7 +563,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.0 — 23/12/2026</div>
+  <div class="nav-pied">Version 2.1 — 24/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -557,6 +579,10 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 <!-- ==================== DASHBOARD ==================== -->
 <div id="page-dashboard" class="page active">
   <div id="dash-date" style="color:#5E6683;font-size:13.5px;margin-bottom:16px;"></div>
+  <div class="alert-banner alert-warning aide-reglement" id="dash-regles" style="display:none;">
+    <span>Les règles de la base sont à mettre à jour, une seule fois, pour cette version. En attendant, la base refuse au caissier le règlement d'un fournisseur ; le reste fonctionne.</span>
+    <span class="aide-liens"><button type="button" class="btn-ajout" onclick="voirRegles()"><i class="ic ic-lock-keyhole"></i> Voir comment faire</button></span>
+  </div>
   <div class="raccourcis" id="dash-raccourcis" style="display:none;"></div>
   <div class="kpi-grid" id="dash-kpis"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
@@ -1029,7 +1055,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 <!-- ==================== PAGE BL ==================== -->
 <div id="page-bl" class="page">
   <div class="onglets">
-    <button class="btn btn-primary"   id="bl-tab-nouveau" onclick="showBLTab('nouveau')"><i class="ic ic-plus"></i> Nouveau BL</button>
+    <button class="btn btn-primary"   id="bl-tab-nouveau" data-redige="bl" onclick="showBLTab('nouveau')"><i class="ic ic-plus"></i> Nouveau BL</button>
     <button class="btn btn-secondary" id="bl-tab-journal" onclick="showBLTab('journal')"><i class="ic ic-clipboard-list"></i> Journal BL</button>
   </div>
 
@@ -1093,7 +1119,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <button class="btn btn-secondary" onclick="resetBLForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveBL('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveBL('valide')"><i class="ic ic-check"></i> Valider BL</button>
-        <button class="btn btn-suite" id="bl-valider-regler" onclick="validerPuisRegler('bl')"><i class="ic ic-banknote"></i> Valider et encaisser</button>
+        <button class="btn btn-suite" id="bl-valider-regler" data-regle="bl" onclick="validerPuisRegler('bl')"><i class="ic ic-banknote"></i> Valider et encaisser</button>
       </div>
     </div>
   </div>
@@ -1371,7 +1397,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <button class="btn btn-secondary" onclick="resetFACForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveFAC('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveFAC('emise')"><i class="ic ic-check"></i> Émettre facture</button>
-        <button class="btn btn-suite" id="fac-valider-regler" onclick="validerPuisRegler('fac')"><i class="ic ic-banknote"></i> Émettre et encaisser</button>
+        <button class="btn btn-suite" id="fac-valider-regler" data-regle="fac" onclick="validerPuisRegler('fac')"><i class="ic ic-banknote"></i> Émettre et encaisser</button>
       </div>
     </div>
   </div>
@@ -1798,6 +1824,31 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <table><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="usr-list"></tbody></table>
       </div>
     </div>
+    <div class="card" id="carte-roles">
+      <div class="card-title"><i class="ic ic-users"></i> CE QUE FAIT CHAQUE RÔLE</div>
+      <div class="table-wrap">
+        <table class="dense"><thead><tr><th>Rôle</th><th>Écrans</th><th style="text-align:center;">Règle les fournisseurs</th><th style="text-align:center;">Encaisse les bons de livraison</th><th style="text-align:center;">Encaisse les factures</th></tr></thead><tbody id="roles-list"></tbody></table>
+      </div>
+    </div>
+    <div class="card" id="carte-regles">
+      <div class="tete-liste">
+        <div class="card-title"><i class="ic ic-lock-keyhole"></i> RÈGLES DE LA BASE</div>
+        <span class="badge badge-gray" id="regles-etat">NON VÉRIFIÉ</span>
+      </div>
+      <p class="texte-regles" id="regles-texte"></p>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="regles-copier" onclick="copierRegles()"><i class="ic ic-clipboard-list"></i> Copier les règles</button>
+        <a class="btn btn-secondary" id="lien-regles-firebase" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Ouvrir la page des règles (console Firebase) <i class="ic ic-external-link"></i></a>
+        <button class="btn btn-secondary" id="regles-verifier" onclick="verifierRegles()"><i class="ic ic-refresh-cw"></i> Vérifier</button>
+      </div>
+      <ol class="etapes-regles" id="regles-etapes">
+        <li>Cliquez sur <b>Copier les règles</b>.</li>
+        <li>Cliquez sur <b>Ouvrir la page des règles</b> : la console Firebase s'ouvre dans un nouvel onglet.</li>
+        <li>Dans la console, cliquez dans le texte des règles, faites <b>Ctrl + A</b> puis <b>Ctrl + V</b>, puis cliquez sur <b>Publier</b>.</li>
+        <li>Revenez ici : l'état passe à « À JOUR » (sinon, cliquez sur <b>Vérifier</b>).</li>
+      </ol>
+      <textarea id="regles-zone" readonly style="display:none;width:100%;height:140px;margin-top:12px;font-family:monospace;font-size:11px;"></textarea>
+    </div>
   </div>
 
   <!-- PERMISSIONS -->
@@ -1805,8 +1856,9 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <div class="card">
       <div class="card-title"><i class="ic ic-lock-keyhole"></i> MATRICE DE PERMISSIONS</div>
       <div style="background:#FFF4E0;border:1px solid #EBD09A;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#8A5200;">
-        <i class="ic ic-triangle-alert"></i> L'ADMINISTRATEUR A TOUS LES DROITS ET NE PEUT PAS ÊTRE RESTREINT.
-        LES MODIFICATIONS S'APPLIQUENT AUX AUTRES UTILISATEURS.
+        <i class="ic ic-triangle-alert"></i> Pour l'instant, seules les lignes « EXPORT » de cette grille sont appliquées. Le reste — créer, valider, régler,
+        encaisser — suit le rôle de chaque compte : voir l'onglet <b>Utilisateurs</b>, « Ce que fait chaque rôle ».
+        L'administrateur a tous les droits.
       </div>
       <div id="permissions-matrix-container" style="overflow-x:auto;"></div>
       <div class="btn-group" style="margin-top:16px;">
@@ -1881,7 +1933,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 
 <div id="page-br" class="page">
   <div class="onglets">
-    <button class="btn btn-primary"   id="br-tab-nouveau" onclick="showBRTab('nouveau')"><i class="ic ic-plus"></i> Nouveau BR</button>
+    <button class="btn btn-primary"   id="br-tab-nouveau" data-redige="br" onclick="showBRTab('nouveau')"><i class="ic ic-plus"></i> Nouveau BR</button>
     <button class="btn btn-secondary" id="br-tab-journal" onclick="showBRTab('journal')"><i class="ic ic-clipboard-list"></i> Journal BR</button>
     <button class="btn btn-secondary" id="br-tab-dettes" onclick="showBRTab('dettes')"><i class="ic ic-credit-card"></i> Dettes fournisseurs</button>
   </div>
@@ -1967,7 +2019,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <button class="btn btn-secondary" onclick="resetBRForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveBR('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
         <button class="btn btn-success"   onclick="saveBR('valide')"><i class="ic ic-check"></i> Valider et mettre à jour stock</button>
-        <button class="btn btn-suite" id="br-valider-regler" onclick="validerPuisRegler('br')"><i class="ic ic-credit-card"></i> Valider et régler</button>
+        <button class="btn btn-suite" id="br-valider-regler" data-regle="br" onclick="validerPuisRegler('br')"><i class="ic ic-credit-card"></i> Valider et régler</button>
       </div>
     </div>
 
@@ -2214,7 +2266,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 var ROLES = {
   admin:      {label:'Administrateur', droits:['*']},
   manager:    {label:'Manager',        droits:['dashboard','donnees','bc','br','bl','devis','factures','stock','rapports','caisse']},
-  caissier:   {label:'Caissier',       droits:['dashboard','caisse','factures','creances']},
+  caissier:   {label:'Caissier',       droits:['dashboard','caisse','factures','creances','br','bl']},      /* réceptions et livraisons : pour régler, sans rédiger (voir REDACTEURS) */
   magasinier: {label:'Magasinier',     droits:['dashboard','stock','bc','br']},
   commercial: {label:'Commercial',     droits:['dashboard','bl','devis','factures','clients']},
   lecture:    {label:'Lecture seule',  droits:['dashboard','rapports']}
@@ -2770,6 +2822,7 @@ function voirBC(id){
 // ============================================================
 function showBRTab(tab){
   if(tab!=='nouveau'&&tab!=='dettes') tab='journal';
+  if(tab==='nouveau'&&sessionUser&&!peutRediger('br')) tab='journal';
   var liste=tab!=='nouveau';
   document.getElementById('br-nouveau').style.display = liste ? 'none' : 'block';
   document.getElementById('br-journal').style.display = liste ? 'block' : 'none';
@@ -2996,6 +3049,7 @@ function calcBRTotaux(){
 // BR — SAUVEGARDE
 // ============================================================
 function saveBR(statut){
+  if(!peutRediger('br')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE RÉCEPTION.'); return; }
   var fourId = parseInt(document.getElementById('br-fournisseur').value)||0;
   var date   = document.getElementById('br-date').value;
   if(!fourId){ alert('SÉLECTIONNEZ UN FOURNISSEUR.'); return; }
@@ -3087,9 +3141,9 @@ function renderBRJournal(){
 
   document.getElementById('br-empty').style.display = list.length===0 ? 'block' : 'none';
   document.getElementById('br-list').innerHTML = list.map(function(br){
-    var canEdit   = br.statut==='brouillon';
-    var canAnnule = br.statut!=='annule';
-    var paye = br.montantPaye||0, reste = arr2((br.totalTTC||0)-paye), aRegler = br.statut==='valide' && reste>0.01;
+    var canEdit   = br.statut==='brouillon' && peutRediger('br');
+    var canAnnule = br.statut!=='annule' && peutRediger('br');
+    var paye = br.montantPaye||0, reste = arr2((br.totalTTC||0)-paye), aRegler = br.statut==='valide' && reste>0.01 && peutRegler('br');
     return '<tr>'+
       '<td><span style="font-family:monospace;font-weight:600;color:#26367F;">'+br.numero+'</span></td>'+
       '<td>'+fmtD(br.date)+'</td>'+
@@ -3117,6 +3171,7 @@ function resetBRFilters(){
 }
 
 function annulerBR(id){
+  if(!peutRediger('br')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE RÉCEPTION.'); return; }
   var br = bonsReception.find(function(b){return b.id===id;});
   if(!br||br.statut==='annule') return;
   if((br.montantPaye||0)>0){ alert('CE BR A DÉJÀ ÉTÉ RÉGLÉ EN PARTIE OU EN TOTALITÉ ('+fmtN(br.montantPaye)+') : IL NE PEUT PAS ÊTRE ANNULÉ.'); return; }
@@ -3136,6 +3191,7 @@ function annulerBR(id){
 }
 
 function editBR(id){
+  if(!peutRediger('br')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE RÉCEPTION.'); return; }
   var br = bonsReception.find(function(b){return b.id===id;});
   if(!br||br.statut!=='brouillon'){ alert('SEULS LES BROUILLONS SONT MODIFIABLES.'); return; }
   editingBRId = id;
@@ -3256,7 +3312,7 @@ function renderDettes(){
       '<td style="text-align:right;font-weight:700;color:'+(reste>0.01?'#CD2026':'#178455')+';">'+fmtN(reste)+'</td>'+
       '<td><span class="badge '+badgeCl+'">'+statut+'</span></td>'+
       '<td>'+
-        (reste > 0.01 ? '<button class="btn btn-success btn-sm" onclick="ouvrirReglement('+br.id+')"><i class="ic ic-credit-card"></i> RÉGLER</button>' : '')+
+        (reste > 0.01 && peutRegler('br') ? '<button class="btn btn-success btn-sm" onclick="ouvrirReglement('+br.id+')"><i class="ic ic-credit-card"></i> RÉGLER</button>' : '')+
         ' <button class="btn btn-secondary btn-sm" onclick="voirHistoriquePaiements('+br.id+')" title="Historique des paiements" aria-label="Historique des paiements"><i class="ic ic-clipboard-list"></i></button>'+
       '</td>'+
     '</tr>';
@@ -3264,7 +3320,7 @@ function renderDettes(){
 }
 
 function ouvrirReglement(brId,note){
-  if(!hasDroit('br')){ alert('VOTRE RÔLE NE PERMET PAS DE RÉGLER UN FOURNISSEUR.'); return; }
+  if(!autoriseReglement('br',function(){ ouvrirReglement(brId,note); })) return;
   var br = bonsReception.find(function(b){ return b.id===brId; });
   if(!br) return;
   if(br.statut!=='valide'){ alert('SEUL UN BON DE RÉCEPTION VALIDÉ PEUT ÊTRE RÉGLÉ.'); return; }
@@ -3310,6 +3366,7 @@ function fermerModalReglement(){
 }
 
 function enregistrerReglement(){
+  if(!autoriseReglement('br',function(){ enregistrerReglement(); })) return;
   var brId    = parseInt(document.getElementById('reg-br-id').value);
   var montant = parseFloat(document.getElementById('reg-montant').value)||0;
   var mode    = document.getElementById('reg-mode').value;
@@ -3831,6 +3888,100 @@ Object.keys(FICHES).forEach(function(p){ var e=document.getElementById('fiche-'+
 /* ══════════════════════════════════════════════════════════════════════════════════════════════════
    RACCOURCIS (version 2.0) : régler un fournisseur, encaisser un client, créer un bon — depuis l'écran où l'on est
    ══════════════════════════════════════════════════════════════════════════════════════════════════ */
+/* ── Qui règle quoi, qui rédige quoi (version 2.1). Les règles de la base appliquent la même répartition. ──
+   br : régler un fournisseur (bon de réception) ; bl : encaisser un bon de livraison ; fac : encaisser une facture.
+   L'administrateur fait tout. Un rôle qui voit « Réceptions » ou « Livraisons » sans les rédiger les consulte, et règle s'il est régleur. */
+var REGLEURS={br:['manager','caissier'],bl:['manager','caissier','commercial'],fac:['manager','caissier','commercial']};
+var REDACTEURS={br:['manager','magasinier'],bl:['manager','commercial']};
+function roleEst(liste,role){ return role==='admin'||(liste||[]).indexOf(role)>=0; }
+function peutRegler(doc){ return !!sessionUser&&roleEst(REGLEURS[doc],sessionUser.role); }
+function peutRediger(doc){ return !!sessionUser&&(REDACTEURS[doc]?roleEst(REDACTEURS[doc],sessionUser.role):hasDroit(doc)); }
+var REFUS_REGLEMENT={br:'VOTRE RÔLE NE PERMET PAS DE RÉGLER UN FOURNISSEUR.',bl:'VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UN BON DE LIVRAISON.',fac:'VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UNE FACTURE.'};
+var REGLES_ANCIENNES='LES RÈGLES DE LA BASE NE SONT PAS ENCORE À JOUR : ELLES REFUSERAIENT CE RÈGLEMENT.\nL\'ADMINISTRATEUR DOIT LES PUBLIER UNE FOIS (PARAMÈTRES > UTILISATEURS, « RÈGLES DE LA BASE »).';
+var relectureRegles=null;                        /* minuterie de la relecture en cours (un seul message, même après deux clics) */
+/* vrai si le règlement peut continuer. « reprise » (facultatif) : ce qu'il faut refaire si les règles, crues anciennes, se révèlent à jour. */
+function autoriseReglement(doc,reprise){
+  if(!peutRegler(doc)){ alert(REFUS_REGLEMENT[doc]); return false; }
+  /* le caissier règle les fournisseurs depuis la version 2.1 : des règles plus anciennes refuseraient l'enregistrement.
+     Elles ont peut-être été publiées depuis l'ouverture de la page : on relit leur état avant de dire non.
+     Sans réponse au bout de 4 secondes (connexion coupée), on s'en tient à ce qu'on savait. */
+  if(doc==='br'&&sessionUser.role==='caissier'&&MOTEUR.etatRegles()==='anciennes'){
+    if(relectureRegles) return false;
+    var moi=setTimeout(function(){ suite('anciennes'); },4000);
+    var suite=function(etat){
+      if(relectureRegles!==moi) return;          /* réponse arrivée après le délai, ou d'une demande précédente : sans suite */
+      clearTimeout(moi); relectureRegles=null;
+      if(etat==='anciennes') alert(REGLES_ANCIENNES); else if(reprise) reprise();
+    };
+    relectureRegles=moi;
+    MOTEUR.sonderRegles(suite);
+    return false;
+  }
+  return true;
+}
+
+/* ── Paramètres > Utilisateurs : ce que fait chaque rôle (lu dans les tables ci-dessus, pour ne jamais dire autre chose que l'application) ── */
+var ECRANS={dashboard:'Accueil',bc:'Commandes',br:'Réceptions',devis:'Devis',bl:'Livraisons',factures:'Factures',stock:'Stock',caisse:'Caisse',rapports:'Rapports',donnees:'Données de base',parametres:'Paramètres'};   /* dans l'ordre du menu */
+function renderRoles(){
+  var el=document.getElementById('roles-list'); if(!el) return;
+  /* data-titre : le nom de la colonne, affiché devant la réponse sur téléphone (une fiche par rôle) */
+  function oui(v,titre){ return v?'<td class="oui" data-titre="'+titre+'"><i class="ic ic-check"></i><span class="sr">Oui</span></td>':'<td class="non" data-titre="'+titre+'"><span aria-hidden="true">—</span><span class="sr">Non</span></td>'; }
+  el.innerHTML=Object.keys(ROLES).map(function(role){
+    var d=ROLES[role].droits, tout=d.indexOf('*')>=0;
+    var ecrans=Object.keys(ECRANS).filter(function(p){ return tout||d.indexOf(p)>=0; }).map(function(p){
+      return ECRANS[p]+(REDACTEURS[p]&&!roleEst(REDACTEURS[p],role)?' (pour régler, sans créer de bon)':''); });
+    return '<tr><td><b>'+esc(ROLES[role].label)+'</b></td><td data-titre="Écrans">'+(tout?'Tous, avec les paramètres':esc(ecrans.join(', ')))+'</td>'+oui(roleEst(REGLEURS.br,role),'Règle les fournisseurs')+oui(roleEst(REGLEURS.bl,role),'Encaisse les bons de livraison')+oui(roleEst(REGLEURS.fac,role),'Encaisse les factures')+'</tr>';
+  }).join('');
+}
+
+/* ── Règles de la base : l'application sait si celles qui sont en ligne sont à jour, les copie et ouvre la page où les publier ── */
+var REGLES_TEXTE="{\n  \"rules\": {\n    \".read\": false,\n    \".write\": false,\n    \"logispro\": {\n      \".read\": \"auth != null && (!root.child('logispro/utilisateurs/'+auth.uid).exists() || root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true)\",\n      \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'admin')\",\n      \"meta\": {\n        \"premierAdmin\": {\n          \".write\": \"auth != null && !data.exists() && !root.child('logispro/utilisateurs').exists() && newData.val() === auth.uid\"\n        }\n      },\n      \"utilisateurs\": {\n        \"$uid\": {\n          \".read\": \"auth != null && auth.uid === $uid\",\n          \".write\": \"auth != null && auth.uid === $uid && !data.exists() && newData.exists() && newData.child('actif').val() === true && (newData.child('role').val() === 'lecture' || (newData.child('role').val() === 'admin' && root.child('logispro/meta/premierAdmin').val() === auth.uid))\",\n          \".validate\": \"newData.hasChildren(['id', 'login', 'nom', 'role', 'actif']) && newData.child('actif').isBoolean() && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'manager' || newData.child('role').val() === 'caissier' || newData.child('role').val() === 'magasinier' || newData.child('role').val() === 'commercial' || newData.child('role').val() === 'lecture')\"\n        }\n      },\n      \"compteurs\": {\n        \"BC\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"BR\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"P\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"BL\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"DEV\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"FAC\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        },\n        \"AV\": {\n          \"$an\": {\n            \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))\",\n            \".validate\": \"newData.isNumber()\"\n          }\n        }\n      },\n      \"categories\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"unites\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"services\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"fournisseurs\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"clients\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"vehicules\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"produits\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"comptesCaisse\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier'))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"bonsCommande\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"bonsReception\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()) || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && data.exists() && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"bonsLivraison\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.exists()) || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && data.exists() && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"devis\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"factures\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"avoirs\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"ajustements\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && !data.exists() && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      },\n      \"operationsCaisse\": {\n        \"$cle\": {\n          \".write\": \"auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && !data.exists() && newData.exists()))\",\n          \".validate\": \"newData.isString() && newData.val().length < 1000000\"\n        }\n      }\n    },\n    \"logisproRegles\": {\n      \"v21\": {\n        \".read\": \"auth != null\"\n      }\n    }\n  }\n}\n";
+var ETATS_REGLES={
+  ajour:    ['À JOUR','badge-green','Les règles en ligne sont celles de cette version : la base applique à chaque rôle les droits du tableau ci-dessus.'],
+  anciennes:['À METTRE À JOUR','badge-red','Les règles en ligne sont plus anciennes que cette version. Tant qu\'elles ne sont pas publiées, la base refuse au caissier le règlement d\'un fournisseur ; le reste fonctionne.'],
+  ouvertes: ['SANS PROTECTION','badge-orange','Les règles en ligne laissent tout compte connecté écrire partout : seuls les menus limitent les rôles. Publiez les règles pour que la base les applique.'],
+  inconnu:  ['NON VÉRIFIÉ','badge-gray','L\'état des règles en ligne n\'a pas pu être vérifié (connexion coupée ?). Cliquez sur « Vérifier ».']
+};
+function majCarteRegles(){
+  var e=ETATS_REGLES[MOTEUR.etatRegles()||'inconnu'], b=document.getElementById('regles-etat'), t=document.getElementById('regles-texte'), o=document.getElementById('regles-etapes');
+  if(b){ b.textContent=e[0]; b.className='badge '+e[1]; }
+  if(t) t.textContent=e[2];
+  if(o) o.style.display=MOTEUR.etatRegles()==='ajour'?'none':'';
+  /* la page des règles de la console : projet et nom de la base viennent de config.js (https://<base>.<région>.firebasedatabase.app) */
+  var lien=document.getElementById('lien-regles-firebase'), c=window.CONFIG_GARAGE||{}, m=/^https:\/\/([a-z0-9-]+)\.(?:[a-z0-9-]+\.)?(?:firebasedatabase\.app|firebaseio\.com)/.exec(c.databaseURL||'');
+  if(lien){ if(c.projectId) lien.href='https://console.firebase.google.com/project/'+encodeURIComponent(c.projectId)+'/database'+(m?'/'+m[1]+'/rules':''); else lien.style.display='none'; }
+}
+function majAlerteRegles(){
+  var a=document.getElementById('dash-regles'); if(!a) return;
+  a.style.display=(sessionUser&&sessionUser.role==='admin'&&MOTEUR.etatRegles()==='anciennes')?'':'none';
+}
+window.apresSondeRegles=function(){ majCarteRegles(); majAlerteRegles(); };
+/* contrôle complet, depuis la carte : dit aussi si les règles en ligne sont sans protection par rôle */
+function verifierRegles(){ var b=document.getElementById('regles-etat'); if(b&&MOTEUR.etatRegles()===null){ b.textContent='VÉRIFICATION…'; } MOTEUR.sonderRegles(null,true); }
+function voirRegles(){
+  var b=document.querySelector('.nav-btn[data-page="parametres"]'); if(!b||!hasDroit('parametres')) return;
+  b.click(); showParTab('utilisateurs');
+  setTimeout(function(){ var c=document.getElementById('carte-regles'); if(c&&c.scrollIntoView) c.scrollIntoView(); },60);
+}
+function copierRegles(){
+  var zone=document.getElementById('regles-zone');
+  function fait(){ if(zone) zone.style.display='none'; alert('RÈGLES COPIÉES.\nDANS LA CONSOLE FIREBASE : CLIQUEZ DANS LE TEXTE DES RÈGLES, CTRL + A, CTRL + V, PUIS « PUBLIER ».'); }
+  function alaMain(){              /* la copie automatique est refusée par le navigateur : le texte est montré, déjà sélectionné */
+    if(!zone){ alert('LA COPIE AUTOMATIQUE A ÉCHOUÉ.'); return; }
+    zone.value=REGLES_TEXTE; zone.style.display='block'; zone.focus(); zone.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    if(ok) fait(); else alert('LA COPIE AUTOMATIQUE A ÉCHOUÉ : LE TEXTE DES RÈGLES EST AFFICHÉ ET SÉLECTIONNÉ, FAITES CTRL + C.');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(REGLES_TEXTE).then(fait,alaMain); }
+  else alaMain();
+}
+/* au retour sur l'onglet du navigateur (après la console Firebase, par exemple), l'état des règles est relu */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!sessionUser) return;
+  var c=document.getElementById('carte-regles'), vue=!!c&&c.offsetParent!==null;
+  if(vue||MOTEUR.etatRegles()==='anciennes') MOTEUR.sonderRegles(null,vue);
+});
+
 /* les trois fenêtres de règlement sortent de leur page : elles s'ouvrent ainsi depuis n'importe quel écran */
 var FENETRES_REGLEMENT={'modal-reglement':['enregistrerReglement','fermerModalReglement'],'modal-regl-bl':['enregistrerReglementBL','fermerReglementBL'],'modal-reglement-client':['enregistrerReglementClient','fermerReglementClient']};
 Object.keys(FENETRES_REGLEMENT).forEach(function(id){ var m=document.getElementById(id); if(m) document.body.appendChild(m); });
@@ -3888,23 +4039,23 @@ function poserFiltre(page,id,v){ filtreListe(id,v); filtreRaccourci[page]=functi
 function defaireFiltre(page){ var f=filtreRaccourci[page]; if(!f) return; delete filtreRaccourci[page]; try{ f(); }catch(e){} }
 [].forEach.call(document.querySelectorAll('.nav-btn[data-page]'),function(b){ b.addEventListener('click',function(){ defaireFiltre(b.getAttribute('data-page')); }); });
 var RACCOURCIS={
-  'bl-nouveau':  {page:'bl',       aller:function(){ showBLTab('nouveau'); }},
+  'bl-nouveau':  {page:'bl',       redige:'bl', aller:function(){ showBLTab('nouveau'); }},
   'dv-nouveau':  {page:'devis',    aller:function(){ showDevisTab('nouveau'); }},
   'fac-nouveau': {page:'factures', aller:function(){ showFacTab('nouveau'); }},
-  'br-nouveau':  {page:'br',       aller:function(){ showBRTab('nouveau'); }},
+  'br-nouveau':  {page:'br',       redige:'br', aller:function(){ showBRTab('nouveau'); }},
   'bc-nouveau':  {page:'bc',       aller:function(){ showBCTab('nouveau'); }},
   'op-nouvelle': {page:'caisse',   aller:function(){ showCaisseTab('operation'); }},
-  'dettes':      {page:'br',       aller:function(fourId){
+  'dettes':      {page:'br',       regle:'br', aller:function(fourId){
                     var f=fourId?fournisseurs.find(function(x){ return x.id===fourId; }):null;
                     acSetValue('dette-filter-fourn',f?f.id:'',f?f.nom:''); poserFiltre('br','dette-filter-statut','reste');
                     if(f){ var ret=filtreRaccourci.br; filtreRaccourci.br=function(){ ret(); if(acGetValue('dette-filter-fourn')===f.id) acSetValue('dette-filter-fourn','',''); }; }
                     showBRTab('dettes'); }},
-  'creances':    {page:'factures', aller:function(cliId){
+  'creances':    {page:'factures', regle:'fac', aller:function(cliId){
                     var c=cliId?clients.find(function(x){ return x.id===cliId; }):null;
                     acSetValue('cr-filter-client',c?c.id:'',c?c.nom:''); poserFiltre('factures','cr-filter-statut','reste');
                     if(c){ var ret=filtreRaccourci.factures; filtreRaccourci.factures=function(){ ret(); if(acGetValue('cr-filter-client')===c.id) acSetValue('cr-filter-client','',''); }; }
                     showFacTab('creances'); }},
-  'bl-a-regler': {page:'bl',       aller:function(){ ['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){ filtreListe(id,''); });
+  'bl-a-regler': {page:'bl',       regle:'bl', aller:function(){ ['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){ filtreListe(id,''); });
                     acSetValue('bl-filter-client','',''); poserFiltre('bl','bl-filter-statut','valide'); showBLTab('journal'); }},
   'caisse':      {page:'caisse'},
   'ca':          {page:'rapports'},
@@ -3913,7 +4064,7 @@ var RACCOURCIS={
   'devis-cours': {page:'devis',    aller:function(){ ['dv-filter-search','dv-filter-debut','dv-filter-fin'].forEach(function(id){ filtreListe(id,''); }); poserFiltre('devis','dv-filter-statut','envoye'); showDevisTab('journal'); }},
   'fac-emises':  {page:'factures', aller:function(){ ['fac-filter-search','fac-filter-debut','fac-filter-fin'].forEach(function(id){ filtreListe(id,''); }); poserFiltre('factures','fac-filter-statut','emise'); showFacTab('journal'); }}
 };
-function peutRaccourci(nom){ var r=RACCOURCIS[nom]; return !!r&&!!sessionUser&&hasDroit(r.page); }
+function peutRaccourci(nom){ var r=RACCOURCIS[nom]; return !!r&&!!sessionUser&&hasDroit(r.page)&&(!r.redige||peutRediger(r.redige))&&(!r.regle||peutRegler(r.regle)); }
 function raccourci(nom,arg){
   var r=RACCOURCIS[nom]; if(!r) return;
   if(!peutRaccourci(nom)){ alert('VOTRE RÔLE NE DONNE PAS ACCÈS À CET ÉCRAN.'); return; }
@@ -3925,6 +4076,8 @@ function raccourci(nom,arg){
 /* boutons de raccourci écrits dans la page : montrés seulement à qui a l'écran visé */
 function majRaccourcis(){
   [].forEach.call(document.querySelectorAll('[data-raccourci]'),function(b){ b.style.display=peutRaccourci(b.getAttribute('data-raccourci'))?'':'none'; });
+  [].forEach.call(document.querySelectorAll('[data-redige]'),function(b){ b.style.display=peutRediger(b.getAttribute('data-redige'))?'':'none'; });
+  [].forEach.call(document.querySelectorAll('[data-regle]'),function(b){ b.style.display=peutRegler(b.getAttribute('data-regle'))?'':'none'; });
   var aide=document.getElementById('op-aide');
   if(aide) aide.style.display=[].some.call(aide.querySelectorAll('[data-raccourci]'),function(b){ return b.style.display!=='none'; })?'':'none';
   try{
@@ -4544,6 +4697,7 @@ function resetVehForm(){ ['veh-mat','veh-marque','veh-modele','veh-annee'].forEa
 // BL — BON DE LIVRAISON
 // ============================================================
 function showBLTab(tab){
+  if(tab==='nouveau'&&sessionUser&&!peutRediger('bl')) tab='journal';
   document.getElementById('bl-nouveau').style.display=tab==='nouveau'?'block':'none';
   document.getElementById('bl-journal').style.display=tab==='journal'?'block':'none';
   document.getElementById('bl-tab-nouveau').className='btn '+(tab==='nouveau'?'btn-primary':'btn-secondary');
@@ -4693,6 +4847,7 @@ function calcBLTotaux(){
   document.getElementById('bl-lettres').textContent=numLetters(ht+tva);
 }
 function saveBL(statut){
+  if(!peutRediger('bl')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE LIVRAISON.'); return; }
   var cliId=parseInt(document.getElementById('bl-client').value)||0;
   var date=document.getElementById('bl-date').value;
   if(!cliId){alert('SÉLECTIONNEZ UN CLIENT.');return;}
@@ -4749,6 +4904,7 @@ function renderBLJournal(){
   var badges={brouillon:'badge-orange',valide:'badge-green',regle:'badge-purple',facture:'badge-blue',annule:'badge-red'};
   var labels={brouillon:'BROUILLON',valide:'VALIDÉ',regle:'RÉGLÉ',facture:'FACTURÉ',annule:'ANNULÉ'};
   document.getElementById('bl-empty').style.display=list.length===0?'block':'none';
+  var redige=peutRediger('bl'), regle=peutRegler('bl');
   document.getElementById('bl-list').innerHTML=list.map(function(bl){
     return '<tr>'+
       '<td><span style="font-family:monospace;font-weight:600;color:#26367F;">'+bl.numero+'</span></td>'+
@@ -4760,16 +4916,18 @@ function renderBLJournal(){
       '<td><span class="badge '+(badges[bl.statut]||'badge-gray')+'">'+(labels[bl.statut]||bl.statut)+'</span></td>'+
       '<td><div class="btn-group">'+
         '<button class="btn btn-secondary btn-sm" onclick="voirBL('+bl.id+')" title="Voir et imprimer" aria-label="Voir et imprimer"><i class="ic ic-eye"></i></button>'+
-        (bl.statut==='brouillon'?'<button class="btn btn-warning btn-sm" onclick="editBL('+bl.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>':'')+ 
-        (bl.statut==='valide'?'<button class="btn btn-warning btn-sm" onclick="ouvrirReglementBL('+bl.id+')"><i class="ic ic-banknote"></i> RÉGLER</button>':'')+ 
+        (bl.statut==='brouillon'&&redige?'<button class="btn btn-warning btn-sm" onclick="editBL('+bl.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>':'')+ 
+        (bl.statut==='valide'&&regle?'<button class="btn btn-warning btn-sm" onclick="ouvrirReglementBL('+bl.id+')"><i class="ic ic-banknote"></i> RÉGLER</button>':'')+ 
         (bl.statut==='valide'||bl.statut==='regle'?'<button class="btn btn-success btn-sm" onclick="creerFACdepuisBL('+bl.id+')"><i class="ic ic-receipt"></i> FACTURER</button>':'')+ 
-        (bl.statut!=='annule'&&bl.statut!=='regle'?'<button class="btn btn-danger btn-sm" onclick="annulerBL('+bl.id+')" title="Annuler" aria-label="Annuler"><i class="ic ic-ban"></i></button>':'')+
+        (bl.statut!=='annule'&&bl.statut!=='regle'&&redige?'<button class="btn btn-danger btn-sm" onclick="annulerBL('+bl.id+')" title="Annuler" aria-label="Annuler"><i class="ic ic-ban"></i></button>':'')+
       '</div></td></tr>';
   }).join('');
 }
 function resetBLFilters(){['bl-filter-search','bl-filter-debut','bl-filter-fin'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});acSetValue('bl-filter-client','','');document.getElementById('bl-filter-statut').value='';renderBLJournal();}
-function editBL(id){var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl||bl.statut!=='brouillon'){alert('SEULS LES BROUILLONS SONT MODIFIABLES.');return;}editingBLId=id;refreshBLClientSelect();onBLClientChange();document.getElementById('bl-numero').textContent=bl.numero;document.getElementById('bl-date').value=bl.date;acSetValue('bl-client',bl.clientId,bl.clientNom);onBLClientChange();document.getElementById('bl-vehicule').value=bl.vehiculeId||'';document.getElementById('bl-tva-check').checked=bl.avecTva;document.getElementById('bl-tva').value=bl.tva||19;document.getElementById('bl-notes').value=bl.notes||'';toggleBLTva();currentBLLines=bl.lignes.map(function(l){return Object.assign({},l);});renderBLLines();showBLTab('nouveau');}
+function editBL(id){
+  if(!peutRediger('bl')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE LIVRAISON.'); return; }var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl||bl.statut!=='brouillon'){alert('SEULS LES BROUILLONS SONT MODIFIABLES.');return;}editingBLId=id;refreshBLClientSelect();onBLClientChange();document.getElementById('bl-numero').textContent=bl.numero;document.getElementById('bl-date').value=bl.date;acSetValue('bl-client',bl.clientId,bl.clientNom);onBLClientChange();document.getElementById('bl-vehicule').value=bl.vehiculeId||'';document.getElementById('bl-tva-check').checked=bl.avecTva;document.getElementById('bl-tva').value=bl.tva||19;document.getElementById('bl-notes').value=bl.notes||'';toggleBLTva();currentBLLines=bl.lignes.map(function(l){return Object.assign({},l);});renderBLLines();showBLTab('nouveau');}
 function annulerBL(id){
+  if(!peutRediger('bl')){ alert('VOTRE RÔLE NE PERMET PAS DE CRÉER NI DE MODIFIER UN BON DE LIVRAISON.'); return; }
   var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl||bl.statut==='annule')return;
   if(bl.statut==='facture'){alert('CE BL EST FACTURÉ : POUR L\'ANNULER, FAITES UN AVOIR SUR LA FACTURE.');return;}
   if((bl.montantPaye||0)>0){alert('CE BL A DÉJÀ ÉTÉ ENCAISSÉ EN PARTIE ('+fmtN(bl.montantPaye)+') : IL NE PEUT PAS ÊTRE ANNULÉ.');return;}
@@ -5129,7 +5287,7 @@ function renderFACJournal(){
       '<td><div class="btn-group">'+
         '<button class="btn btn-secondary btn-sm" onclick="voirFAC('+f.id+')" title="Voir et imprimer" aria-label="Voir et imprimer"><i class="ic ic-eye"></i></button>'+
         (f.statut==='brouillon'?'<button class="btn btn-warning btn-sm" onclick="editFAC('+f.id+')" title="Modifier" aria-label="Modifier"><i class="ic ic-pencil"></i></button>':'')+
-        (f.statut==='emise'&&reste>0.01?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+ 
+        (f.statut==='emise'&&reste>0.01&&peutRegler('fac')?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+ 
         (f.statut==='emise'||f.statut==='payee'?'<button class="btn btn-danger btn-sm" onclick="creerAvoir('+f.id+')"><i class="ic ic-clipboard-list"></i> AVOIR</button>':'')+
       '</div></td></tr>';
   }).join('');
@@ -5158,7 +5316,7 @@ function majReglementClient(){
   if(champ&&(champ.value===''||champ.getAttribute('data-propose')===champ.value)){champ.value=reste.toFixed(2);champ.setAttribute('data-propose',champ.value);}
 }
 function ouvrirReglementClient(facId,note){
-  if(!hasDroit('factures')){alert('VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UNE FACTURE.');return;}
+  if(!autoriseReglement('fac'))return;
   var f=factures.find(function(x){return x.id===facId;});if(!f)return;
   if(f.statut!=='emise'){alert('SEULE UNE FACTURE ÉMISE, PAS ENCORE SOLDÉE, PEUT ÊTRE ENCAISSÉE.');return;}
   noteReglementClient=note||'';
@@ -5177,6 +5335,7 @@ function ouvrirReglementClient(facId,note){
 }
 function fermerReglementClient(){document.getElementById('modal-reglement-client').style.display='none';}
 function enregistrerReglementClient(){
+  if(!autoriseReglement('fac')) return;
   var facId=parseInt(document.getElementById('reg-cli-fac-id').value);
   var montant=arr2(document.getElementById('reg-cli-montant').value);
   var mode=document.getElementById('reg-cli-mode').value;
@@ -5226,7 +5385,7 @@ function renderCreances(){
     '<td style="text-align:right;color:#178455;">'+fmtN(paye)+'</td>'+
     '<td style="text-align:right;font-weight:700;color:'+(reste>0.01?'#CD2026':'#178455')+';">'+fmtN(reste)+'</td>'+
     '<td><span class="badge '+badgeCl+'">'+statut+'</span></td>'+
-    '<td>'+(reste>0.01?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+'</td></tr>';
+    '<td>'+(reste>0.01&&peutRegler('fac')?'<button class="btn btn-success btn-sm" onclick="ouvrirReglementClient('+f.id+')"><i class="ic ic-credit-card"></i> ENCAISSER</button>':'')+'</td></tr>';
   }).join('');
 }
 function resetCRFilters(){acSetValue('cr-filter-client','','');document.getElementById('cr-filter-statut').value='';renderCreances();}
@@ -5531,6 +5690,7 @@ function renderRapAchats(){
 // ============================================================
 function renderDashboard(){
   document.getElementById('dash-date').textContent=new Date().toLocaleDateString('fr-DZ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  majAlerteRegles();
   renderRaccourcisAccueil();
   // KPIs
   var totalSolde=comptesCaisse.reduce(function(s,c){return s+getSoldeCompte(c.id);},0);
@@ -5561,7 +5721,7 @@ function renderDashboard(){
       (versStock?'<button type="button" class="lien-code" style="font-size:11px;" title="Ouvrir la fiche de stock" onclick="ouvrirFicheStock('+p.id+')">'+esc(p.code)+'</button>':'<span style="font-size:11px;font-family:monospace;color:#3B4FB8;">'+esc(p.code)+'</span>')+
       '</div><div style="text-align:right;"><div style="font-weight:600;color:'+(zero?'#CD2026':'#B36B00')+';">'+(p.stock||0)+' en stock</div><div style="font-size:11px;color:#8D94AD;">min: '+(p.stockMin||0)+'</div></div></div>';}).join('');
   // Dettes
-  var regler=hasDroit('br');
+  var regler=peutRegler('br');
   var topDettes=brsValides.filter(function(br){return (br.totalTTC-(br.montantPaye||0))>0.01;}).sort(function(a,b){return (b.totalTTC-(b.montantPaye||0))-(a.totalTTC-(a.montantPaye||0));}).slice(0,5);
   document.getElementById('dash-dettes').innerHTML=topDettes.length===0?'<div class="empty" style="padding:20px;"><i class="ic ic-check"></i> Aucune dette</div>':
     topDettes.map(function(br){var r=br.totalTTC-(br.montantPaye||0);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><b>'+esc(br.fournisseurNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#5E6683;">'+br.numero+'</span></div>'+
@@ -5572,7 +5732,7 @@ function renderDashboard(){
     return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(badges[d.statut]||'badge-gray')+'">'+d.statut.toUpperCase()+'</span> <b>'+esc(d.clientNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#26367F;">'+d.numero+'</span></div><div style="text-align:right;font-weight:600;">'+fmtN(d.totalTTC)+'<br><span style="font-size:11px;color:#8D94AD;">'+fmtD(d.date)+'</span></div></div>';
   }).join('')||'<div class="empty" style="padding:20px;">Aucun devis</div>';
   // Dernières factures
-  var encaisser=hasDroit('factures');
+  var encaisser=peutRegler('fac');
   document.getElementById('dash-factures').innerHTML=factures.slice().sort(function(a,b){return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0)));}).slice(0,5).map(function(f){
     var badges={brouillon:'badge-gray',emise:'badge-blue',payee:'badge-green',annulee:'badge-red'};
     var aEncaisser=encaisser&&f.statut==='emise'&&arr2(duFacture(f)-(f.montantPaye||0))>0.01;
@@ -5610,6 +5770,7 @@ function saveEntreprise(){
 // Utilisateurs
 function renderUtilisateurs(){
   var el=document.getElementById('usr-list');if(!el)return;
+  renderRoles(); majCarteRegles(); verifierRegles();
   /* l'adresse de la console est celle du projet Firebase de config.js ; sans projet, pas de bouton */
   var lien=document.getElementById('lien-comptes-firebase'), projet=(window.CONFIG_GARAGE||{}).projectId;
   if(lien){ if(projet) lien.href='https://console.firebase.google.com/project/'+encodeURIComponent(projet)+'/authentication/users'; else lien.style.display='none'; }
@@ -5862,7 +6023,7 @@ function voirFicheProduitBL(pId){
 // FIX 5 : Règlement BL
 // ============================================================
 function ouvrirReglementBL(blId,note){
-  if(!hasDroit('bl')){alert('VOTRE RÔLE NE PERMET PAS D\'ENCAISSER UN BON DE LIVRAISON.');return;}
+  if(!autoriseReglement('bl'))return;
   var bl=bonsLivraison.find(function(b){return b.id===blId;});if(!bl)return;
   if(bl.statut!=='valide'){alert('SEUL UN BON DE LIVRAISON VALIDÉ, PAS ENCORE SOLDÉ NI FACTURÉ, PEUT ÊTRE ENCAISSÉ.');return;}
   document.getElementById('regl-bl-id').value=blId;
@@ -5884,6 +6045,7 @@ function ouvrirReglementBL(blId,note){
 }
 function fermerReglementBL(){document.getElementById('modal-regl-bl').style.display='none';}
 function enregistrerReglementBL(){
+  if(!autoriseReglement('bl')) return;
   var blId=parseInt(document.getElementById('regl-bl-id').value);
   var montant=parseFloat(document.getElementById('regl-bl-montant').value)||0;
   var mode=document.getElementById('regl-bl-mode').value;
@@ -6917,9 +7079,9 @@ function canDo(module, action){
 function getDefaultPerm(role, module, action){
   var defaults = {
     manager:    {voir:true, creer:true, modifier:true, valider:true, imprimer:true, accepter:true, emettre:true, encaisser:true, avoir:true, export:true, convertir_bl:true, regler:true, regler_dette:true, ajustement_inventaire:true, creer_operation:true, supprimer:false, supprimer_operation:false, gerer_comptes:false, gerer_utilisateurs:false, gerer_permissions:false, gerer_exercices:false},
-    caissier:   {voir:true, creer_operation:true, encaisser:true, imprimer:true, export:true, creer:false, modifier:false, valider:false, supprimer:false, avoir:false, gerer_comptes:false},
+    caissier:   {voir:true, creer_operation:true, encaisser:true, regler:true, regler_dette:true, imprimer:true, export:true, creer:false, modifier:false, valider:false, supprimer:false, avoir:false, gerer_comptes:false},
     magasinier: {voir:true, creer:true, modifier:true, valider:true, imprimer:true, ajustement_inventaire:true, creer:false, supprimer:false, encaisser:false, avoir:false},
-    commercial: {voir:true, creer:true, modifier:true, imprimer:true, accepter:true, convertir_bl:true, encaisser:false, avoir:false, valider:false, supprimer:false},
+    commercial: {voir:true, creer:true, modifier:true, imprimer:true, accepter:true, convertir_bl:true, encaisser:true, regler:true, avoir:false, valider:false, supprimer:false},
     lecture:    {voir:true}
   };
   var rd = defaults[role]||{};
@@ -7478,6 +7640,31 @@ var MOTEUR=(function(){
   }
   function codeErreur(e){return (e&&(e.code||e.message))||'erreur inconnue';}
 
+  // ---------- les règles en ligne sont-elles celles que cette version attend ? ----------
+  // La base ne laisse pas lire ses règles. Celles de cette version ouvrent en lecture un repère vide (logisproRegles/<repère>) et rien
+  // d'autre hors de « logispro ». À l'ouverture, on lit ce repère :
+  //   lu      → 'ajour'     : les règles attendues sont en place
+  //   refusé  → 'anciennes' : des règles plus anciennes (elles refusent ce que cette version a ouvert à un rôle)
+  //   autre   → null        : pas vérifié (hors ligne, erreur)
+  // Le contrôle complet (demandé depuis Paramètres) lit en plus un chemin voisin qui doit rester fermé : s'il se lit aussi,
+  // ce sont des règles sans protection par rôle → 'ouvertes' (tout compte connecté écrit partout).
+  var REPERE_REGLES='v21',etatRegles=null;
+  function refusLecture(e){return /permission/i.test(String((e&&(e.code||e.message))||''));}
+  function sonderRegles(suite,complet){
+    var rep=null,voisin=null,restant=complet?2:1;
+    function fin(){
+      if(--restant)return;
+      etatRegles=rep===true?(voisin===true?'ouvertes':'ajour'):rep===false?'anciennes':null;
+      try{if(window.apresSondeRegles)window.apresSondeRegles(etatRegles);}catch(e){console.error('sonde des règles',e);}
+      if(suite)suite(etatRegles);
+    }
+    try{
+      var db=firebase.database();
+      db.ref('logisproRegles/'+REPERE_REGLES).once('value').then(function(){rep=true;fin();},function(e){if(refusLecture(e))rep=false;fin();});
+      if(complet)db.ref('logisproRegles/ferme').once('value').then(function(){voisin=true;fin();},function(e){if(refusLecture(e))voisin=false;fin();});
+    }catch(e){restant=1;fin();}
+  }
+
   // ---------- réception des données ----------
   function recevoir(c,valeurs){
     valeurs=valeurs||{};
@@ -7660,7 +7847,8 @@ var MOTEUR=(function(){
         base.child(c).once('value').then(function(s){recevoir(c,s.val());},function(){}).then(function(){if(--reste===0)fini();});
       });
       base.child('reglages').once('value').then(function(s){recevoirReglages(s.val());},function(){});
-      dire('L\'ENREGISTREMENT A ÉTÉ REFUSÉ PAR LE SERVEUR ('+codeErreur(err)+').\nVOTRE DERNIÈRE OPÉRATION N\'A PAS ÉTÉ GARDÉE : L\'ÉCRAN REVIENT À CE QUI EST ENREGISTRÉ.');
+      dire('L\'ENREGISTREMENT A ÉTÉ REFUSÉ PAR LE SERVEUR ('+codeErreur(err)+').\nVOTRE DERNIÈRE OPÉRATION N\'A PAS ÉTÉ GARDÉE : L\'ÉCRAN REVIENT À CE QUI EST ENREGISTRÉ.'+
+        (etatRegles==='anciennes'?'\n\nLES RÈGLES DE LA BASE NE SONT PAS À JOUR POUR CETTE VERSION : L\'ADMINISTRATEUR DOIT LES PUBLIER (PARAMÈTRES > UTILISATEURS).':''));
     });
   }
   function enregistrer(extra){
@@ -7888,6 +8076,7 @@ var MOTEUR=(function(){
     document.getElementById('login-overlay').style.display='none';
     etatLogin('');
     indicateur();majNumeros();
+    sonderRegles();
   }
   function apresUtilisateurs(){
     var moi=compte?profil(compte.uid):null;
@@ -8039,7 +8228,10 @@ var MOTEUR=(function(){
     instantane:instantane,
     restaurer:restaurer,
     toutEffacer:toutEffacer,
-    resume:resume
+    resume:resume,
+    etatRegles:function(){return etatRegles;},
+    repereRegles:REPERE_REGLES,
+    sonderRegles:sonderRegles
   };
 })();
 MOTEUR.demarrer();

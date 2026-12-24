@@ -18,18 +18,18 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | `t0_stock.js` | calcul du stock et du PMP, seul |
-| `t0_regles.js` | les règles de la base (`regles-base.json`) contrôlées directement : lecture, démarrage, utilisateurs, tables par rôle, compteurs |
+| `t0_regles.js` | les règles de la base (`regles-base.json`) contrôlées directement : lecture, démarrage, utilisateurs, tables par rôle, compteurs ; qui écrit dans la caisse, les bons de réception et de livraison ; le repère de version des règles (lisible avec les règles de la version, refusé avec les anciennes) |
 | `t1_demarrage.py` | connexion, premier compte administrateur, données de départ, toutes les pages |
 | `t2_scenario.py` | parcours complet : fiches, BR, BL, encaissement, facture, avoir, règlement fournisseur, inventaire, devis, caisse, suppressions |
 | `t3_deux_postes.py` | deux postes en même temps : synchronisation, numéros, rôles, coupure de connexion |
-| `t4_reglages.py` | entreprise et logo, permissions, exercices, sauvegarde, restauration, remise à zéro |
+| `t4_reglages.py` | entreprise et logo, rôles, permissions (la grille dit qu'elle ne commande que les exports), exercices, sauvegarde, restauration, remise à zéro |
 | `t5_moteur.py` | refus du serveur, garde-fous, courses entre postes |
 | `t6_volume.py` | 19 000 documents : temps d'ouverture et d'enregistrement |
 | `t7_vraie_auth.py` | la vraie bibliothèque de connexion Firebase (serveurs Google simulés), règles `auth != null` |
 | `t8_tout_ouvrir.py` | bons de commande, tous les écrans, impressions et exports avec des données |
 | `t9_apparence_fiscal.py` | coordonnées fiscales du fournisseur (saisie, recherche, impression), icônes et textes de tous les écrans, largeur des pages sur PC et téléphone, menu selon le rôle, dates, journal de caisse |
 | `t10_timbre_pied_excel.py` | droit de timbre (calcul, facture, encaissement selon le mode, rapports), pied de page sur chaque page imprimée, export Excel lu avec `openpyxl` |
-| `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran (y compris les fiches créées depuis un bon), puis tente ce qui lui est interdit ; les raccourcis de la version 2.0 (« Valider et régler », « Valider et encaisser », « Émettre et encaisser », accès directs selon le rôle) acceptés par les règles |
+| `t11_regles_roles.py` | les règles par rôle avec la vraie bibliothèque de connexion : chaque rôle fait son travail par l'écran (y compris les fiches créées depuis un bon), puis tente ce qui lui est interdit ; depuis la version 2.1 le caissier règle les fournisseurs et encaisse les bons de livraison sans créer de bon, le magasinier ne règle plus ; « Valider et encaisser », « Émettre et encaisser », accès directs selon le rôle, acceptés par les règles |
 | `t12_fiches.py` | données de base : la liste d'abord, le bouton « Nouveau … », la fenêtre de saisie (ouverture, annulation, clavier), les sept fiches, deux postes en même temps, petits écrans et téléphone |
 | `t13_stock_import.py` | écran Stock : une ligne par produit (quantités, PMP, valeur, prix de vente, états), recherche, filtres, tri, fiche produit avec les tiers, mise à jour entre deux postes, exports, 711 produits, téléphone ; import des services depuis Excel (aperçu, doublons, colonnes prix et durée, fichiers illisibles, deux postes) |
 | `t14_choix_console.py` | choisir en tapant, à la place des listes déroulantes : un service (bon de livraison), un élément du catalogue (devis), un produit en stock (bon de livraison), le produit d'un ajustement d'inventaire : filtre, clavier, prix automatique, texte repris de la recherche en cours ; bouton d'accès à la console Firebase dans Paramètres > Utilisateurs |
@@ -37,8 +37,13 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t16_sans_retour_base.py` | ne plus retourner dans Données de base : filtres par fournisseur ou par client où l'on tape (six écrans), client de la fiche véhicule, « Nouveau client » depuis la fiche véhicule, « Nouvelle catégorie » et « Nouvelle unité » depuis la fiche produit (aussi depuis un bon de réception), « Nouveau service » dans le bon de livraison et le devis ; rôles, téléphone |
 | `t17_reglement_fournisseur.py` | régler un fournisseur par les vrais boutons (Réceptions > Dettes fournisseurs > Régler) : contrôles de la fenêtre, acompte puis solde, sortie de caisse rattachée au bon, journal et solde de la caisse, téléphone ; et aucune rangée d'onglets cachée sur les onze écrans |
 | `t18_raccourcis.py` | les raccourcis de la version 2.0 : « Dettes fournisseurs » en onglet de premier niveau, « Régler » dans le Journal BR, fenêtres de règlement ouvertes depuis l'accueil (compte déjà choisi s'il n'y en a qu'un, Entrée, Échap), « Valider et régler », « Valider et encaisser », « Émettre et encaisser », accès directs et tuiles de l'accueil et de la caisse, filtres « Reste à payer » et « Reste à encaisser », durée de vie du filtre d'un raccourci, raccourcis selon le rôle, deux postes, téléphone, boutons des journaux dans leur cadre de 1920 à 1280 points |
+| `t19_qui_regle.py` | la version 2.1, avec les vraies règles : tableau « Ce que fait chaque rôle », carte « Règles de la base » (état, « Copier les règles », lien vers la page des règles de la console) ; avec les règles d'avant la 2.1 : avertissement de l'administrateur, message clair pour le caissier, rien d'écrit, le reste continue ; publication des nouvelles règles suivie sans recharger ; le magasinier ne règle plus ; règles sans protection ; téléphone |
 
-`semis20.py` est le jeu de données de l'essai t18 (fournisseurs, clients, bons validés, factures émises).
+`semis20.py` est le jeu de données des essais t18 et t19 (fournisseurs, clients, bons validés, factures émises).
+
+`postes_regles.py` prépare les postes des essais t11 et t19 : vraie bibliothèque de connexion (serveurs de Google
+simulés), vraies règles. `regles-avant-2.1.json` est la copie des règles publiées avant la version 2.1 : elle sert à
+essayer le passage des anciennes règles aux nouvelles.
 
 `faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t18
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

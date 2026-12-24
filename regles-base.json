@@ -117,13 +117,13 @@
       },
       "bonsReception": {
         "$cle": {
-          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()))",
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier') && newData.exists()) || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && data.exists() && newData.exists()))",
           ".validate": "newData.isString() && newData.val().length < 1000000"
         }
       },
       "bonsLivraison": {
         "$cle": {
-          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && newData.exists()))",
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && (((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && newData.exists()) || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') && data.exists() && newData.exists()))",
           ".validate": "newData.isString() && newData.val().length < 1000000"
         }
       },
@@ -153,9 +153,14 @@
       },
       "operationsCaisse": {
         "$cle": {
-          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'magasinier' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && !data.exists() && newData.exists()))",
+          ".write": "auth != null && root.child('logispro/utilisateurs/'+auth.uid).child('actif').val() === true && ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'manager' || root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'caissier') || ((root.child('logispro/utilisateurs/'+auth.uid).child('role').val() === 'commercial') && !data.exists() && newData.exists()))",
           ".validate": "newData.isString() && newData.val().length < 1000000"
         }
+      }
+    },
+    "logisproRegles": {
+      "v21": {
+        ".read": "auth != null"
       }
     }
   }
