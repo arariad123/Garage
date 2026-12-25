@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.3 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.4 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -236,6 +236,9 @@ Bon de commande, bon de réception, bon de livraison, devis, facture, avoir (bou
   en haut de la fenêtre.
 - Le tableau est **complété par des lignes vides** : les totaux, la somme en lettres, les notes, les signatures puis
   le pied de page sont **en bas de la feuille**, toujours au même endroit, quel que soit le nombre de lignes saisies.
+- Cette partie vide n'a **pas de traits horizontaux** (version 2.4) : il reste le trait sous la dernière ligne saisie,
+  les traits des colonnes qui descendent jusqu'au bas du tableau, et le contour. Il en va de même sur la feuille de
+  l'arrêté de caisse.
 - **Un cadre** fait le tour de chaque feuille, à 8 mm du bord du papier (version 2.3). Les traits du tableau sont
   **noirs** : 1 point pour le quadrillage, 2 points pour le contour. Les traits gris clair d'avant sortaient à peine
   d'une imprimante laser.

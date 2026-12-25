@@ -549,14 +549,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.3 — 25/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.4 — 25/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.3 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.4 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -578,7 +578,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.3 — 25/12/2026</div>
+  <div class="nav-pied">Version 2.4 — 25/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -2600,7 +2600,7 @@ function habillerDocument(html){
     '.pied-page table{width:auto;border-collapse:collapse;margin:0;}.pied-page td{border:none;padding:0 18px 0 0;font-size:10.5px;line-height:14px;text-align:left;font-weight:400;}.pied-page tr{background:none!important;}'+
     '.num-page{position:absolute;right:'+bord+';bottom:'+fond+';font-size:10.5px;line-height:14px;color:#5E6683;}'+
     '.suite{height:20px;line-height:20px;margin:0 0 6px;font-size:11px;font-weight:700;color:#5E6683;}'+
-    'table.lignes{margin-bottom:0;border:2px solid #000;}table.lignes th,table.lignes td{border:1px solid #000;}table.lignes thead th{border-bottom:2px solid #000;}'+
+    'table.lignes{margin-bottom:0;border:2px solid #000;}table.lignes th,table.lignes td{border:1px solid #000;}table.lignes thead th{border-bottom:2px solid #000;}table.lignes tr.vide td{border-top-style:none;border-bottom-style:none;}'+
     '.bas{display:flow-root;page-break-inside:avoid;break-inside:avoid;}'+
     '.pagine .bas{position:absolute;left:'+bord+';right:'+bord+';bottom:calc('+fond+' + '+(reserve+S)+'px);}'+
     '.bas .tot{line-height:1.8;}'+

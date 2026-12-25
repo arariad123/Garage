@@ -2,11 +2,14 @@
 #  - bon de commande, bon de réception, bon de livraison, devis, facture, avoir : des lignes vides complètent le tableau,
 #    les totaux, les signatures puis le pied de page sont en bas de la feuille ;
 #  - documents longs : les lignes sont réparties sur plusieurs feuilles, chacune avec l'en-tête du tableau, le pied et son numéro ;
-#  - ce que montre la fenêtre est ce qui s'imprime.
+#  - ce que montre la fenêtre est ce qui s'imprime ;
+#  - version 2.4 : la partie vide du tableau n'a plus de traits horizontaux (il reste le trait sous la dernière ligne saisie,
+#    les colonnes qui descendent jusqu'en bas et le contour du tableau).
 # Chaque document est imprimé en vrai PDF (Chrome), relu page par page avec pdfplumber.
 import sys, json, re, os, tempfile
 import pdfplumber
 from outils import *
+from quadrillage import quadrillage, partie_vide, epaisseurs
 S = Suite()
 base_vide()
 DOSSIER = tempfile.mkdtemp(prefix='feuille_')
@@ -33,7 +36,10 @@ ETAT = """(function(){ var r=document.documentElement, F=[].slice.call(document.
     entetes:F.map(function(f){ return f.querySelectorAll('table.lignes thead tr').length; }),
     barre:document.querySelectorAll('.barre-impression button').length, boutons:document.querySelectorAll('.feuille button').length,
     traits:(function(){ var t=document.querySelector('table.lignes'), c=t.querySelector('tbody td'), v=t.querySelector('tr.vide td'), k=document.querySelector('.cadre-feuille'), cs=getComputedStyle;
-      return [cs(t).borderTopWidth+' '+cs(t).borderTopColor, cs(c).borderLeftWidth+' '+cs(c).borderLeftColor, v?cs(v).borderBottomWidth+' '+cs(v).borderBottomColor:'', k?cs(k).borderTopWidth+' '+cs(k).borderTopColor:'', document.querySelectorAll('.cadre-feuille').length]; })(),
+      return [cs(t).borderTopWidth+' '+cs(t).borderTopColor, cs(c).borderLeftWidth+' '+cs(c).borderLeftColor, v?cs(v).borderLeftWidth+' '+cs(v).borderLeftColor+' '+cs(v).borderTopStyle+' '+cs(v).borderBottomStyle:'', k?cs(k).borderTopWidth+' '+cs(k).borderTopColor:'', document.querySelectorAll('.cadre-feuille').length]; })(),
+    /* la partie vide de la dernière feuille : hauteur des lignes vides (mm) ; nombre de colonnes du tableau */
+    videH:(function(){ var s=0; [].forEach.call(F[F.length-1].querySelectorAll('table.lignes tr.vide'),function(r){ s+=r.getBoundingClientRect().height; }); return mm(s); })(),
+    colonnes:document.querySelector('table.lignes thead tr').cells.length,
     largeur:F.length?mm(F[0].getBoundingClientRect().width):0, hauteur:F.length?mm(F[0].getBoundingClientRect().height):0,
     /* sur chaque feuille : le bas de la dernière ligne et le haut de ce qui vient dessous (totaux, ou pied), en points */
     marges:F.map(function(f){ var t=f.querySelector('table.lignes'), b=f.querySelector('.bas'), p=f.querySelector('.pied-page'), y=t.getBoundingClientRect().bottom;
@@ -92,6 +98,7 @@ with sync_playwright() as pw:
         w.pdf(path=chemin, prefer_css_page_size=True)
         w.emulate_media(media='print'); etat['impression'] = w.evaluate("[getComputedStyle(document.querySelector('.barre-impression')).display, getComputedStyle(document.querySelector('.feuille')).boxShadow]")
         w.close()
+        etat['quad'] = quadrillage(chemin)
         return etat, lire(chemin)
 
     print('1. Une seule ligne saisie : la feuille est remplie, les totaux sont en bas')
@@ -103,10 +110,13 @@ with sync_playwright() as pw:
         etat, pages = imprime(appel, nom.replace(' ', '_'))
         pg = pages[0]; ligne = y(pg, 'ARTICLE', bas=True); total = y(pg, mot_total); lettres = y(pg, 'DINARS') if nom != 'avoir' else total; s1 = y(pg, sig1); s2 = y(pg, sig2); rc = y(pg, 'RC', dernier=True); nis = y(pg, 'NIS', bas=True)
         dessous = max(w['bas'] for w in pg['mots'])
-        releves[nom] = {'sign': s1, 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total, 'merci': y(pg, 'Merci'), 'page': pg, 'traits': etat['traits']}
+        releves[nom] = {'sign': s1, 'videH': etat['videH'], 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total, 'merci': y(pg, 'Merci'), 'page': pg, 'traits': etat['traits']}
         S.verifie('%s : une page A4, %d lignes vides sous la ligne saisie, puis dans l\'ordre les totaux, la somme en lettres, les signatures et le pied de page' % (nom, etat['vides']),
                   len(pages) == 1 and pg['format'] == (210, 297) and etat['pages'] == '1' and etat['feuilles'] == 1 and etat['reelles'] == [1] and etat['vides'] >= 5
                   and ligne < total <= lettres < s1 and abs(s1 - s2) < 0.5 and s1 < rc < nis and nis <= 287.2 and dessous <= nis + 0.3, str((etat['vides'], ligne, total, lettres, s1, s2, rc, nis, dessous)))
+        q = etat['quad'][0]
+        S.verifie('%s : un trait sous la ligne saisie, puis plus aucun trait horizontal dans la partie vide (%s mm) jusqu\'au bas du tableau ; les %d traits de colonnes descendent d\'un seul tenant' % (nom, partie_vide(q), q['colonnes'] + 1),
+                  epaisseurs(q) == [2, 2, 1, 2] and abs(partie_vide(q) - etat['videH']) <= 1.0 and partie_vide(q) >= 40 and q['colonnes'] == etat['colonnes'] >= 4 and q['coupures'] == 0, str((q, etat['videH'], etat['colonnes'])))
         S.verifie('%s : le bouton « Imprimer » est dans la barre de la fenêtre, pas sur la feuille ; à l\'impression la barre et l\'ombre disparaissent' % nom,
                   etat['barre'] == 1 and etat['boutons'] == 0 and etat['impression'] == ['none', 'none'] and 'Imprimer' not in pg['texte'] and 'IMPRIMER' not in pg['texte'], str(etat['impression']) + pg['texte'][-80:])
     print('   relevés (mm depuis le haut du papier) :', {k_: {'signatures': r['sign'], 'phrase': r['merci'], 'bas du pied': r['pied'], 'lignes vides': r['vides'], 'traits': r['page']['traits'], 'dont épais': r['page']['epais']} for k_, r in releves.items()})
@@ -115,8 +125,8 @@ with sync_playwright() as pw:
     S.verifie('bon de livraison : « Merci pour votre visite. » sous les signatures, au-dessus du pied de page ; la phrase n\'est sur aucun autre document', bl_['merci'] is not None and bl_['sign'] + 15 < bl_['merci'] < bl_['pied'] - 14
               and 'Merci pour votre visite.' in bl_['page']['texte'] and [r['merci'] for k_, r in releves.items() if k_ != 'bon de livraison'] == [None] * 5 and 3 <= min(signs) - bl_['sign'] <= 9, str((bl_['sign'], bl_['merci'], bl_['pied'], min(signs))))
     S.verifie('un cadre fait le tour de chaque feuille, à 8 mm du bord du papier, et tout ce qui est imprimé est à l\'intérieur', all(dans_cadre(r['page']) for r in releves.values()), str({k_: r['page']['cadres'] for k_, r in releves.items()}))
-    S.verifie('les traits du tableau sont noirs : 1 point pour le quadrillage (lignes vides comprises), 2 points pour le contour du tableau et pour le cadre de la feuille ; plus aucun trait gris clair',
-              all(r['traits'] == ['2px rgb(0, 0, 0)', '1px rgb(0, 0, 0)', '1px rgb(0, 0, 0)', '2px rgb(0, 0, 0)', 1] for r in releves.values()) and all(r['page']['traits'] >= 40 and r['page']['epais'] >= 4 and r['page']['pales'] == 0 for r in releves.values()),
+    S.verifie('les traits du tableau sont noirs : 1 point pour le quadrillage (colonnes de la partie vide comprises, sans trait en haut ni en bas de leurs cases), 2 points pour le contour du tableau et pour le cadre de la feuille ; plus aucun trait gris clair',
+              all(r['traits'] == ['2px rgb(0, 0, 0)', '1px rgb(0, 0, 0)', '1px rgb(0, 0, 0) none none', '2px rgb(0, 0, 0)', 1] for r in releves.values()) and all(r['page']['traits'] >= 40 and r['page']['epais'] >= 4 and r['page']['pales'] == 0 for r in releves.values()),
               str({k_: (r['traits'], r['page']['traits'], r['page']['epais'], r['page']['pales']) for k_, r in releves.items()}))
     S.verifie('les totaux sont dans le dernier tiers de la feuille (au-delà de 190 mm sur 297)', all(r['total'] > 190 for r in releves.values()), str({k: r['total'] for k, r in releves.items()}))
     ec = releves['bon de livraison']['ecran']
@@ -127,6 +137,9 @@ with sync_playwright() as pw:
     etat5, pages5 = imprime("voirBL(BL(5,false,true))", 'bl5')
     S.verifie('bon de livraison de 5 lignes avec véhicule et notes : une page, %d lignes vides, signatures à la même hauteur' % etat5['vides'], len(pages5) == 1 and etat5['reelles'] == [5] and 3 <= etat5['vides'] < releves['bon de livraison']['vides']
               and abs(y(pages5[0], 'Signature') - releves['bon de livraison']['sign']) <= 0.5 and 'GARANTIE' in pages5[0]['texte'] and 'HILUX' in pages5[0]['texte'], str(etat5))
+    q5 = etat5['quad'][0]
+    S.verifie('5 lignes saisies : un trait sous chacune, le dernier sous la cinquième, puis la partie vide (%s mm) sans trait' % partie_vide(q5),
+              epaisseurs(q5) == [2, 2, 1, 1, 1, 1, 1, 2] and abs(partie_vide(q5) - etat5['videH']) <= 1.0 and partie_vide(q5) >= 20 and q5['coupures'] == 0, str((q5, etat5['videH'])))
     # la plus grande feuille pleine : on cherche le nombre de lignes au-delà duquel il faut une deuxième feuille
     capacite = None
     for n in range(10, 24):
@@ -135,6 +148,8 @@ with sync_playwright() as pw:
         etat_max, pages_max = etat, pages
     S.verifie('un bon de livraison tient sur une feuille jusqu\'à %s lignes ; à cette taille il ne reste plus de ligne vide et rien n\'est coupé' % capacite, capacite is not None and capacite >= 13 and etat_max['vides'] == 0 and len(pages_max) == 1
               and articles(pages_max[0]) == list(range(1, capacite + 1)) and etat_max['marges'][0][0] >= 8 and y(pages_max[0], 'Signature') > 235, str(capacite) + str(etat_max))
+    qm = etat_max['quad'][0]
+    S.verifie('feuille pleine (aucune ligne vide) : un trait sous chaque ligne, le tableau se ferme sous la dernière', epaisseurs(qm) == [2, 2] + [1] * (capacite - 1) + [2] and etat_max['videH'] == 0 and qm['coupures'] == 0, str(qm))
     S.verifie('une ligne de plus : deux feuilles, les deux dernières lignes accompagnent les totaux sur la seconde', len(pages_plus) == 2 and etat_plus['reelles'] == [capacite - 1, 2]
               and articles(pages_plus[0]) == list(range(1, capacite)) and articles(pages_plus[1]) == [capacite, capacite + 1] and y(pages_plus[1], 'NET') > 198 and y(pages_plus[0], 'NET') is None, str(etat_plus))
 
@@ -148,6 +163,10 @@ with sync_playwright() as pw:
               and abs(y(pages60[2], 'Signature') - releves['bon de livraison']['sign']) <= 0.5 and etat60['vides'] >= 3, str(etat60['vides']))
     S.verifie('sur chaque feuille, la dernière ligne s\'arrête au-dessus du pied de page (rien dessous, rien de coupé)', all(max(w['bas'] for w in pg['mots'] if w['t'] == 'ARTICLE') < y(pg, 'RC') - 3 for pg in pages60)
               and all(m[1] is None or m[1] >= 10 for m in etat60['marges']), str(etat60['marges']))
+    q60 = etat60['quad']; r60 = etat60['reelles']
+    S.verifie('sur les trois feuilles : un trait sous chaque ligne saisie ; la partie vide sans trait (%s mm) n\'est que sur la dernière, sous la dernière ligne' % partie_vide(q60[2]),
+              [epaisseurs(q) for q in q60] == [[2, 2] + [1] * (r60[0] - 1) + [2], [2, 2] + [1] * (r60[1] - 1) + [2], [2, 2] + [1] * r60[2] + [2]]
+              and abs(partie_vide(q60[2]) - etat60['videH']) <= 1.0 and partie_vide(q60[2]) >= 20 and all(q['coupures'] == 0 and q['colonnes'] == etat60['colonnes'] for q in q60), str((q60, r60, etat60['videH'])))
     S.verifie('chacune des trois feuilles a son cadre, et rien n\'en sort', all(dans_cadre(pg) for pg in pages60) and etat60['traits'][4] == 3, str([pg['cadres'] for pg in pages60]))
     etat95, pages95 = imprime("voirBR(bonsReception[1].id)", 'br95')
     S.verifie('bon de réception de 95 lignes : %d feuilles, toutes les lignes, un pied par feuille, totaux en bas de la dernière' % len(pages95), len(pages95) == etat95['feuilles'] >= 4 and sum([articles(pg) for pg in pages95], []) == list(range(1, 96))
@@ -171,7 +190,7 @@ with sync_playwright() as pw:
     tel = Poste(nav, 'tel', mobile=True).ouvrir().connexion('patron@essai.dz', 'secret1'); tel.repos(); tel.ctx.remove_listener('page', tel._fenetre)
     with tel.ctx.expect_page() as nv: tel.js("voirBL(bonsLivraison[0].id)")
     wt = nv.value; wt.wait_for_function("/\\bpagine\\b/.test(document.documentElement.className)", timeout=5000); et = wt.evaluate(ETAT); wt.close()
-    S.verifie('ouverte depuis un téléphone : même feuille, même nombre de lignes vides (la mise en page ne dépend pas de l\'écran)', et['pages'] == '1' and et['vides'] == releves['bon de livraison']['vides'] and et['largeur'] == 210.0, str(et['vides']))
+    S.verifie('ouverte depuis un téléphone : même feuille, même nombre de lignes vides (la mise en page ne dépend pas de l\'écran)', et['pages'] == '1' and et['vides'] == releves['bon de livraison']['vides'] and et['largeur'] == 210.0 and et['traits'] == releves['bon de livraison']['traits'] and et['videH'] == releves['bon de livraison']['videH'], str((et['vides'], et['traits'], et['videH'])))
 
     print('5. Société sans numéros fiscaux : pas de pied de page, la feuille reste pleine')
     a.aller('parametres')
@@ -203,7 +222,13 @@ with sync_playwright() as pw:
     for c in ('adresse', 'wilaya', 'tel1'): p.fill('#ent-' + c, ENTREPRISE[c])
     p.fill('#ent-merciBL', 'Merci pour votre visite.'); p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
 
-    print('7. Les autres impressions ne changent pas')
+    print('7. Le contrôle des traits voit bien ce qu\'il doit voir')
+    etatT, pagesT = imprime("voirBL(bonsLivraison[0].id)", 'bl_traits_remis', avant="(function(){ var s=document.createElement('style'); s.textContent='table.lignes tr.vide td{border-top-style:solid!important;border-bottom-style:solid!important;}'; document.head.appendChild(s); })()")
+    S.verifie('si l\'on remet les traits des lignes vides, le contrôle les compte (%d traits au lieu de 4) : il ne passe pas à côté' % len(etatT['quad'][0]['h']), len(etatT['quad'][0]['h']) == 3 + etatT['vides'] and etatT['vides'] >= 5 and etatT['quad'][0]['coupures'] == 0, str(etatT['quad'][0]))
+    etatC, pagesC = imprime("voirBL(bonsLivraison[0].id)", 'bl_colonne_coupee', avant="(function(){ var s=document.createElement('style'); s.textContent='table.lignes tr.vide:nth-last-child(3) td{border-left-style:none!important;border-right-style:none!important;}'; document.head.appendChild(s); })()")
+    S.verifie('si l\'on coupe les colonnes dans une ligne vide, le contrôle le voit (%d coupures)' % etatC['quad'][0]['coupures'], etatC['quad'][0]['coupures'] >= 3 and epaisseurs(etatC['quad'][0]) == [2, 2, 1, 2], str(etatC['quad'][0]))
+
+    print('8. Les autres impressions ne changent pas')
     a.ctx.on('page', a._fenetre); a.fenetres.clear()
     a.js("exportPDF('factures')"); p.wait_for_timeout(500)
     S.verifie('l\'export d\'un journal garde sa mise en page (pas de feuille à lignes vides) et son pied de page', len(a.fenetres) == 1 and 'RC N°' in a.fenetres[0] and 'Feuille A4' not in a.fenetres[0], a.fenetres[0][:120] if a.fenetres else '')

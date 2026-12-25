@@ -5,6 +5,7 @@
 #  - le caissier fait tout cela sans que les règles de la base changent (essayé aussi avec les règles d'avant la version 2.1).
 import sys, json, time, re, os, tempfile
 import pdfplumber
+from quadrillage import quadrillage, partie_vide, epaisseurs
 from postes_regles import *
 S = Suite()
 base_vide(); poser_regles(REGLES)
@@ -114,6 +115,9 @@ with sync_playwright() as pw:
     etat, pages = imprime('arrete'); t = pages[0]['texte']
     S.verifie('une page A4 : compte, journée, auteur et heure d\'impression, les six opérations puis des lignes vides', len(pages) == 1 and etat[0] == '1' and etat[1] >= 3 and etat[3] == 6 and etat[2] == 'Arrêté de caisse du ' + jour
               and 'ARRÊTÉ DE CAISSE' in t and 'Compte : CAISSE PRINCIPALE' in t and 'Journée du : ' + jour in t and 'Établi par : CAISSE' in t and re.search(r'Imprimé le : ' + re.escape(jour) + r' à \d\d h \d\d', t) is not None and 'VENTE COMPTOIR' in t, str(etat) + t[:300])
+    q = quadrillage(os.path.join(DOSSIER, 'arrete.pdf'))[0]
+    S.verifie('le tableau des opérations : un trait sous chacune des six lignes, puis la partie vide (%s mm) sans trait horizontal ; les colonnes descendent jusqu\'au bas du tableau' % partie_vide(q),
+              epaisseurs(q) == [2, 2, 1, 1, 1, 1, 1, 1, 2] and partie_vide(q) >= 15 and q['colonnes'] == 5 and q['coupures'] == 0, str(q))
     S.verifie('le récapitulatif : ouverture 40 500, entrées (3) 66 100, sorties (3) 34 100, solde attendu 72 500, compté 69 400, « MANQUE : 3 100,00 DA », et le détail du comptage',
               all(x in re.sub(r'\s+', ' ', t) for x in ["Solde à l'ouverture 40 500,00 DA", 'Entrées du jour (3) + 66 100,00 DA', 'Sorties du jour (3) − 34 100,00 DA', 'SOLDE ATTENDU 72 500,00 DA', 'Montant compté 69 400,00 DA', 'Écart MANQUE : 3 100,00 DA',
                                    'Détail du comptage : 25 × 2 000 DA ; 12 × 1 000 DA ; 8 × 500 DA ; 4 × 200 DA ; 7 × 100 DA (pièces) ; 3 × 5 DA (pièces) ; autres valeurs 1 885,00 DA.']), t[-700:])
