@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.1 du 24/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.2 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -183,6 +183,26 @@ Pour aller plus vite :
 - Un accès direct pose le filtre utile (par exemple *Reste à payer*). Ce filtre ne vaut que pour cette visite :
   en revenant sur l'écran par le menu, la liste est de nouveau complète.
 
+### Arrêté de caisse du jour (depuis la version 2.2)
+
+*Caisse > Arrêté du jour* (et **Arrêté de caisse** sur l'accueil), pour l'administrateur, le manager et le caissier :
+
+- On choisit le **compte** (la caisse, par défaut) et la **date** (aujourd'hui, par défaut).
+- L'écran donne le **solde à l'ouverture** (tout ce qui précède ce jour), les **entrées** et les **sorties** du jour
+  (virements entre comptes compris), le **solde attendu** le soir, le détail par mode de paiement et la liste des
+  opérations du jour.
+- On saisit le **montant compté**, directement ou par *Compter par billets et pièces* (billets de 2 000, 1 000, 500
+  et 200 DA, pièces de 200 à 5 DA, et une ligne pour les chèques et le reste). L'**écart** s'affiche : *Aucun écart*,
+  *Manque* ou *Excédent*.
+- **Imprimer l'arrêté** : une feuille A4 avec les opérations, le récapitulatif, le détail du comptage et les signatures
+  du caissier et du responsable. Sans montant compté, les deux lignes restent à remplir à la main.
+- L'arrêté **n'écrit rien** dans la base : ni le montant compté ni l'arrêté lui-même ne sont gardés (la feuille signée
+  fait foi). Les règles de la base ne changent donc pas.
+- **Enregistrer l'écart dans la caisse** (proposé seulement s'il y a un écart, après confirmation) ajoute une opération
+  « ÉCART DE CAISSE » : sortie pour un manque, entrée pour un excédent. Le solde du compte rejoint alors ce qui a été
+  compté. Cette opération se voit au journal et se supprime comme une opération saisie à la main.
+- Changer de compte ou de date remet le comptage à zéro.
+
 ### Qui règle, qui encaisse (depuis la version 2.1)
 
 | Rôle | Règle les fournisseurs | Encaisse les bons de livraison | Encaisse les factures |
@@ -207,6 +227,29 @@ Pour aller plus vite :
 
 *Dettes fournisseurs* est un onglet de premier niveau des réceptions depuis la version 2.0. De la version 1.4 à la
 version 1.8, il était dans une seconde rangée d'onglets que la feuille de style cachait sur ordinateur (corrigé en 1.9).
+
+## Imprimer un bon ou une facture : la feuille A4 (depuis la version 2.2)
+
+Bon de commande, bon de réception, bon de livraison, devis, facture, avoir (bouton *Voir et imprimer*, l'œil, dans le journal) :
+
+- La fenêtre montre la **feuille A4 telle qu'elle sortira de l'imprimante**. Le bouton **Imprimer** est dans la barre
+  en haut de la fenêtre.
+- Le tableau est **complété par des lignes vides** : les totaux, la somme en lettres, les notes, les signatures puis
+  le pied de page sont **en bas de la feuille**, toujours au même endroit, quel que soit le nombre de lignes saisies.
+- Sous « Signature » et « Cachet », environ 2 cm sont laissés libres avant le pied de page.
+- Le bon de réception a maintenant ses signatures : *Réceptionné par* et *Livreur / fournisseur*.
+- **Document long** : les lignes se répartissent sur plusieurs feuilles. Chaque feuille reprend l'en-tête du tableau et
+  le pied de page ; elles sont numérotées (*Page 2 / 3*) et rappellent le numéro du document. Les totaux et les
+  signatures sont en bas de la dernière. Si les totaux ne tiennent pas sous les dernières lignes, les deux dernières
+  lignes les accompagnent sur une nouvelle feuille.
+- Sur une feuille : environ 15 lignes pour un bon de livraison, 8 pour une facture complète (TVA, timbre, RIB,
+  coordonnées fiscales du client). Une désignation longue prend la place de deux lignes.
+- Dans la fenêtre d'impression du navigateur : papier **A4**, marges **Par défaut**, échelle **100 %**. Avec d'autres
+  réglages, la feuille peut être réduite ou coupée.
+- La feuille occupe toute la page ; ses marges de 10 mm sont dans la feuille elle-même. Chrome et Edge n'ont donc plus
+  la place d'ajouter la date et l'adresse en haut et en bas des pages. Avec un autre navigateur, décocher
+  *En-têtes et pieds de page* si elles apparaissent.
+- Les autres impressions (journaux, fiche produit, exercice) gardent leur mise en page.
 
 ## Droit de timbre (facture payée en espèces)
 
@@ -237,7 +280,8 @@ version 1.8, il était dans une seconde rangée d'onglets que la feuille de styl
   En dessous (tablette, téléphone), le tableau défile dans son cadre.
 - Les dates s'affichent en jour/mois/année (`21/12/2026`). Elles restent enregistrées sous la forme `2026-12-21`.
 - **Documents imprimés** : en bas de chaque page, comme sur le papier à en-tête, le RC, le NIF, le N° ART et le NIS
-  de la société (ceux de *Paramètres > Entreprise* ; sans eux, pas de pied de page).
+  de la société (ceux de *Paramètres > Entreprise* ; sans eux, pas de pied de page). Pour les bons et les factures,
+  voir *Imprimer un bon ou une facture*.
 - **Export Excel** : un vrai fichier `.xlsx` où les dates sont de vraies dates et les montants des nombres ;
   la bibliothèque d'export est fournie dans `lib/`. Si elle ne se charge pas, l'export sort en `.csv`
   (point-virgule, virgule décimale), qu'Excel en français ouvre directement.
@@ -358,7 +402,9 @@ mettre `logispro/utilisateurs/<uid>/role` à `admin`.
 - Toutes les données sont chargées à l'ouverture. Essayé avec 19 000 documents sans gêne ;
   au-delà de quelques années d'activité, il faudra archiver les exercices clos.
 - Les documents s'impriment depuis une fenêtre du navigateur (bouton *Imprimer*) ; il n'y a pas
-  encore de modèle de papier à en-tête réglable.
+  encore de modèle de papier à en-tête réglable. La feuille est prévue pour du papier A4.
+- Les arrêtés de caisse ne sont pas archivés : pour garder dans l'application le montant compté et l'écart de
+  chaque jour, il faudrait une table de plus, donc une nouvelle publication des règles.
 
 ## Fichiers
 

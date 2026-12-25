@@ -14,7 +14,7 @@ def doc(table, numero): return [x for x in docs(table) if x.get('numero') == num
 def T(page, sel): return page.inner_text(sel).replace('\u00a0', ' ')
 def alertes(x): return [m.replace('\u00a0', ' ') for t, m in x.dialogues if t == 'alert']
 OU = """()=>{ var p=document.querySelector('.page.active'); function v(id){ var e=document.getElementById(id); return !!e&&e.offsetParent!==null; }
-  return [p?p.id.replace('page-',''):''].concat(['bl-nouveau','bl-journal','dv-nouveau','dv-journal','fac-nouveau','fac-journal','fac-creances','br-nouveau','brj-bons','brj-dettes','bc-nouveau','bc-journal','ca-bord','ca-operation','ca-journal','stk-etat','stk-fiche'].filter(v)); }"""
+  return [p?p.id.replace('page-',''):''].concat(['bl-nouveau','bl-journal','dv-nouveau','dv-journal','fac-nouveau','fac-journal','fac-creances','br-nouveau','brj-bons','brj-dettes','bc-nouveau','bc-journal','ca-bord','ca-operation','ca-journal','ca-arrete','stk-etat','stk-fiche'].filter(v)); }"""
 ACTIONS = "()=>[].map.call(document.querySelectorAll('#dash-raccourcis button'),function(b){return b.textContent.trim();})"
 TUILES = "(zone)=>[].map.call(document.querySelectorAll('#'+zone+' button.stat-card'),function(b){return b.getAttribute('data-vers');})"
 CACHEES = """()=>{ var out=[];
@@ -71,10 +71,10 @@ with sync_playwright() as pw:
 
     print('3. Accueil : accès directs')
     a.aller('dashboard'); p.wait_for_timeout(200)
-    S.verifie('administrateur : neuf accès directs, sur deux rangées', a.js(ACTIONS) == ['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse']
+    S.verifie('administrateur : dix accès directs, sur deux rangées', a.js(ACTIONS) == ['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse']
               and p.locator('#dash-raccourcis .raccourcis-rang').count() == 2, str(a.js(ACTIONS)))
     attendu = {'bl-nouveau': ['bl', 'bl-nouveau'], 'dv-nouveau': ['devis', 'dv-nouveau'], 'fac-nouveau': ['factures', 'fac-nouveau'], 'br-nouveau': ['br', 'br-nouveau'], 'bc-nouveau': ['bc', 'bc-nouveau'],
-               'creances': ['factures', 'fac-creances'], 'bl-a-regler': ['bl', 'bl-journal'], 'dettes': ['br', 'brj-dettes'], 'op-nouvelle': ['caisse', 'ca-operation']}
+               'creances': ['factures', 'fac-creances'], 'bl-a-regler': ['bl', 'bl-journal'], 'dettes': ['br', 'brj-dettes'], 'op-nouvelle': ['caisse', 'ca-operation'], 'arrete': ['caisse', 'ca-arrete']}
     vus = {}
     for nom in attendu:
         a.aller('dashboard'); p.wait_for_timeout(80); p.click('#dash-raccourcis button[data-vers="%s"]' % nom); p.wait_for_timeout(150); vus[nom] = a.js(OU)
@@ -240,7 +240,7 @@ with sync_playwright() as pw:
               and m.js(ACTIONS) == ['Réception', 'Commande'] and m.js(TUILES, 'dash-kpis') == ['ruptures', 'alertes'] and pm.locator('#dash-dettes > div').count() >= 2 and pm.locator('#dash-dettes button').count() == 0
               and pm.locator('#dash-factures button').count() == 0 and pm.locator('#dash-alertes-stock button').count() == 0, str(m.js(ACTIONS)) + str(m.js(TUILES, 'dash-kpis')))
     S.verifie('caissier : Facture, Encaisser une facture, Encaisser un BL, Régler un fournisseur, Opération de caisse ; tuiles caisse, créances, dettes, factures émises ; « Régler » dans les dettes et « Encaisser » dans les dernières factures', k.js("sessionUser.role") == 'caissier'
-              and k.js(ACTIONS) == ['Facture', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'] and k.js(TUILES, 'dash-kpis') == ['caisse', 'creances', 'dettes', 'fac-emises']
+              and k.js(ACTIONS) == ['Facture', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse'] and k.js(TUILES, 'dash-kpis') == ['caisse', 'creances', 'dettes', 'fac-emises']
               and pk.locator('#dash-dettes button[onclick^="ouvrirReglement("]').count() >= 2 and pk.locator('#dash-factures button[onclick^="ouvrirReglementClient("]').count() == 1, str(k.js(ACTIONS)) + str(k.js(TUILES, 'dash-kpis')))
     k.aller('caisse'); pk.wait_for_timeout(200); tk = k.js(TUILES, 'ca-raccourcis'); pk.click('#ca-tab-operation'); pk.wait_for_timeout(120)
     aidek = k.js("[].map.call(document.querySelectorAll('#op-aide [data-raccourci]'),function(b){return [b.textContent.trim(),b.offsetParent!==null];})")
@@ -286,7 +286,7 @@ with sync_playwright() as pw:
     tp.click('.btn-menu'); tp.wait_for_timeout(330); t.aller('bl'); tp.wait_for_timeout(200); tp.click('#bl-tab-nouveau'); tp.wait_for_timeout(200)
     geob = t.js("(function(){var b=document.getElementById('bl-valider-regler').getBoundingClientRect();return b.left>=0&&b.right<=innerWidth+0.5&&b.width>100&&document.documentElement.scrollWidth-innerWidth<=1;})()")
     S.verifie('téléphone : accès directs et tuiles tiennent dans l\'écran, la tuile « Dettes » mène aux dettes, les trois onglets des réceptions sont visibles, les fenêtres de règlement tiennent dans l\'écran, « Valider et encaisser » est atteignable',
-              geo == [True, [], 9, True] and ou == ['br', 'brj-dettes'] and rang == [[], True] and bo1 and bo2 and geoc == [[], True, 3] and geoa == [[], True] and geob and t.js(CACHEES) == [], str([geo, ou, rang, bo1, bo2, geoc, geoa, geob]))
+              geo == [True, [], 10, True] and ou == ['br', 'brj-dettes'] and rang == [[], True] and bo1 and bo2 and geoc == [[], True, 3] and geoa == [[], True] and geob and t.js(CACHEES) == [], str([geo, ou, rang, bo1, bo2, geoc, geoa, geob]))
 
     print('11. Rien de cassé')
     vus = {}

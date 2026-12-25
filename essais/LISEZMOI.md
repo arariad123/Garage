@@ -38,12 +38,14 @@ contre une base locale (`firebase-server`). Ils ne touchent jamais la base en li
 | `t17_reglement_fournisseur.py` | régler un fournisseur par les vrais boutons (Réceptions > Dettes fournisseurs > Régler) : contrôles de la fenêtre, acompte puis solde, sortie de caisse rattachée au bon, journal et solde de la caisse, téléphone ; et aucune rangée d'onglets cachée sur les onze écrans |
 | `t18_raccourcis.py` | les raccourcis de la version 2.0 : « Dettes fournisseurs » en onglet de premier niveau, « Régler » dans le Journal BR, fenêtres de règlement ouvertes depuis l'accueil (compte déjà choisi s'il n'y en a qu'un, Entrée, Échap), « Valider et régler », « Valider et encaisser », « Émettre et encaisser », accès directs et tuiles de l'accueil et de la caisse, filtres « Reste à payer » et « Reste à encaisser », durée de vie du filtre d'un raccourci, raccourcis selon le rôle, deux postes, téléphone, boutons des journaux dans leur cadre de 1920 à 1280 points |
 | `t19_qui_regle.py` | la version 2.1, avec les vraies règles : tableau « Ce que fait chaque rôle », carte « Règles de la base » (état, « Copier les règles », lien vers la page des règles de la console) ; avec les règles d'avant la 2.1 : avertissement de l'administrateur, message clair pour le caissier, rien d'écrit, le reste continue ; publication des nouvelles règles suivie sans recharger ; le magasinier ne règle plus ; règles sans protection ; téléphone |
+| `t20_feuille_impression.py` | la feuille A4 des bons, devis, factures et avoirs, imprimée en vrai PDF et relue page par page : une ligne saisie (lignes vides, puis totaux, signatures et pied de page en bas, à la même hauteur sur les six documents), le nombre de lignes vides qui s'adapte, la plus grande feuille pleine, documents de 60 et 95 lignes sur plusieurs feuilles numérotées, désignations longues, écran identique au papier, téléphone, société sans numéros fiscaux |
+| `t21_arrete_caisse.py` | l'arrêté de caisse du jour, avec les vraies règles : qui y a accès, le calcul (ouverture, entrées, sorties, virements, solde attendu), montant compté et écart, comptage par billets et pièces, feuille imprimée relue, rien d'écrit en consultant ni en imprimant, mise à jour entre deux postes sans effacer la saisie, écart enregistré comme opération de caisse (accepté aussi par les règles d'avant la version 2.1), 45 opérations sur plusieurs pages, téléphone |
 
 `semis20.py` est le jeu de données des essais t18 et t19 (fournisseurs, clients, bons validés, factures émises).
 
-`postes_regles.py` prépare les postes des essais t11 et t19 : vraie bibliothèque de connexion (serveurs de Google
+`postes_regles.py` prépare les postes des essais t11, t19 et t21 : vraie bibliothèque de connexion (serveurs de Google
 simulés), vraies règles. `regles-avant-2.1.json` est la copie des règles publiées avant la version 2.1 : elle sert à
 essayer le passage des anciennes règles aux nouvelles.
 
-`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10 et t12 à t18
+`faux_auth.js` remplace la connexion Firebase dans les essais t1 à t6, t8 à t10, t12 à t18 et t20
 (comptes d'essai : `patron@essai.dz`, `magasin@essai.dz`, `caisse@essai.dz`).

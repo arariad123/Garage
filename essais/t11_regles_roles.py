@@ -183,8 +183,8 @@ with sync_playwright() as pw:
     for x, nom in ((g, 'gérant'), (k, 'caissier'), (m, 'magasinier'), (c, 'commercial'), (v, 'visiteur')):
         x.aller('dashboard'); x.page.wait_for_timeout(150); vus[nom] = [x.js(ACTIONS), x.js(TUILES)]
     S.verifie('accès directs et tuiles de l\'accueil selon le rôle : le gérant a tout, le visiteur seulement le chiffre d\'affaires', vus == {
-        'gérant': [['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'], ['caisse', 'ca', 'creances', 'dettes', 'ruptures', 'alertes', 'devis-cours', 'fac-emises']],
-        'caissier': [['Facture', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse'], ['caisse', 'creances', 'dettes', 'fac-emises']],
+        'gérant': [['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse'], ['caisse', 'ca', 'creances', 'dettes', 'ruptures', 'alertes', 'devis-cours', 'fac-emises']],
+        'caissier': [['Facture', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse'], ['caisse', 'creances', 'dettes', 'fac-emises']],
         'magasinier': [['Réception', 'Commande'], ['ruptures', 'alertes']],
         'commercial': [['Bon de livraison', 'Devis', 'Facture', 'Encaisser une facture', 'Encaisser un BL'], ['creances', 'devis-cours', 'fac-emises']],
         'visiteur': [[], ['ca']]}, str(vus))

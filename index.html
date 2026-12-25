@@ -278,6 +278,21 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 .aide-liens{display:flex;flex-wrap:wrap;gap:6px;}
 .aide-liens .btn-ajout{margin:0;}
 
+/* ── CAISSE : arrêté du jour ── */
+.arrete-saisie{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin:4px 0 12px;}
+.arrete-saisie .form-group{flex:0 1 280px;}
+.arrete-saisie input{height:46px;font-size:19px;font-weight:700;}
+.arrete-ecart{flex:1 1 280px;display:flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:var(--rayon);background:var(--trait-clair);color:var(--gris);font-size:14px;font-weight:600;}
+.arrete-ecart.ok{background:var(--vert-clair);color:var(--vert-fonce);font-size:16px;font-weight:700;}
+.arrete-ecart.manque{background:var(--rouge-clair);color:var(--rouge-fonce);font-size:16px;font-weight:700;}
+.arrete-ecart.excedent{background:var(--ambre-clair);color:var(--ambre-fonce);font-size:16px;font-weight:700;}
+.arrete-note{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--gris);max-width:82ch;}
+.arrete-modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.arrete-modes:empty{display:none;}
+#arr-billets input{width:120px;height:34px;text-align:center;}
+#arr-billets tfoot td{border-top:1px solid var(--trait);}
+#arr-resume{margin-bottom:16px;}
+
 /* ── PARAMÈTRES > UTILISATEURS : ce que fait chaque rôle, règles de la base ── */
 .texte-regles{margin:2px 0 14px;font-size:13.5px;line-height:1.5;max-width:82ch;}
 .etapes-regles{margin:16px 0 0;padding-left:22px;font-size:13px;line-height:1.75;max-width:82ch;}
@@ -534,14 +549,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.1 — 24/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.2 — 25/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.1 — 24/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.2 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -563,7 +578,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.1 — 24/12/2026</div>
+  <div class="nav-pied">Version 2.2 — 25/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -1539,6 +1554,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="btn btn-primary"   id="ca-tab-bord"      onclick="showCaisseTab('bord')"><i class="ic ic-house"></i> Tableau de bord</button>
     <button class="btn btn-secondary" id="ca-tab-operation"  onclick="showCaisseTab('operation')"><i class="ic ic-plus"></i> Nouvelle opération</button>
     <button class="btn btn-secondary" id="ca-tab-journal"    onclick="showCaisseTab('journal')"><i class="ic ic-clipboard-list"></i> Journal</button>
+    <button class="btn btn-secondary" id="ca-tab-arrete"     onclick="showCaisseTab('arrete')"><i class="ic ic-receipt"></i> Arrêté du jour</button>
     <button class="btn btn-secondary" id="ca-tab-comptes"    onclick="showCaisseTab('comptes')"><i class="ic ic-landmark"></i> Comptes</button>
   </div>
 
@@ -1707,6 +1723,50 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
           <tbody id="cpt-list"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- ARRÊTÉ DE CAISSE DU JOUR -->
+  <div id="ca-arrete" style="display:none;">
+    <div class="card">
+      <div class="card-title"><i class="ic ic-receipt"></i> ARRÊTÉ DE CAISSE DU JOUR</div>
+      <div class="form-row" style="align-items:flex-end;">
+        <div class="form-group" style="max-width:340px;"><label for="arr-compte">Compte</label><select id="arr-compte" onchange="changerArrete()"></select></div>
+        <div class="form-group" style="max-width:190px;"><label for="arr-date">Date</label><input type="date" id="arr-date" onchange="changerArrete()"></div>
+      </div>
+      <div class="kpi-grid" id="arr-resume"></div>
+      <div class="arrete-saisie">
+        <div class="form-group"><label for="arr-compte-saisi">Montant compté dans la caisse (DA)</label><input type="number" id="arr-compte-saisi" min="0" step="any" placeholder="0,00" oninput="majEcartArrete()"></div>
+        <div class="arrete-ecart" id="arr-ecart" role="status"></div>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn btn-secondary" id="arr-billetage-btn" onclick="basculerBilletage()"><i class="ic ic-banknote"></i> Compter par billets et pièces</button>
+      </div>
+      <div id="arr-billetage" style="display:none;">
+        <div class="table-wrap" style="max-width:560px;margin-top:12px;">
+          <table class="dense" id="arr-billets">
+            <thead><tr><th>Billet ou pièce</th><th style="text-align:center;">Nombre</th><th style="text-align:right;">Montant</th></tr></thead>
+            <tbody id="arr-billets-corps"></tbody>
+            <tfoot>
+              <tr><td><label for="arr-autres">Autres valeurs (chèques, autres billets ou pièces)</label></td><td style="text-align:center;"><input type="number" id="arr-autres" min="0" step="any" placeholder="0,00" oninput="majBilletage()"></td><td style="text-align:right;" id="arr-autres-montant">—</td></tr>
+              <tr><td colspan="2"><b>Total compté</b></td><td style="text-align:right;font-weight:700;" id="arr-billets-total">—</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="btn-group" style="margin-top:18px;">
+        <button type="button" class="btn btn-primary" id="arr-imprimer" onclick="imprimerArrete()"><i class="ic ic-printer"></i> Imprimer l'arrêté</button>
+        <button type="button" class="btn btn-warning" id="arr-ecart-btn" style="display:none;" onclick="enregistrerEcartArrete()"><i class="ic ic-save"></i> Enregistrer l'écart dans la caisse</button>
+      </div>
+      <p class="arrete-note">L'arrêté compare le solde attendu au montant compté et s'imprime pour être signé. Il n'écrit rien dans la caisse, sauf l'écart si vous choisissez de l'enregistrer. Le montant compté n'est pas gardé en mémoire.</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ic ic-clipboard-list"></i> OPÉRATIONS DU JOUR SUR CE COMPTE</div>
+      <div class="arrete-modes" id="arr-modes"></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Libellé</th><th>Tiers</th><th>Mode</th><th style="text-align:right;">Entrée</th><th style="text-align:right;">Sortie</th></tr></thead><tbody id="arr-ops"></tbody></table>
+      </div>
+      <div class="empty" id="arr-vide" style="display:none;">Aucune opération ce jour-là sur ce compte.</div>
     </div>
   </div>
 </div>
@@ -2434,6 +2494,111 @@ function habiller(html){
     '<table class="cadre-page"><tbody><tr><td>'+html.slice(a+6,b)+'</td></tr></tbody><tfoot><tr><td><div class="reserve-pied"></div></td></tr></tfoot></table>'+
     '<div class="pied-page"><table>'+l.join('')+'</table></div>'+html.slice(b);
 }
+/* ── La feuille A4 des bons, devis, factures et avoirs (version 2.2) ──
+   La fenêtre d'impression montre les feuilles telles qu'elles sortent de l'imprimante : mêmes largeurs, donc mêmes hauteurs.
+   Elle répartit elle-même les lignes sur les feuilles, complète la dernière par des lignes vides et pose en bas les totaux,
+   les signatures puis le pied de page. Chaque feuille reprend l'en-tête du tableau et le pied ; à partir de deux feuilles,
+   elles sont numérotées. Page A4 sans marge d'impression : les 10 mm de marge sont dans la feuille elle-même, à l'écran comme
+   sur le papier. Le navigateur n'a donc pas la place d'ajouter sa date et son adresse en haut et en bas des pages. */
+var FEUILLE={retrait:25, securite:16, hauteur:276};   /* retrait du contenu (points), marge gardée au-dessus du pied (points), hauteur d'une feuille imprimée (mm) */
+function paginerFeuille(RETRAIT,SECURITE,RESERVE,HAUTEUR){   /* s'exécute dans la fenêtre d'impression (elle en reçoit le texte) */
+  var ECART=12, SUITE=26, fait=false;
+  function mm(v){ var d=document.createElement('div'); d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:1px;height:'+v+'mm;'; document.body.appendChild(d); var x=d.getBoundingClientRect().height; document.body.removeChild(d); return x; }
+  function h(e){ return e.getBoundingClientRect().height; }
+  function paginer(){
+    if(fait) return; fait=true;
+    try{
+      var f=document.querySelector('.feuille'), c=f&&f.querySelector('.contenu'), t=c&&c.querySelector('table.lignes'), bas=c&&c.querySelector('.bas'), pied=f&&f.querySelector('.pied-page');
+      if(!t||!t.tHead||!t.tHead.rows.length||!t.tBodies.length||!bas) return;
+      var corps=t.tBodies[0], rangs=[].slice.call(corps.rows), i, k;
+      /* 1. mesures, sur la feuille de départ */
+      var Hc=mm(HAUTEUR)-RETRAIT-RESERVE-SECURITE;                 /* hauteur offerte au contenu d'une feuille */
+      var avant=t.getBoundingClientRect().top-c.getBoundingClientRect().top, hT=h(t.tHead), hr=rangs.map(h), hBas=h(bas);
+      var largeurs=[].map.call(t.tHead.rows[0].cells,function(x){ return x.getBoundingClientRect().width; }), somme=0;
+      for(i=0;i<largeurs.length;i++) somme+=largeurs[i];
+      var vide=document.createElement('tr'), td; vide.className='vide';
+      for(i=0;i<largeurs.length;i++){ td=document.createElement('td'); td.innerHTML='&nbsp;'; vide.appendChild(td); }
+      corps.appendChild(vide); var hV=h(vide); corps.removeChild(vide);
+      /* 2. répartition des lignes sur les feuilles */
+      var pages=[[]], y=avant+hT;
+      for(i=0;i<rangs.length;i++){
+        if(y+hr[i]>Hc&&pages[pages.length-1].length){ pages.push([]); y=SUITE+hT; }
+        pages[pages.length-1].push(i); y+=hr[i];
+      }
+      var limite=Hc-hBas-ECART;                                    /* les lignes de la dernière feuille s'arrêtent au-dessus des totaux */
+      if(y>limite){                                                /* les totaux ne tiennent pas sous les dernières lignes : nouvelle feuille, avec les deux dernières lignes */
+        var der=pages[pages.length-1], emporte=der.splice(der.length-Math.min(2,der.length-1));
+        pages.push(emporte); y=SUITE+hT;
+        for(i=0;i<emporte.length;i++) y+=hr[emporte[i]];
+      }
+      /* 3. construction : largeurs de colonnes figées, une feuille par page */
+      var cols='<colgroup>'; for(i=0;i<largeurs.length;i++) cols+='<col style="width:'+(largeurs[i]/somme*100).toFixed(3)+'%">'; cols+='</colgroup>';
+      t.style.tableLayout='fixed'; t.insertAdjacentHTML('afterbegin',cols);
+      var feuilles=[f], nf, titre, nt;
+      for(k=1;k<pages.length;k++){
+        nf=document.createElement('div'); nf.className='feuille';
+        nf.innerHTML='<div class="contenu"><div class="suite"></div><table class="lignes" style="table-layout:fixed;margin-top:0;">'+cols+'<thead>'+t.tHead.innerHTML+'</thead><tbody></tbody></table></div>'+(pied?pied.outerHTML:'');
+        nf.querySelector('.suite').textContent=document.title+' — suite';
+        nt=nf.querySelector('tbody');
+        for(i=0;i<pages[k].length;i++) nt.appendChild(rangs[pages[k][i]]);
+        feuilles[k-1].parentNode.insertBefore(nf,feuilles[k-1].nextSibling);
+        feuilles.push(nf);
+      }
+      var dern=feuilles[feuilles.length-1], n=Math.max(0,Math.floor((limite-y)/hV));
+      nt=dern.querySelector('table.lignes tbody');
+      for(i=0;i<n;i++) nt.appendChild(vide.cloneNode(true));
+      dern.insertBefore(bas,dern.querySelector('.pied-page')); dern.className+=' derniere';      /* dans l'ordre de lecture : lignes, totaux, pied */
+      if(feuilles.length>1) for(k=0;k<feuilles.length;k++){ titre=document.createElement('div'); titre.className='num-page'; titre.textContent='Page '+(k+1)+' / '+feuilles.length; feuilles[k].appendChild(titre); }
+      var racine=document.documentElement;
+      racine.className+=' pagine'; racine.setAttribute('data-pages',String(feuilles.length)); racine.setAttribute('data-vides',String(n));
+      /* contrôle : sur chaque feuille, le tableau doit finir au-dessus de ce qui est posé en bas (totaux ou pied). Sinon on revient
+         à l'écoulement naturel, sans hauteur fixe : mieux vaut une mise en page moins nette qu'une ligne cachée. */
+      for(k=0;k<feuilles.length;k++){
+        var tab=feuilles[k].querySelector('table.lignes'), sous=feuilles[k].querySelector('.bas')||feuilles[k].querySelector('.pied-page');
+        var plafond=sous?sous.getBoundingClientRect().top:feuilles[k].getBoundingClientRect().top+RETRAIT+mm(10)+Hc+SECURITE;
+        if(tab.getBoundingClientRect().bottom>plafond+1){ racine.className=racine.className.replace(' pagine',''); racine.setAttribute('data-pages','libre'); break; }
+      }
+    }catch(e){ if(window.console) console.error('mise en page de la feuille',e); }
+  }
+  window.addEventListener('load',paginer);                       /* le logo est alors chargé : sa hauteur compte */
+  var essais=0, veille=setInterval(function(){                  /* secours si l'événement « load » ne vient pas */
+    if(fait||document.readyState==='complete'||++essais>20){ clearInterval(veille); paginer(); }
+  },500);
+}
+function habillerDocument(html){
+  var e=paramsEntreprise||{},l=[];
+  [['RC N°',e.rc],['NIF :',e.nif],['N° ART :',e.art],['NIS :',e.nis]].forEach(function(c){if(c[1])l.push('<tr><td>•&nbsp; '+c[0]+'</td><td>'+esc(c[1])+'</td></tr>');});
+  var i=html.indexOf('</head>'),a=html.indexOf('<body>'),b=html.lastIndexOf('</body>');
+  if(i<0||a<0||b<0)return html;
+  var R=FEUILLE.retrait, S=FEUILLE.securite, H=FEUILLE.hauteur, reserve=l.length?l.length*14+20:0;   /* place gardée pour le pied de page */
+  var bord='calc(10mm + '+R+'px)', fond=(297-10-H)+'mm';        /* à l'écran, la feuille montre aussi les marges du papier */
+  var css='<style>@page{size:A4 portrait;margin:0;}'+
+    'html{background:#E6E9F2;}body{margin:0;padding:0;background:#E6E9F2;}'+
+    '.barre-impression{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;border-bottom:1px solid #D5DAE8;font-size:12px;color:#5E6683;}'+
+    '.barre-impression button{padding:9px 24px;background:#26367F;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;}'+
+    '.feuille{position:relative;box-sizing:border-box;width:210mm;min-height:297mm;margin:16px auto;padding:'+bord+' '+bord+' calc('+fond+' + '+(reserve+S)+'px);background:#fff;box-shadow:0 2px 16px rgba(27,33,64,.2);}'+
+    '.pagine .feuille{height:297mm;overflow:hidden;}'+
+    '.pied-page{position:absolute;left:'+bord+';right:'+bord+';bottom:'+fond+';padding-top:6px;border-top:1px solid #C9CFDE;font-size:10.5px;line-height:14px;color:#222;background:#fff;}'+
+    '.pied-page table{width:auto;border-collapse:collapse;margin:0;}.pied-page td{border:none;padding:0 18px 0 0;font-size:10.5px;line-height:14px;text-align:left;font-weight:400;}.pied-page tr{background:none!important;}'+
+    '.num-page{position:absolute;right:'+bord+';bottom:'+fond+';font-size:10.5px;line-height:14px;color:#5E6683;}'+
+    '.suite{height:20px;line-height:20px;margin:0 0 6px;font-size:11px;font-weight:700;color:#5E6683;}'+
+    'table.lignes{margin-bottom:0;}'+
+    '.bas{display:flow-root;page-break-inside:avoid;break-inside:avoid;}'+
+    '.pagine .bas{position:absolute;left:'+bord+';right:'+bord+';bottom:calc('+fond+' + '+(reserve+S)+'px);}'+
+    '.bas .tot{line-height:1.8;}'+
+    '.bas .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;}.bas .sb{border-top:1px solid #9AA3B8;padding-top:7px;min-height:70px;text-align:center;font-size:11px;color:#555;}'+
+    /* à l'impression : la même feuille, sans ombre ; 1 mm de moins en hauteur pour ne jamais déborder sur une page de plus */
+    '@media print{html,body{background:#fff;}.barre-impression{display:none;}'+
+    '.feuille{min-height:0;margin:0;box-shadow:none;}'+
+    '.pagine .feuille{height:296mm;page-break-after:always;break-after:page;}.pagine .feuille.derniere{page-break-after:auto;break-after:auto;}'+
+    '.pied-page,.num-page{bottom:'+(286-H)+'mm;}'+
+    '.pagine .bas{bottom:calc('+(286-H)+'mm + '+(reserve+S)+'px);}}</style>';
+  return html.slice(0,i)+css+html.slice(i,a+6)+
+    '<div class="barre-impression"><button type="button" onclick="window.print()">Imprimer</button><span>Feuille A4. Dans la fenêtre d\'impression, gardez les marges « Par défaut » et l\'échelle à 100 %.</span></div>'+
+    '<div class="feuille"><div class="contenu">'+html.slice(a+6,b)+'</div>'+
+    (l.length?'<div class="pied-page"><table>'+l.join('')+'</table></div>':'')+'</div>'+
+    '<scr'+'ipt>('+String(paginerFeuille)+')('+R+','+S+','+reserve+','+H+');</scr'+'ipt>'+html.slice(b);
+}
 /* En-tête de la société sur les bons d'achat imprimés : logo, nom, adresse, téléphone (les numéros fiscaux sont en pied de page). */
 function enteteSociete(titre){
   var e=paramsEntreprise||{};
@@ -2792,7 +2957,7 @@ function voirBC(id){
     '<td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';
   }).join('');
   var w=window.open('','_blank');
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bc.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bc.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}h2{font-size:18px;font-weight:700;margin-bottom:4px;}'+
   '.info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:#F7F8FC;padding:12px;border-radius:6px;margin:12px 0;font-size:12px;}'+
   'table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}'+
@@ -2804,12 +2969,11 @@ function voirBC(id){
   enteteSociete('BON DE COMMANDE')+
   '<div class="info"><div><b>N° :</b> '+bc.numero+'</div><div><b>Date :</b> '+fmtD(bc.date)+'</div><div><b>Statut :</b> '+bc.statut+'</div>'+
   '<div style="grid-column:1/-1;"><b>Fournisseur :</b> '+esc(bc.fournisseurNom)+fiscalFournisseur(bc.fournisseurId)+'</div>'+(bc.notes?'<div><b>Notes :</b> '+esc(bc.notes)+'</div>':'')+'</div>'+
-  '<table><thead><tr><th>Désignation</th><th>Catégorie</th><th>Réf. fab.</th><th>Unité</th><th>Qté</th><th>PU HT</th><th>Total HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="tot"><div>Total HT : <b>'+fmtN(bc.totalHT)+'</b></div>'+(bc.avecTva?'<div>TVA ('+bc.tva+'%) : <b>'+fmtN(bc.totalTVA)+'</b></div>':'')+
+  '<table class="lignes"><thead><tr><th>Désignation</th><th>Catégorie</th><th>Réf. fab.</th><th>Unité</th><th>Qté</th><th>PU HT</th><th>Total HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><div class="tot"><div>Total HT : <b>'+fmtN(bc.totalHT)+'</b></div>'+(bc.avecTva?'<div>TVA ('+bc.tva+'%) : <b>'+fmtN(bc.totalTVA)+'</b></div>':'')+
   '<div class="ttc">Total TTC : '+fmtN(bc.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(bc.totalTTC)+'</div>'+
-  '<div class="sign"><div class="sb">Signature acheteur</div><div class="sb">Cachet fournisseur</div></div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#3B4FB8;color:white;border:none;border-radius:6px;cursor:pointer;">Imprimer</button>'+
+  '<div class="sign"><div class="sb">Signature acheteur</div><div class="sb">Cachet fournisseur</div></div></div>'+
   '</body></html>'));
   w.document.close();
 }
@@ -3227,7 +3391,7 @@ function voirBR(id){
     '</tr>';
   }).join('');
   var w = window.open('','_blank');
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+br.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+br.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}h2{font-size:18px;font-weight:700;margin-bottom:4px;}'+
   '.info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:#F7F8FC;padding:12px;border-radius:6px;margin:12px 0;font-size:12px;}'+
   'table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px 10px;}'+
@@ -3243,15 +3407,15 @@ function voirBR(id){
   (br.refBC?'<div><b>BC RÉF. :</b> '+esc(br.refBC)+'</div>':'<div></div>')+
   (br.notes?'<div><b>NOTES :</b> '+esc(br.notes)+'</div>':'<div></div>')+
   '</div>'+
-  '<table><thead><tr><th>DÉSIGNATION</th><th>RÉF. FAB.</th><th>MARQUE</th><th>CATÉGORIE</th><th>QTÉ</th><th>PU HT</th><th>TOTAL HT</th><th>STOCK</th></tr></thead>'+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th>RÉF. FAB.</th><th>MARQUE</th><th>CATÉGORIE</th><th>QTÉ</th><th>PU HT</th><th>TOTAL HT</th><th>STOCK</th></tr></thead>'+
   '<tbody>'+rows+'</tbody></table>'+
-  '<div class="tot">'+
+  '<div class="bas"><div class="tot">'+
   '<div>TOTAL HT : <b>'+fmtN(br.totalHT)+'</b></div>'+
   (br.avecTva?'<div>TVA ('+br.tva+'%) : <b>'+fmtN(br.totalTVA)+'</b></div>':'')+
   '<div class="ttc">TOTAL TTC : '+fmtN(br.totalTTC)+'</div>'+
   '</div>'+
   '<div class="ltr">'+numLetters(br.totalTTC)+'</div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#3B4FB8;color:white;border:none;border-radius:6px;cursor:pointer;">IMPRIMER</button>'+
+  '<div class="sign"><div class="sb">Réceptionné par</div><div class="sb">Livreur / fournisseur</div></div></div>'+
   '</body></html>'));
   w.document.close();
 }
@@ -4045,6 +4209,7 @@ var RACCOURCIS={
   'br-nouveau':  {page:'br',       redige:'br', aller:function(){ showBRTab('nouveau'); }},
   'bc-nouveau':  {page:'bc',       aller:function(){ showBCTab('nouveau'); }},
   'op-nouvelle': {page:'caisse',   aller:function(){ showCaisseTab('operation'); }},
+  'arrete':      {page:'caisse',   aller:function(){ showCaisseTab('arrete'); }},
   'dettes':      {page:'br',       regle:'br', aller:function(fourId){
                     var f=fourId?fournisseurs.find(function(x){ return x.id===fourId; }):null;
                     acSetValue('dette-filter-fourn',f?f.id:'',f?f.nom:''); poserFiltre('br','dette-filter-statut','reste');
@@ -4105,7 +4270,7 @@ function tuileLien(titre,valeur,couleur,detail,cible){
 }
 var ACTIONS_ACCUEIL=[
   [['bl-nouveau','<i class="ic ic-plus"></i> Bon de livraison'],['dv-nouveau','<i class="ic ic-plus"></i> Devis'],['fac-nouveau','<i class="ic ic-plus"></i> Facture'],['br-nouveau','<i class="ic ic-plus"></i> Réception'],['bc-nouveau','<i class="ic ic-plus"></i> Commande']],
-  [['creances','<i class="ic ic-banknote"></i> Encaisser une facture'],['bl-a-regler','<i class="ic ic-banknote"></i> Encaisser un BL'],['dettes','<i class="ic ic-credit-card"></i> Régler un fournisseur'],['op-nouvelle','<i class="ic ic-wallet"></i> Opération de caisse']]
+  [['creances','<i class="ic ic-banknote"></i> Encaisser une facture'],['bl-a-regler','<i class="ic ic-banknote"></i> Encaisser un BL'],['dettes','<i class="ic ic-credit-card"></i> Régler un fournisseur'],['op-nouvelle','<i class="ic ic-wallet"></i> Opération de caisse'],['arrete','<i class="ic ic-receipt"></i> Arrêté de caisse']]
 ];
 function renderRaccourcisAccueil(){
   var zone=document.getElementById('dash-raccourcis'); if(!zone) return;
@@ -4123,6 +4288,160 @@ function renderRaccourcisCaisse(){
   if(peutRaccourci('bl-a-regler')) h+=tuileLien('<i class="ic ic-file-text"></i> BL À ENCAISSER',fmtN(r.bl.total),'#B36B00',r.bl.nb?pluriel(r.bl.nb,'bon validé','bons validés'):'Aucun bon en attente','bl-a-regler');
   if(peutRaccourci('dettes'))      h+=tuileLien('<i class="ic ic-factory"></i> FOURNISSEURS À RÉGLER',fmtN(r.br.total),'#CD2026',r.br.nb?pluriel(r.br.nb,'bon de réception','bons de réception'):'Aucun bon à régler','dettes');
   zone.innerHTML=h; zone.style.display=h?'':'none';
+}
+/* ── Arrêté de caisse du jour (version 2.2) ──
+   Pour un compte et une date : solde à l'ouverture (tout ce qui précède ce jour), entrées et sorties du jour, solde attendu
+   en fin de journée. Le caissier saisit ce qu'il a compté ; l'écart s'affiche. Rien n'est enregistré, sauf l'écart si on le
+   demande : c'est alors une opération de caisse « ÉCART DE CAISSE », visible au journal. */
+var COUPURES=[[2000,'Billet'],[1000,'Billet'],[500,'Billet'],[200,'Billet'],[200,'Pièce'],[100,'Pièce'],[50,'Pièce'],[20,'Pièce'],[10,'Pièce'],[5,'Pièce']];
+var MODES_NOMS={ESPECES:'Espèces',CHEQUE:'Chèque',VIREMENT:'Virement',TRAITE:'Traite',CB:'Carte bancaire'};
+function choixArrete(){ return {cptId:parseInt(document.getElementById('arr-compte').value)||0, date:document.getElementById('arr-date').value||today()}; }
+/* Effet d'une opération sur un compte : positif (entrée), négatif (sortie), 0 si elle ne le concerne pas. Même calcul que getSoldeCompte. */
+function effetOperation(op,cptId){
+  var m=parseFloat(op.montant)||0;
+  if(op.type==='virement') return (op.compteDestId===cptId?m:0)-(op.compteId===cptId?m:0);
+  if(op.compteId!==cptId) return 0;
+  return op.type==='encaissement'?m:op.type==='decaissement'?-m:0;
+}
+function calculArrete(cptId,date){
+  var cpt=comptesCaisse.find(function(c){ return c.id===cptId; }), r={compte:cpt||null,date:date,ouverture:0,entrees:0,sorties:0,nbEntrees:0,nbSorties:0,attendu:0,ops:[],modes:{}};
+  if(!cpt) return r;
+  r.ouverture=parseFloat(cpt.soldeInit)||0;
+  operationsCaisse.forEach(function(op){
+    var e=effetOperation(op,cptId); if(!e) return;
+    if(op.date<date){ r.ouverture+=e; return; }
+    if(op.date!==date) return;
+    var mode=op.type==='virement'?'VIREMENT':(op.mode||'ESPECES');
+    if(!r.modes[mode]) r.modes[mode]={entrees:0,sorties:0};
+    if(e>0){ r.entrees+=e; r.nbEntrees++; r.modes[mode].entrees+=e; } else { r.sorties-=e; r.nbSorties++; r.modes[mode].sorties-=e; }
+    r.ops.push({op:op,effet:e,mode:mode});
+  });
+  r.ops.sort(function(a,b){ return (a.op.id||0)-(b.op.id||0); });
+  r.ouverture=arr2(r.ouverture); r.entrees=arr2(r.entrees); r.sorties=arr2(r.sorties); r.attendu=arr2(r.ouverture+r.entrees-r.sorties);
+  return r;
+}
+function montantCompte(){ var v=document.getElementById('arr-compte-saisi').value; return v===''||isNaN(parseFloat(v))?null:arr2(parseFloat(v)); }
+function libelleOperation(x){
+  var op=x.op, autre;
+  if(op.type!=='virement') return op.libelle||'';
+  autre=comptesCaisse.find(function(c){ return c.id===(x.effet>0?op.compteId:op.compteDestId); });
+  return (op.libelle||'VIREMENT')+(autre?(x.effet>0?' (reçu de ':' (vers ')+autre.nom+')':'');
+}
+function initArrete(){
+  var sel=document.getElementById('arr-compte'), d=document.getElementById('arr-date'), v=sel.value, corps=document.getElementById('arr-billets-corps'), defaut;
+  sel.innerHTML=comptesCaisse.map(function(c){ return '<option value="'+c.id+'">'+esc(c.nom)+'</option>'; }).join('');
+  if(v&&comptesCaisse.some(function(c){ return String(c.id)===v; })) sel.value=v;
+  else { defaut=comptesCaisse.filter(function(c){ return c.type==='caisse'; })[0]||comptesCaisse[0]; if(defaut) sel.value=String(defaut.id); }
+  if(!d.value) d.value=today();
+  if(corps&&!corps.rows.length) corps.innerHTML=COUPURES.map(function(c,i){
+    return '<tr><td>'+c[1]+' de '+fmtN(c[0],0)+'</td><td style="text-align:center;"><input type="number" min="0" step="1" inputmode="numeric" data-coupure="'+i+'" aria-label="Nombre de '+(c[1]==='Billet'?'billets':'pièces')+' de '+c[0]+' DA" oninput="majBilletage()"></td><td style="text-align:right;" id="arr-coupure-'+i+'">—</td></tr>'; }).join('');
+  renderArrete();
+}
+/* autre compte ou autre jour : ce qui était compté ne vaut plus */
+function changerArrete(){
+  document.getElementById('arr-compte-saisi').value='';
+  [].forEach.call(document.querySelectorAll('#arr-billets input'),function(i){ i.value=''; });
+  majBilletage(true); renderArrete();
+}
+function renderArrete(){
+  var ch=choixArrete(), a=calculArrete(ch.cptId,ch.date), zone=document.getElementById('arr-resume'), modes=Object.keys(a.modes);
+  zone.innerHTML=
+    tuileLien('<i class="ic ic-wallet"></i> SOLDE À L\'OUVERTURE',fmtN(a.ouverture),'#26367F','Avant le '+fmtD(ch.date),null)+
+    tuileLien('<i class="ic ic-arrow-up"></i> ENTRÉES DU JOUR',fmtN(a.entrees),'#178455',a.nbEntrees?pluriel(a.nbEntrees,'opération','opérations'):'Aucune entrée',null)+
+    tuileLien('<i class="ic ic-arrow-down"></i> SORTIES DU JOUR',fmtN(a.sorties),'#CD2026',a.nbSorties?pluriel(a.nbSorties,'opération','opérations'):'Aucune sortie',null)+
+    tuileLien('<i class="ic ic-receipt"></i> SOLDE ATTENDU',fmtN(a.attendu),'#26367F','Au soir du '+fmtD(ch.date),null);
+  document.getElementById('arr-modes').innerHTML=modes.map(function(m){
+    var x=a.modes[m];
+    return '<span class="badge badge-gray">'+esc(MODES_NOMS[m]||m)+' : '+(x.entrees?'+ '+fmtN(x.entrees):'')+(x.entrees&&x.sorties?' / ':'')+(x.sorties?'− '+fmtN(x.sorties):'')+'</span>'; }).join('');
+  document.getElementById('arr-ops').innerHTML=a.ops.map(function(x){
+    return '<tr><td style="font-weight:500;">'+esc(libelleOperation(x))+'</td><td>'+esc(x.op.tiers||'—')+'</td><td>'+esc(MODES_NOMS[x.mode]||x.mode)+'</td>'+
+      '<td style="text-align:right;'+(x.effet>0?'color:#178455;font-weight:600;">'+fmtN(x.effet):'color:#8D94AD;">—')+'</td><td style="text-align:right;'+(x.effet<0?'color:#CD2026;font-weight:600;">'+fmtN(-x.effet):'color:#8D94AD;">—')+'</td></tr>'; }).join('');
+  document.getElementById('arr-vide').style.display=a.ops.length?'none':'block';
+  majEcartArrete();
+}
+function ecartArrete(){
+  var ch=choixArrete(), a=calculArrete(ch.cptId,ch.date), c=montantCompte();
+  return {choix:ch, arrete:a, compte:c, ecart:c===null||!a.compte?null:arr2(c-a.attendu)};
+}
+function texteEcart(e){ return e===null?'':Math.abs(e)<0.005?'AUCUN ÉCART':(e<0?'MANQUE : ':'EXCÉDENT : ')+fmtN(Math.abs(e)); }
+function majEcartArrete(){
+  var x=ecartArrete(), z=document.getElementById('arr-ecart'), b=document.getElementById('arr-ecart-btn'), e=x.ecart;
+  z.className='arrete-ecart'+(e===null?'':Math.abs(e)<0.005?' ok':e<0?' manque':' excedent');
+  z.textContent=e===null?(x.arrete.compte?'Saisissez le montant compté pour voir l\'écart.':'Créez d\'abord un compte dans l\'onglet « Comptes ».'):texteEcart(e);
+  b.style.display=(e!==null&&Math.abs(e)>=0.005)?'':'none';
+}
+function basculerBilletage(){
+  var z=document.getElementById('arr-billetage'), ouvert=z.style.display==='none';
+  z.style.display=ouvert?'block':'none';
+  if(ouvert){ var i=z.querySelector('input'); if(i) i.focus(); }
+}
+function detailBilletage(){
+  var lignes=[], total=0, autres=parseFloat(document.getElementById('arr-autres').value)||0;
+  [].forEach.call(document.querySelectorAll('#arr-billets-corps input'),function(inp){
+    var c=COUPURES[parseInt(inp.getAttribute('data-coupure'))], n=Math.max(0,Math.floor(parseFloat(inp.value)||0));
+    if(n>0){ lignes.push({nombre:n,valeur:c[0],genre:c[1],montant:n*c[0]}); total+=n*c[0]; }
+  });
+  if(autres<0) autres=0;
+  return {lignes:lignes, autres:arr2(autres), total:arr2(total+autres), saisi:lignes.length>0||autres>0};
+}
+/* le comptage par billets remplit le montant compté ; « silence » : remise à zéro, sans toucher au montant saisi à la main */
+function majBilletage(silence){
+  var d=detailBilletage();
+  [].forEach.call(document.querySelectorAll('#arr-billets-corps input'),function(inp){
+    var i=parseInt(inp.getAttribute('data-coupure')), n=Math.max(0,Math.floor(parseFloat(inp.value)||0));
+    document.getElementById('arr-coupure-'+i).textContent=n>0?fmtN(n*COUPURES[i][0]):'—';
+  });
+  document.getElementById('arr-autres-montant').textContent=d.autres>0?fmtN(d.autres):'—';
+  document.getElementById('arr-billets-total').textContent=d.saisi?fmtN(d.total):'—';
+  if(silence===true) return;
+  document.getElementById('arr-compte-saisi').value=d.saisi?String(d.total):'';
+  majEcartArrete();
+}
+function enregistrerEcartArrete(){
+  var x=ecartArrete(), a=x.arrete, e=x.ecart;
+  if(!a.compte||e===null){ alert('SAISISSEZ D\'ABORD LE MONTANT COMPTÉ.'); return; }
+  if(Math.abs(e)<0.005){ alert('AUCUN ÉCART À ENREGISTRER.'); return; }
+  if(!confirm('ENREGISTRER '+(e<0?'UN MANQUE':'UN EXCÉDENT')+' DE '+fmtN(Math.abs(e))+' SUR « '+a.compte.nom+' », À LA DATE DU '+fmtD(x.choix.date)+' ?\n\n'+
+    'UNE OPÉRATION « ÉCART DE CAISSE » SERA AJOUTÉE AU JOURNAL ('+(e<0?'SORTIE':'ENTRÉE')+'). LE SOLDE ATTENDU DEVIENDRA '+fmtN(x.compte)+'.')) return;
+  operationsCaisse.push({id:nouvelId(),date:x.choix.date,type:e<0?'decaissement':'encaissement',compteId:a.compte.id,montant:Math.abs(e),
+    libelle:'ÉCART DE CAISSE — ARRÊTÉ DU '+fmtD(x.choix.date),categorie:'ÉCART DE CAISSE',mode:'ESPECES',ref:'',tiers:''});
+  sauvegarder(); renderArrete();
+  alert('ÉCART ENREGISTRÉ DANS LE JOURNAL DE CAISSE.');
+}
+function imprimerArrete(){
+  var x=ecartArrete(), a=x.arrete, e=x.ecart, d=detailBilletage(), points='<span class="blanc"></span>';
+  if(!a.compte){ alert('CHOISISSEZ UN COMPTE.'); return; }
+  var rows=a.ops.map(function(o){
+    return '<tr><td>'+esc(libelleOperation(o))+'</td><td>'+esc(o.op.tiers||'—')+'</td><td style="text-align:center;">'+esc(MODES_NOMS[o.mode]||o.mode)+'</td>'+
+      '<td style="text-align:right;">'+(o.effet>0?fmtN(o.effet):'')+'</td><td style="text-align:right;">'+(o.effet<0?fmtN(-o.effet):'')+'</td></tr>'; }).join('');
+  var comptage=d.saisi&&x.compte!==null&&Math.abs(d.total-x.compte)<0.005?'<div class="comptage"><b>Détail du comptage :</b> '+
+    d.lignes.map(function(l){ return l.nombre+' × '+fmtN(l.valeur,0)+(l.genre==='Pièce'?' (pièces)':''); }).concat(d.autres>0?['autres valeurs '+fmtN(d.autres)]:[]).join(' ; ')+'.</div>':'';
+  var maintenant=new Date(), heure=('0'+maintenant.getHours()).slice(-2)+' h '+('0'+maintenant.getMinutes()).slice(-2);
+  var w=window.open('','_blank');
+  if(!w){ alert('LE NAVIGATEUR A BLOQUÉ LA FENÊTRE D\'IMPRESSION : AUTORISEZ LES FENÊTRES POUR CE SITE.'); return; }
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Arrêté de caisse du '+fmtD(x.choix.date)+'</title>'+
+  '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}'+
+  '.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#F7F8FC;padding:12px;border-radius:6px;margin:12px 0;font-size:12px;}'+
+  'table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px 10px;}'+
+  'table.recap{width:auto;margin:8px 0 0 auto;}table.recap td{border:none;padding:3px 0 3px 26px;text-align:right;}table.recap td:first-child{text-align:left;padding-left:0;}'+
+  'table.recap tr.fort td{font-size:15px;font-weight:700;border-top:1px solid #9AA3B8;padding-top:7px;}'+
+  '.blanc{display:inline-block;width:130px;border-bottom:1px dotted #555;height:14px;}'+
+  '.comptage{margin-top:10px;font-size:11px;color:#333;line-height:1.5;}'+
+  '@media print{button{display:none;}}</style></head><body>'+
+  enteteSociete('ARRÊTÉ DE CAISSE')+
+  '<div class="info"><div><b>Compte :</b> '+esc(a.compte.nom)+'</div><div><b>Journée du :</b> '+fmtD(x.choix.date)+'</div>'+
+  '<div><b>Établi par :</b> '+esc((sessionUser&&(sessionUser.nom||sessionUser.login))||'')+'</div><div><b>Imprimé le :</b> '+fmtD(today())+' à '+heure+'</div></div>'+
+  '<table class="lignes"><thead><tr><th>LIBELLÉ</th><th>TIERS</th><th>MODE</th><th style="text-align:right;">ENTRÉE</th><th style="text-align:right;">SORTIE</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><table class="recap">'+
+  '<tr><td>Solde à l\'ouverture</td><td>'+fmtN(a.ouverture)+'</td></tr>'+
+  '<tr><td>Entrées du jour ('+a.nbEntrees+')</td><td>+ '+fmtN(a.entrees)+'</td></tr>'+
+  '<tr><td>Sorties du jour ('+a.nbSorties+')</td><td>− '+fmtN(a.sorties)+'</td></tr>'+
+  '<tr class="fort"><td>SOLDE ATTENDU</td><td>'+fmtN(a.attendu)+'</td></tr>'+
+  '<tr><td>Montant compté</td><td>'+(x.compte===null?points:fmtN(x.compte))+'</td></tr>'+
+  '<tr><td>Écart</td><td>'+(e===null?points:'<b>'+texteEcart(e)+'</b>')+'</td></tr></table>'+comptage+
+  '<div class="sign"><div class="sb">Le caissier</div><div class="sb">Le responsable</div></div></div>'+
+  '</body></html>'));
+  w.document.close();
 }
 /* Qui peut créer quelle fiche : les mêmes rôles que dans les règles de la base (regles-base.json) ; l'administrateur peut tout.
    Un bouton que la base refuserait n'est pas montré : un refus ferait perdre l'enregistrement en cours. */
@@ -4941,19 +5260,18 @@ function voirBL(id){
   var cli=clients.find(function(c){return c.id===bl.clientId;})||{};
   var rows=bl.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+(l.uniteAbr?' '+l.uniteAbr:'')+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bl.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bl.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.ent{font-weight:700;font-size:15px;}.doc-info{text-align:right;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}.client-title{font-weight:600;margin-bottom:6px;color:#485072;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px 10px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px 12px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div class="ent">'+logoImpression()+esc(paramsEntreprise.nom||'LOGIS PRO')+'<br><span style="font-size:11px;font-weight:normal;color:#5E6683;">'+esc(paramsEntreprise.adresse||'')+' | Tel: '+esc(paramsEntreprise.tel1||'')+'</span></div>'+
   '<div class="doc-info"><div style="font-size:18px;font-weight:700;color:#26367F;">BON DE LIVRAISON</div><div>N° '+bl.numero+'</div><div>DATE : '+fmtD(bl.date)+'</div><div>STATUT : '+bl.statut.toUpperCase()+'</div></div></div>'+
   '<div class="client"><div class="client-title">CLIENT :</div><div style="font-weight:600;font-size:14px;">'+esc(cli.nom||bl.clientNom)+'</div>'+(cli.adresse?'<div>'+esc(cli.adresse)+'</div>':'')+'</div>'+
   (bl.vehiculeInfo?'<div style="background:#F2F4FB;padding:8px 12px;border-radius:5px;margin-bottom:12px;font-size:12px;"><b>VÉHICULE :</b> '+esc(bl.vehiculeInfo)+'</div>':'')+
-  '<table><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="tot"><div>TOTAL HT : <b>'+fmtN(bl.totalHT)+'</b></div>'+(bl.avecTva?'<div>TVA ('+bl.tva+'%) : <b>'+fmtN(bl.totalTVA)+'</b></div>':'')+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(bl.totalHT)+'</b></div>'+(bl.avecTva?'<div>TVA ('+bl.tva+'%) : <b>'+fmtN(bl.totalTVA)+'</b></div>':'')+
   '<div class="net">NET À PAYER : '+fmtN(bl.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(bl.totalTTC)+'</div>'+
   (bl.notes?'<div style="margin-top:12px;background:#F7F8FC;padding:8px 12px;border-radius:5px;font-size:12px;"><b>NOTES :</b> '+esc(bl.notes)+'</div>':'')+
-  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#3B4FB8;color:white;border:none;border-radius:6px;cursor:pointer;">IMPRIMER</button>'+
+  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div></div>'+
   '</body></html>'));w.document.close();
 }
 
@@ -5148,18 +5466,17 @@ function voirDV(id){
   var cli=clients.find(function(c){return c.id===dv.clientId;})||{};
   var rows=dv.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dv.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dv.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div>'+logoImpression()+'<b style="font-size:15px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b><br><span style="font-size:11px;color:#5E6683;">'+esc(paramsEntreprise.adresse||'')+'</span></div>'+
   '<div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#26367F;">DEVIS</div><div>N° '+dv.numero+'</div><div>Date : '+fmtD(dv.date)+'</div><div style="color:#CD2026;">Valable jusqu\'au : '+dv.dateExpiration+'</div></div></div>'+
   '<div class="client"><b>CLIENT :</b> '+esc(cli.nom||dv.clientNom)+(dv.vehiculeInfo?' | VÉHICULE : '+esc(dv.vehiculeInfo):'')+'</div>'+
-  '<table><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="tot"><div>TOTAL HT : <b>'+fmtN(dv.totalHT)+'</b></div>'+(dv.avecTva?'<div>TVA ('+dv.tva+'%) : <b>'+fmtN(dv.totalTVA)+'</b></div>':'')+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(dv.totalHT)+'</b></div>'+(dv.avecTva?'<div>TVA ('+dv.tva+'%) : <b>'+fmtN(dv.totalTVA)+'</b></div>':'')+
   '<div class="net">TOTAL TTC : '+fmtN(dv.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(dv.totalTTC)+'</div>'+
   (dv.notes?'<div style="margin-top:12px;background:#F7F8FC;padding:8px;border-radius:5px;font-size:12px;"><b>NOTES :</b> '+esc(dv.notes)+'</div>':'')+
-  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#3B4FB8;color:white;border:none;border-radius:6px;cursor:pointer;">IMPRIMER</button>'+
+  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div></div>'+
   '</body></html>'));w.document.close();
 }
 
@@ -5397,7 +5714,7 @@ function voirFAC(id){
   var rows=f.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
   var ent=paramsEntreprise;
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+f.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+f.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid #26367F;}.fiscal{background:#F7F8FC;padding:10px 14px;border-radius:6px;font-size:11px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2.2;}.net{font-size:15px;font-weight:700;color:#26367F;}.ltr{background:#F2F4FB;padding:8px;border-radius:5px;font-size:11px;color:#26367F;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div>'+logoImpression()+'<b style="font-size:16px;">'+esc(ent.nom||'LOGIS PRO')+'</b>'+(ent.forme?'<br><span style="color:#5E6683;">'+esc(ent.forme)+'</span>':'')+
   '<br><span style="font-size:11px;color:#5E6683;">'+esc(ent.adresse||'')+(ent.wilaya?' — '+esc(ent.wilaya):'')+'</span>'+
@@ -5406,16 +5723,15 @@ function voirFAC(id){
   (ent.rib?'<div class="fiscal"><div><b>RIB :</b> '+esc(ent.rib)+'</div></div>':'')+
   '<div style="background:#F7F8FC;border-radius:6px;padding:12px;margin-bottom:12px;font-size:12px;"><b>CLIENT :</b><br><b style="font-size:14px;">'+esc(cli.nom||f.clientNom)+'</b>'+
   (cli.adresse?'<br>'+esc(cli.adresse):'')+(cli.rc?'<br>RC: '+esc(cli.rc):'')+(cli.nif?'<br>NIF: '+esc(cli.nif):'')+(cli.nis?'<br>NIS: '+esc(cli.nis):'')+(cli.art?'<br>AI: '+esc(cli.art):'')+(cli.lib1&&cli.val1?'<br>'+esc(cli.lib1)+': '+esc(cli.val1):'')+(cli.lib2&&cli.val2?'<br>'+esc(cli.lib2)+': '+esc(cli.val2):'')+'</div>'+
-  '<table><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="tot"><div>TOTAL HT : <b>'+fmtN(f.totalHT)+'</b></div>'+(f.avecTva?'<div>TVA ('+f.tva+'%) : <b>'+fmtN(f.totalTVA)+'</b></div>':'')+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(f.totalHT)+'</b></div>'+(f.avecTva?'<div>TVA ('+f.tva+'%) : <b>'+fmtN(f.totalTVA)+'</b></div>':'')+
   ((f.avecRG||f.timbre>0)?'<div>TOTAL TTC : <b>'+fmtN(f.totalTTC)+'</b></div>':'')+
   (f.avecRG?'<div>RETENUE DE GARANTIE ('+(f.pctRG||0)+'%) : <b>- '+fmtN(f.montantRG||0)+'</b></div>':'')+
   (f.timbre>0?'<div>DROIT DE TIMBRE (PAIEMENT EN ESPÈCES) : <b>'+fmtN(f.timbre)+'</b></div>':'')+
   '<div class="net">NET À PAYER : '+fmtN(netFacture(f))+'</div></div>'+
   '<div class="ltr">ARRÊTÉE LA PRÉSENTE FACTURE À LA SOMME DE : '+numLetters(netFacture(f))+'</div>'+
   (f.notes?'<div style="margin-top:12px;background:#F7F8FC;padding:8px;border-radius:5px;font-size:12px;"><b>CONDITIONS :</b> '+esc(f.notes)+'</div>':'')+
-  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet et signature</div></div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#3B4FB8;color:white;border:none;border-radius:6px;cursor:pointer;">IMPRIMER</button>'+
+  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet et signature</div></div></div>'+
   '</body></html>'));w.document.close();
 }
 
@@ -5424,8 +5740,8 @@ function voirFAC(id){
 // CAISSE MULTI-COMPTES
 // ============================================================
 function showCaisseTab(tab){
-  ['bord','operation','journal','comptes'].forEach(function(t){document.getElementById('ca-'+t).style.display=t===tab?'block':'none';document.getElementById('ca-tab-'+t).className='btn '+(t===tab?'btn-primary':'btn-secondary');});
-  if(tab==='bord')renderCaisseBord();if(tab==='journal')renderJournalCaisse();if(tab==='comptes')renderComptes();if(tab==='operation')initOpForm();
+  ['bord','operation','journal','arrete','comptes'].forEach(function(t){document.getElementById('ca-'+t).style.display=t===tab?'block':'none';document.getElementById('ca-tab-'+t).className='btn '+(t===tab?'btn-primary':'btn-secondary');});
+  if(tab==='bord')renderCaisseBord();if(tab==='journal')renderJournalCaisse();if(tab==='comptes')renderComptes();if(tab==='operation')initOpForm();if(tab==='arrete')initArrete();
 }
 function initOpForm(){
   document.getElementById('op-date').value=today();
@@ -6891,20 +7207,18 @@ function voirAvoir(id){
     '<td style="text-align:right;font-weight:600;color:#CD2026;">'+fmtN(Math.abs(l.total||0))+'</td></tr>';
   }).join('');
   var w=window.open('','_blank');
-  w.document.write(habiller('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+av.numero+'</title>'+
+  w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+av.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.hdr{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid #6A4BC4;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EFEAFB;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;}.net{font-size:15px;font-weight:700;color:#6A4BC4;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="hdr"><div>'+logoImpression()+'<b style="font-size:16px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b></div>'+
   '<div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#6A4BC4;">AVOIR</div>'+
   '<div>N° '+av.numero+'</div><div>Date : '+fmtD(av.date)+'</div>'+
   '<div style="color:#5E6683;font-size:12px;">Réf. facture : '+av.facOrigineNum+'</div></div></div>'+
   '<div style="background:#F7F8FC;border-radius:6px;padding:10px;margin-bottom:12px;font-size:12px;"><b>CLIENT :</b> '+esc(cli.nom||av.clientNom)+'</div>'+
-  '<table><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div class="tot"><div>TOTAL HT AVOIR : <b>'+fmtN(Math.abs(av.totalHT))+'</b></div>'+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="bas"><div class="tot"><div>TOTAL HT AVOIR : <b>'+fmtN(Math.abs(av.totalHT))+'</b></div>'+
   (av.avecTva?'<div>TVA ('+av.tva+'%) : <b>'+fmtN(Math.abs(av.totalTVA))+'</b></div>':'')+
   '<div class="net">MONTANT NET AVOIR : '+fmtN(Math.abs(av.totalTTC))+'</div></div>'+
-  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;"><div style="border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;">Signature client</div>'+
-  '<div style="border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;">Cachet entreprise</div></div>'+
-  '<br><button onclick="window.print()" style="padding:8px 20px;background:#6A4BC4;color:white;border:none;border-radius:6px;cursor:pointer;">IMPRIMER</button>'+
+  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div></div>'+
   '</body></html>'));w.document.close();
 }
 
