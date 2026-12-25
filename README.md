@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.2 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.3 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -236,6 +236,13 @@ Bon de commande, bon de réception, bon de livraison, devis, facture, avoir (bou
   en haut de la fenêtre.
 - Le tableau est **complété par des lignes vides** : les totaux, la somme en lettres, les notes, les signatures puis
   le pied de page sont **en bas de la feuille**, toujours au même endroit, quel que soit le nombre de lignes saisies.
+- **Un cadre** fait le tour de chaque feuille, à 8 mm du bord du papier (version 2.3). Les traits du tableau sont
+  **noirs** : 1 point pour le quadrillage, 2 points pour le contour. Les traits gris clair d'avant sortaient à peine
+  d'une imprimante laser.
+- **Bon de livraison** : une phrase est imprimée sous les signatures, « Merci pour votre visite. » à l'origine. Elle se
+  change dans *Paramètres > Entreprise > Phrase imprimée en bas des bons de livraison* ; vide, rien n'est imprimé.
+- L'en-tête n'imprime que ce qui est renseigné dans *Paramètres > Entreprise* : sans adresse ni téléphone, il ne reste
+  que le logo et la raison sociale.
 - Sous « Signature » et « Cachet », environ 2 cm sont laissés libres avant le pied de page.
 - Le bon de réception a maintenant ses signatures : *Réceptionné par* et *Livreur / fournisseur*.
 - **Document long** : les lignes se répartissent sur plusieurs feuilles. Chaque feuille reprend l'en-tête du tableau et
@@ -246,10 +253,13 @@ Bon de commande, bon de réception, bon de livraison, devis, facture, avoir (bou
   coordonnées fiscales du client). Une désignation longue prend la place de deux lignes.
 - Dans la fenêtre d'impression du navigateur : papier **A4**, marges **Par défaut**, échelle **100 %**. Avec d'autres
   réglages, la feuille peut être réduite ou coupée.
-- La feuille occupe toute la page ; ses marges de 10 mm sont dans la feuille elle-même. Chrome et Edge n'ont donc plus
-  la place d'ajouter la date et l'adresse en haut et en bas des pages. Avec un autre navigateur, décocher
-  *En-têtes et pieds de page* si elles apparaissent.
-- Les autres impressions (journaux, fiche produit, exercice) gardent leur mise en page.
+- La feuille occupe toute la page ; ses marges sont dans la feuille elle-même. Le navigateur n'a donc plus la place
+  d'ajouter en haut et en bas le titre, l'adresse du site, la date et « 1 sur 1 » (Chrome, Edge, Firefox). S'ils
+  sortent encore, décocher une fois *Imprimer les en-têtes et pieds de page* (Firefox : *Plus de paramètres*)
+  ou *En-têtes et pieds de page* (Chrome : *Plus de paramètres*) dans la fenêtre d'impression.
+- La mise en page est essayée avec Chrome (vrais PDF relus). Elle n'a pas pu l'être avec Firefox.
+- Les autres impressions (journaux, fiche produit, exercice) gardent leur mise en page ; sur le papier, leurs traits
+  gris clair sortent en foncé (version 2.3).
 
 ## Droit de timbre (facture payée en espèces)
 

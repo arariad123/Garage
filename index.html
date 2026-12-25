@@ -549,14 +549,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.2 — 25/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.3 — 25/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.2 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.3 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -578,7 +578,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.2 — 25/12/2026</div>
+  <div class="nav-pied">Version 2.3 — 25/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -1825,6 +1825,10 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <div class="form-group"><label>RIB / Banque</label><input id="ent-rib" placeholder="CPA 123456789012345"></div>
         <div class="form-group"><label>TVA par défaut (%)</label><input type="number" id="ent-tva" value="19" min="0" max="100"></div>
       </div>
+      <div class="form-row">
+        <div class="form-group"><label for="ent-merciBL">Phrase imprimée en bas des bons de livraison</label><input id="ent-merciBL" class="no-upper" maxlength="120" placeholder="Merci pour votre visite.">
+          <span style="font-size:12px;color:#5E6683;">Laissez vide pour ne rien imprimer.</span></div>
+      </div>
       <div class="bloc-fiscal">
         <div class="bloc-titre">Droit de timbre des factures payées en espèces</div>
         <div class="form-row">
@@ -2356,7 +2360,7 @@ var unites=[
   {id:5,nom:'Boîte',abr:'bte'},{id:6,nom:'Jeu',abr:'jeu'}
 ];
 var clients=[], produits=[], services=[], vehicules=[];
-var paramsEntreprise={nom:'',forme:'',adresse:'',wilaya:'',cp:'',tel1:'',tel2:'',email:'',rc:'',nif:'',nis:'',art:'',rib:'',tva:19,
+var paramsEntreprise={nom:'',forme:'',adresse:'',wilaya:'',cp:'',tel1:'',tel2:'',email:'',rc:'',nif:'',nis:'',art:'',rib:'',merciBL:'Merci pour votre visite.',tva:19,
   timbreActif:'oui',timbreSeuil:300,timbreT1:1,timbreJ1:30000,timbreT2:1.5,timbreJ2:100000,timbreT3:2,timbreMin:5};
 var niveauxLabels={niv1:'NIVEAU 1',niv2:'NIVEAU 2',niv3:'NIVEAU 3'};
 
@@ -2483,24 +2487,36 @@ function habiller(html){
   var e=paramsEntreprise||{},l=[];
   [['RC N°',e.rc],['NIF :',e.nif],['N° ART :',e.art],['NIS :',e.nis]].forEach(function(c){if(c[1])l.push('<tr><td>•&nbsp; '+c[0]+'</td><td>'+esc(c[1])+'</td></tr>');});
   var i=html.indexOf('</head>'),a=html.indexOf('<body>'),b=html.lastIndexOf('</body>');
-  if(!l.length||i<0||a<0||b<0)return html;
+  var traits='<style>@media print{th,td{border-color:#333!important;}}</style>';
+  if(i<0||a<0||b<0)return html;
+  if(!l.length)return html.slice(0,i)+traits+html.slice(i);
   var haut=l.length*14+10;
   var css='<style>.cadre-page{width:100%;border-collapse:collapse;margin:0;}.cadre-page>tbody>tr>td,.cadre-page>tfoot>tr>td{border:none;padding:0;background:none;}'+
     '.cadre-page>tbody>tr,.cadre-page>tfoot>tr,.pied-page tr{background:none!important;}'+
     '.pied-page{margin-top:30px;padding-top:6px;border-top:1px solid #C9CFDE;font-size:10.5px;line-height:14px;color:#222;}'+
     '.pied-page table{width:auto;border-collapse:collapse;margin:0;}.pied-page td{border:none;padding:0 18px 0 0;font-size:10.5px;line-height:14px;text-align:left;font-weight:400;}'+
     '@media print{.pied-page{position:fixed;left:25px;right:25px;bottom:0;margin:0;background:#fff;}.reserve-pied{height:'+(haut+16)+'px;}}</style>';
-  return html.slice(0,i)+css+html.slice(i,a+6)+
+  return html.slice(0,i)+css+traits+html.slice(i,a+6)+
     '<table class="cadre-page"><tbody><tr><td>'+html.slice(a+6,b)+'</td></tr></tbody><tfoot><tr><td><div class="reserve-pied"></div></td></tr></tfoot></table>'+
     '<div class="pied-page"><table>'+l.join('')+'</table></div>'+html.slice(b);
 }
+/* Adresse et téléphone de la société pour l'en-tête des documents : seulement ce qui est renseigné dans Paramètres > Entreprise. */
+function coordonneesSociete(){
+  var e=paramsEntreprise||{}, l=[];
+  var adresse=[e.adresse,e.wilaya].filter(function(x){ return x; }).join(' — '), tel=[e.tel1,e.tel2].filter(function(x){ return x; }).join(' / ');
+  if(adresse) l.push(esc(adresse));
+  if(tel) l.push('Tél : '+esc(tel));
+  return l;
+}
+/* Phrase imprimée en bas des bons de livraison (Paramètres > Entreprise) ; vide : rien. */
+function merciBL(){ var m=(paramsEntreprise||{}).merciBL; return typeof m==='string'?m.trim():''; }
 /* ── La feuille A4 des bons, devis, factures et avoirs (version 2.2) ──
    La fenêtre d'impression montre les feuilles telles qu'elles sortent de l'imprimante : mêmes largeurs, donc mêmes hauteurs.
    Elle répartit elle-même les lignes sur les feuilles, complète la dernière par des lignes vides et pose en bas les totaux,
    les signatures puis le pied de page. Chaque feuille reprend l'en-tête du tableau et le pied ; à partir de deux feuilles,
    elles sont numérotées. Page A4 sans marge d'impression : les 10 mm de marge sont dans la feuille elle-même, à l'écran comme
    sur le papier. Le navigateur n'a donc pas la place d'ajouter sa date et son adresse en haut et en bas des pages. */
-var FEUILLE={retrait:25, securite:16, hauteur:276};   /* retrait du contenu (points), marge gardée au-dessus du pied (points), hauteur d'une feuille imprimée (mm) */
+var FEUILLE={retrait:25, securite:16, hauteur:274, cadre:8};   /* retrait du contenu (points), marge gardée au-dessus du pied (points), hauteur utile d'une feuille (mm), distance du cadre au bord du papier (mm) */
 function paginerFeuille(RETRAIT,SECURITE,RESERVE,HAUTEUR){   /* s'exécute dans la fenêtre d'impression (elle en reçoit le texte) */
   var ECART=12, SUITE=26, fait=false;
   function mm(v){ var d=document.createElement('div'); d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:1px;height:'+v+'mm;'; document.body.appendChild(d); var x=d.getBoundingClientRect().height; document.body.removeChild(d); return x; }
@@ -2537,7 +2553,7 @@ function paginerFeuille(RETRAIT,SECURITE,RESERVE,HAUTEUR){   /* s'exécute dans 
       var feuilles=[f], nf, titre, nt;
       for(k=1;k<pages.length;k++){
         nf=document.createElement('div'); nf.className='feuille';
-        nf.innerHTML='<div class="contenu"><div class="suite"></div><table class="lignes" style="table-layout:fixed;margin-top:0;">'+cols+'<thead>'+t.tHead.innerHTML+'</thead><tbody></tbody></table></div>'+(pied?pied.outerHTML:'');
+        nf.innerHTML='<div class="cadre-feuille"></div><div class="contenu"><div class="suite"></div><table class="lignes" style="table-layout:fixed;margin-top:0;">'+cols+'<thead>'+t.tHead.innerHTML+'</thead><tbody></tbody></table></div>'+(pied?pied.outerHTML:'');
         nf.querySelector('.suite').textContent=document.title+' — suite';
         nt=nf.querySelector('tbody');
         for(i=0;i<pages[k].length;i++) nt.appendChild(rangs[pages[k][i]]);
@@ -2546,7 +2562,8 @@ function paginerFeuille(RETRAIT,SECURITE,RESERVE,HAUTEUR){   /* s'exécute dans 
       }
       var dern=feuilles[feuilles.length-1], n=Math.max(0,Math.floor((limite-y)/hV));
       nt=dern.querySelector('table.lignes tbody');
-      for(i=0;i<n;i++) nt.appendChild(vide.cloneNode(true));
+      var hLigne=n?Math.floor((limite-y)/n):0, rang;
+      for(i=0;i<n;i++){ rang=vide.cloneNode(true); if(hLigne>hV) rang.style.height=hLigne+'px'; nt.appendChild(rang); }
       dern.insertBefore(bas,dern.querySelector('.pied-page')); dern.className+=' derniere';      /* dans l'ordre de lecture : lignes, totaux, pied */
       if(feuilles.length>1) for(k=0;k<feuilles.length;k++){ titre=document.createElement('div'); titre.className='num-page'; titre.textContent='Page '+(k+1)+' / '+feuilles.length; feuilles[k].appendChild(titre); }
       var racine=document.documentElement;
@@ -2570,32 +2587,34 @@ function habillerDocument(html){
   [['RC N°',e.rc],['NIF :',e.nif],['N° ART :',e.art],['NIS :',e.nis]].forEach(function(c){if(c[1])l.push('<tr><td>•&nbsp; '+c[0]+'</td><td>'+esc(c[1])+'</td></tr>');});
   var i=html.indexOf('</head>'),a=html.indexOf('<body>'),b=html.lastIndexOf('</body>');
   if(i<0||a<0||b<0)return html;
-  var R=FEUILLE.retrait, S=FEUILLE.securite, H=FEUILLE.hauteur, reserve=l.length?l.length*14+20:0;   /* place gardée pour le pied de page */
+  var R=FEUILLE.retrait, S=FEUILLE.securite, H=FEUILLE.hauteur, C=FEUILLE.cadre, reserve=l.length?l.length*14+20:0;   /* place gardée pour le pied de page */
   var bord='calc(10mm + '+R+'px)', fond=(297-10-H)+'mm';        /* à l'écran, la feuille montre aussi les marges du papier */
   var css='<style>@page{size:A4 portrait;margin:0;}'+
     'html{background:#E6E9F2;}body{margin:0;padding:0;background:#E6E9F2;}'+
     '.barre-impression{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;border-bottom:1px solid #D5DAE8;font-size:12px;color:#5E6683;}'+
     '.barre-impression button{padding:9px 24px;background:#26367F;color:#fff;border:0;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;}'+
     '.feuille{position:relative;box-sizing:border-box;width:210mm;min-height:297mm;margin:16px auto;padding:'+bord+' '+bord+' calc('+fond+' + '+(reserve+S)+'px);background:#fff;box-shadow:0 2px 16px rgba(27,33,64,.2);}'+
-    '.pagine .feuille{height:297mm;overflow:hidden;}'+
-    '.pied-page{position:absolute;left:'+bord+';right:'+bord+';bottom:'+fond+';padding-top:6px;border-top:1px solid #C9CFDE;font-size:10.5px;line-height:14px;color:#222;background:#fff;}'+
+    '.pagine .feuille{height:297mm;}'+
+    '.cadre-feuille{position:absolute;top:'+C+'mm;left:'+C+'mm;right:'+C+'mm;bottom:'+C+'mm;border:2px solid #000;pointer-events:none;}'+
+    '.pied-page{position:absolute;left:'+bord+';right:'+bord+';bottom:'+fond+';padding-top:6px;border-top:1px solid #000;font-size:10.5px;line-height:14px;color:#000;background:#fff;}'+
     '.pied-page table{width:auto;border-collapse:collapse;margin:0;}.pied-page td{border:none;padding:0 18px 0 0;font-size:10.5px;line-height:14px;text-align:left;font-weight:400;}.pied-page tr{background:none!important;}'+
     '.num-page{position:absolute;right:'+bord+';bottom:'+fond+';font-size:10.5px;line-height:14px;color:#5E6683;}'+
     '.suite{height:20px;line-height:20px;margin:0 0 6px;font-size:11px;font-weight:700;color:#5E6683;}'+
-    'table.lignes{margin-bottom:0;}'+
+    'table.lignes{margin-bottom:0;border:2px solid #000;}table.lignes th,table.lignes td{border:1px solid #000;}table.lignes thead th{border-bottom:2px solid #000;}'+
     '.bas{display:flow-root;page-break-inside:avoid;break-inside:avoid;}'+
     '.pagine .bas{position:absolute;left:'+bord+';right:'+bord+';bottom:calc('+fond+' + '+(reserve+S)+'px);}'+
     '.bas .tot{line-height:1.8;}'+
-    '.bas .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;}.bas .sb{border-top:1px solid #9AA3B8;padding-top:7px;min-height:70px;text-align:center;font-size:11px;color:#555;}'+
+    '.bas .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:22px;}.bas .sb{border-top:1px solid #000;padding-top:7px;min-height:70px;text-align:center;font-size:11px;color:#222;}'+
+    '.merci{margin-top:6px;text-align:center;font-size:12.5px;font-weight:700;font-style:italic;color:#000;}'+
     /* à l'impression : la même feuille, sans ombre ; 1 mm de moins en hauteur pour ne jamais déborder sur une page de plus */
     '@media print{html,body{background:#fff;}.barre-impression{display:none;}'+
     '.feuille{min-height:0;margin:0;box-shadow:none;}'+
     '.pagine .feuille{height:296mm;page-break-after:always;break-after:page;}.pagine .feuille.derniere{page-break-after:auto;break-after:auto;}'+
-    '.pied-page,.num-page{bottom:'+(286-H)+'mm;}'+
+    '.pied-page,.num-page{bottom:'+(286-H)+'mm;}.cadre-feuille{bottom:'+(C-1)+'mm;}'+
     '.pagine .bas{bottom:calc('+(286-H)+'mm + '+(reserve+S)+'px);}}</style>';
   return html.slice(0,i)+css+html.slice(i,a+6)+
-    '<div class="barre-impression"><button type="button" onclick="window.print()">Imprimer</button><span>Feuille A4. Dans la fenêtre d\'impression, gardez les marges « Par défaut » et l\'échelle à 100 %.</span></div>'+
-    '<div class="feuille"><div class="contenu">'+html.slice(a+6,b)+'</div>'+
+    '<div class="barre-impression"><button type="button" onclick="window.print()">Imprimer</button><span>Feuille A4. Dans la fenêtre d\'impression, gardez le papier A4, les marges « Par défaut » et l\'échelle proposée.</span></div>'+
+    '<div class="feuille"><div class="cadre-feuille"></div><div class="contenu">'+html.slice(a+6,b)+'</div>'+
     (l.length?'<div class="pied-page"><table>'+l.join('')+'</table></div>':'')+'</div>'+
     '<scr'+'ipt>('+String(paginerFeuille)+')('+R+','+S+','+reserve+','+H+');</scr'+'ipt>'+html.slice(b);
 }
@@ -5262,7 +5281,7 @@ function voirBL(id){
   var w=window.open('','_blank');
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bl.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.ent{font-weight:700;font-size:15px;}.doc-info{text-align:right;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}.client-title{font-weight:600;margin-bottom:6px;color:#485072;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px 10px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px 12px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
-  '<div class="header"><div class="ent">'+logoImpression()+esc(paramsEntreprise.nom||'LOGIS PRO')+'<br><span style="font-size:11px;font-weight:normal;color:#5E6683;">'+esc(paramsEntreprise.adresse||'')+' | Tel: '+esc(paramsEntreprise.tel1||'')+'</span></div>'+
+  '<div class="header"><div class="ent">'+logoImpression()+esc(paramsEntreprise.nom||'LOGIS PRO')+(coordonneesSociete().length?'<br><span style="font-size:11px;font-weight:normal;color:#5E6683;">'+coordonneesSociete().join(' | ')+'</span>':'')+'</div>'+
   '<div class="doc-info"><div style="font-size:18px;font-weight:700;color:#26367F;">BON DE LIVRAISON</div><div>N° '+bl.numero+'</div><div>DATE : '+fmtD(bl.date)+'</div><div>STATUT : '+bl.statut.toUpperCase()+'</div></div></div>'+
   '<div class="client"><div class="client-title">CLIENT :</div><div style="font-weight:600;font-size:14px;">'+esc(cli.nom||bl.clientNom)+'</div>'+(cli.adresse?'<div>'+esc(cli.adresse)+'</div>':'')+'</div>'+
   (bl.vehiculeInfo?'<div style="background:#F2F4FB;padding:8px 12px;border-radius:5px;margin-bottom:12px;font-size:12px;"><b>VÉHICULE :</b> '+esc(bl.vehiculeInfo)+'</div>':'')+
@@ -5271,7 +5290,7 @@ function voirBL(id){
   '<div class="net">NET À PAYER : '+fmtN(bl.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(bl.totalTTC)+'</div>'+
   (bl.notes?'<div style="margin-top:12px;background:#F7F8FC;padding:8px 12px;border-radius:5px;font-size:12px;"><b>NOTES :</b> '+esc(bl.notes)+'</div>':'')+
-  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div></div>'+
+  '<div class="sign"><div class="sb">Signature client</div><div class="sb">Cachet entreprise</div></div>'+(merciBL()?'<div class="merci">'+esc(merciBL())+'</div>':'')+'</div>'+
   '</body></html>'));w.document.close();
 }
 
@@ -5468,7 +5487,7 @@ function voirDV(id){
   var w=window.open('','_blank');
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dv.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
-  '<div class="header"><div>'+logoImpression()+'<b style="font-size:15px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b><br><span style="font-size:11px;color:#5E6683;">'+esc(paramsEntreprise.adresse||'')+'</span></div>'+
+  '<div class="header"><div>'+logoImpression()+'<b style="font-size:15px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b>'+coordonneesSociete().map(function(x){ return '<br><span style="font-size:11px;color:#5E6683;">'+x+'</span>'; }).join('')+'</div>'+
   '<div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#26367F;">DEVIS</div><div>N° '+dv.numero+'</div><div>Date : '+fmtD(dv.date)+'</div><div style="color:#CD2026;">Valable jusqu\'au : '+dv.dateExpiration+'</div></div></div>'+
   '<div class="client"><b>CLIENT :</b> '+esc(cli.nom||dv.clientNom)+(dv.vehiculeInfo?' | VÉHICULE : '+esc(dv.vehiculeInfo):'')+'</div>'+
   '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
@@ -5717,8 +5736,7 @@ function voirFAC(id){
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+f.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid #26367F;}.fiscal{background:#F7F8FC;padding:10px 14px;border-radius:6px;font-size:11px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2.2;}.net{font-size:15px;font-weight:700;color:#26367F;}.ltr{background:#F2F4FB;padding:8px;border-radius:5px;font-size:11px;color:#26367F;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div>'+logoImpression()+'<b style="font-size:16px;">'+esc(ent.nom||'LOGIS PRO')+'</b>'+(ent.forme?'<br><span style="color:#5E6683;">'+esc(ent.forme)+'</span>':'')+
-  '<br><span style="font-size:11px;color:#5E6683;">'+esc(ent.adresse||'')+(ent.wilaya?' — '+esc(ent.wilaya):'')+'</span>'+
-  '<br><span style="font-size:11px;color:#5E6683;">Tél: '+esc(ent.tel1||'')+(ent.tel2?' / '+esc(ent.tel2):'')+'</span></div>'+
+  coordonneesSociete().map(function(x){ return '<br><span style="font-size:11px;color:#5E6683;">'+x+'</span>'; }).join('')+'</div>'+
   '<div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#26367F;">FACTURE</div><div style="font-size:14px;font-weight:600;">N° '+f.numero+'</div><div>Date : '+fmtD(f.date)+'</div></div></div>'+
   (ent.rib?'<div class="fiscal"><div><b>RIB :</b> '+esc(ent.rib)+'</div></div>':'')+
   '<div style="background:#F7F8FC;border-radius:6px;padding:12px;margin-bottom:12px;font-size:12px;"><b>CLIENT :</b><br><b style="font-size:14px;">'+esc(cli.nom||f.clientNom)+'</b>'+
@@ -7209,7 +7227,7 @@ function voirAvoir(id){
   var w=window.open('','_blank');
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+av.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.hdr{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:3px solid #6A4BC4;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EFEAFB;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;}.net{font-size:15px;font-weight:700;color:#6A4BC4;}@media print{button{display:none;}}</style></head><body>'+
-  '<div class="hdr"><div>'+logoImpression()+'<b style="font-size:16px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b></div>'+
+  '<div class="hdr"><div>'+logoImpression()+'<b style="font-size:16px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b>'+coordonneesSociete().map(function(x){ return '<br><span style="font-size:11px;color:#5E6683;">'+x+'</span>'; }).join('')+'</div>'+
   '<div style="text-align:right;"><div style="font-size:20px;font-weight:700;color:#6A4BC4;">AVOIR</div>'+
   '<div>N° '+av.numero+'</div><div>Date : '+fmtD(av.date)+'</div>'+
   '<div style="color:#5E6683;font-size:12px;">Réf. facture : '+av.facOrigineNum+'</div></div></div>'+

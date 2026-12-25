@@ -32,6 +32,8 @@ ETAT = """(function(){ var r=document.documentElement, F=[].slice.call(document.
     reelles:F.map(function(f){ return f.querySelectorAll('table.lignes tbody tr:not(.vide)').length; }),
     entetes:F.map(function(f){ return f.querySelectorAll('table.lignes thead tr').length; }),
     barre:document.querySelectorAll('.barre-impression button').length, boutons:document.querySelectorAll('.feuille button').length,
+    traits:(function(){ var t=document.querySelector('table.lignes'), c=t.querySelector('tbody td'), v=t.querySelector('tr.vide td'), k=document.querySelector('.cadre-feuille'), cs=getComputedStyle;
+      return [cs(t).borderTopWidth+' '+cs(t).borderTopColor, cs(c).borderLeftWidth+' '+cs(c).borderLeftColor, v?cs(v).borderBottomWidth+' '+cs(v).borderBottomColor:'', k?cs(k).borderTopWidth+' '+cs(k).borderTopColor:'', document.querySelectorAll('.cadre-feuille').length]; })(),
     largeur:F.length?mm(F[0].getBoundingClientRect().width):0, hauteur:F.length?mm(F[0].getBoundingClientRect().height):0,
     /* sur chaque feuille : le bas de la dernière ligne et le haut de ce qui vient dessous (totaux, ou pied), en points */
     marges:F.map(function(f){ var t=f.querySelector('table.lignes'), b=f.querySelector('.bas'), p=f.querySelector('.pied-page'), y=t.getBoundingClientRect().bottom;
@@ -48,8 +50,19 @@ def lire(chemin):
         for pg in pdf.pages:
             k = 297.0 / float(pg.height)
             mots = [{'t': w['text'], 'haut': round(float(w['top']) * k, 1), 'bas': round(float(w['bottom']) * k, 1), 'x': round(float(w['x0']) * 210.0 / float(pg.width), 1)} for w in pg.extract_words()]
-            pages.append({'mots': mots, 'texte': pg.extract_text() or '', 'format': (round(float(pg.width) * 25.4 / 72), round(float(pg.height) * 25.4 / 72))})
+            u = 25.4 / 72
+            cadres = [(round(float(r['x0']) * u, 1), round(float(r['top']) * u, 1), round(float(r['width']) * u, 1), round(float(r['height']) * u, 1)) for r in pg.rects
+                      if r.get('stroke') and float(r['width']) * u > 150 and float(r['height']) * u > 200 and tuple(r.get('stroking_color') or ()) == (0.0, 0.0, 0.0)]
+            # traits du tableau : rectangles pleins, noirs, de l'épaisseur d'un trait (0,2 à 0,7 mm)
+            traits = [min(float(r['width']), float(r['height'])) * u for r in pg.rects if r.get('fill') and tuple(r.get('non_stroking_color') or ()) == (0.0, 0.0, 0.0) and 0.2 <= min(float(r['width']), float(r['height'])) * u <= 0.7]
+            pales = [r for r in pg.rects if r.get('fill') and min(float(r['width']), float(r['height'])) * u <= 0.7 and tuple(r.get('non_stroking_color') or ()) not in ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)) and min(r.get('non_stroking_color') or (0,)) > 0.6]
+            pages.append({'mots': mots, 'texte': pg.extract_text() or '', 'format': (round(float(pg.width) * 25.4 / 72), round(float(pg.height) * 25.4 / 72)), 'cadres': cadres, 'traits': len(traits), 'epais': len([x for x in traits if x > 0.4]), 'pales': len(pales)})
     return pages
+def dans_cadre(pg):
+    """Vrai si la page a son cadre (à 8 mm du bord du papier) et si tout ce qui est imprimé est à l'intérieur."""
+    if len(pg['cadres']) != 1: return False
+    x, y0, l, h = pg['cadres'][0]
+    return abs(x - 8.2) <= 0.6 and abs(y0 - 8.2) <= 0.6 and abs(l - 193.5) <= 0.8 and abs(h - 280.5) <= 0.8 and all(x + 1 <= w['x'] and y0 + 1 <= w['haut'] and w['bas'] <= y0 + h - 1 for w in pg['mots'])
 def y(page, debut, bas=False, dernier=True):
     m = [w for w in page['mots'] if w['t'].startswith(debut)]
     if not m: return None
@@ -90,15 +103,22 @@ with sync_playwright() as pw:
         etat, pages = imprime(appel, nom.replace(' ', '_'))
         pg = pages[0]; ligne = y(pg, 'ARTICLE', bas=True); total = y(pg, mot_total); lettres = y(pg, 'DINARS') if nom != 'avoir' else total; s1 = y(pg, sig1); s2 = y(pg, sig2); rc = y(pg, 'RC', dernier=True); nis = y(pg, 'NIS', bas=True)
         dessous = max(w['bas'] for w in pg['mots'])
-        releves[nom] = {'sign': s1, 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total}
+        releves[nom] = {'sign': s1, 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total, 'merci': y(pg, 'Merci'), 'page': pg, 'traits': etat['traits']}
         S.verifie('%s : une page A4, %d lignes vides sous la ligne saisie, puis dans l\'ordre les totaux, la somme en lettres, les signatures et le pied de page' % (nom, etat['vides']),
                   len(pages) == 1 and pg['format'] == (210, 297) and etat['pages'] == '1' and etat['feuilles'] == 1 and etat['reelles'] == [1] and etat['vides'] >= 5
                   and ligne < total <= lettres < s1 and abs(s1 - s2) < 0.5 and s1 < rc < nis and nis <= 287.2 and dessous <= nis + 0.3, str((etat['vides'], ligne, total, lettres, s1, s2, rc, nis, dessous)))
         S.verifie('%s : le bouton « Imprimer » est dans la barre de la fenêtre, pas sur la feuille ; à l\'impression la barre et l\'ombre disparaissent' % nom,
                   etat['barre'] == 1 and etat['boutons'] == 0 and etat['impression'] == ['none', 'none'] and 'Imprimer' not in pg['texte'] and 'IMPRIMER' not in pg['texte'], str(etat['impression']) + pg['texte'][-80:])
-    signs = [r['sign'] for r in releves.values()]; pieds = [r['pied'] for r in releves.values()]
-    S.verifie('sur les six documents, les signatures et le pied de page sont à la même hauteur (à 0,5 mm près) : bas de la feuille', max(signs) - min(signs) <= 0.5 and max(pieds) - min(pieds) <= 0.3 and min(signs) > 235 and min(pieds) > 280, str(signs) + str(pieds))
-    S.verifie('les totaux sont dans le dernier tiers de la feuille (au-delà de 198 mm sur 297)', all(r['total'] > 198 for r in releves.values()), str({k: r['total'] for k, r in releves.items()}))
+    print('   relevés (mm depuis le haut du papier) :', {k_: {'signatures': r['sign'], 'phrase': r['merci'], 'bas du pied': r['pied'], 'lignes vides': r['vides'], 'traits': r['page']['traits'], 'dont épais': r['page']['epais']} for k_, r in releves.items()})
+    signs = [r['sign'] for k_, r in releves.items() if k_ != 'bon de livraison']; pieds = [r['pied'] for r in releves.values()]; bl_ = releves['bon de livraison']
+    S.verifie('le pied de page est à la même hauteur sur les six documents, les signatures aussi sur les cinq qui n\'ont pas de phrase de remerciement (à 0,5 mm près) : bas de la feuille', max(signs) - min(signs) <= 0.5 and max(pieds) - min(pieds) <= 0.3 and min(signs) > 232 and min(pieds) > 280, str(signs) + str(pieds))
+    S.verifie('bon de livraison : « Merci pour votre visite. » sous les signatures, au-dessus du pied de page ; la phrase n\'est sur aucun autre document', bl_['merci'] is not None and bl_['sign'] + 15 < bl_['merci'] < bl_['pied'] - 14
+              and 'Merci pour votre visite.' in bl_['page']['texte'] and [r['merci'] for k_, r in releves.items() if k_ != 'bon de livraison'] == [None] * 5 and 3 <= min(signs) - bl_['sign'] <= 9, str((bl_['sign'], bl_['merci'], bl_['pied'], min(signs))))
+    S.verifie('un cadre fait le tour de chaque feuille, à 8 mm du bord du papier, et tout ce qui est imprimé est à l\'intérieur', all(dans_cadre(r['page']) for r in releves.values()), str({k_: r['page']['cadres'] for k_, r in releves.items()}))
+    S.verifie('les traits du tableau sont noirs : 1 point pour le quadrillage (lignes vides comprises), 2 points pour le contour du tableau et pour le cadre de la feuille ; plus aucun trait gris clair',
+              all(r['traits'] == ['2px rgb(0, 0, 0)', '1px rgb(0, 0, 0)', '1px rgb(0, 0, 0)', '2px rgb(0, 0, 0)', 1] for r in releves.values()) and all(r['page']['traits'] >= 40 and r['page']['epais'] >= 4 and r['page']['pales'] == 0 for r in releves.values()),
+              str({k_: (r['traits'], r['page']['traits'], r['page']['epais'], r['page']['pales']) for k_, r in releves.items()}))
+    S.verifie('les totaux sont dans le dernier tiers de la feuille (au-delà de 190 mm sur 297)', all(r['total'] > 190 for r in releves.values()), str({k: r['total'] for k, r in releves.items()}))
     ec = releves['bon de livraison']['ecran']
     S.verifie('ce que montre la fenêtre est ce qui s\'imprime : signatures et pied à la même hauteur sur l\'écran et sur le papier (à 1 mm près)', abs(ec['sign'] - releves['bon de livraison']['sign']) <= 1.2 and abs(ec['pied'] - releves['bon de livraison']['pied']) <= 1.0, str(ec) + str(releves['bon de livraison']))
     S.verifie('la place laissée sous « Signature » et « Cachet » avant le pied de page : au moins 2 cm', all(r['pied'] - 14 * 4 * 25.4 / 96 - r['sign'] >= 20 for r in releves.values()), str([(r['sign'], r['pied']) for r in releves.values()]))
@@ -128,6 +148,7 @@ with sync_playwright() as pw:
               and abs(y(pages60[2], 'Signature') - releves['bon de livraison']['sign']) <= 0.5 and etat60['vides'] >= 3, str(etat60['vides']))
     S.verifie('sur chaque feuille, la dernière ligne s\'arrête au-dessus du pied de page (rien dessous, rien de coupé)', all(max(w['bas'] for w in pg['mots'] if w['t'] == 'ARTICLE') < y(pg, 'RC') - 3 for pg in pages60)
               and all(m[1] is None or m[1] >= 10 for m in etat60['marges']), str(etat60['marges']))
+    S.verifie('chacune des trois feuilles a son cadre, et rien n\'en sort', all(dans_cadre(pg) for pg in pages60) and etat60['traits'][4] == 3, str([pg['cadres'] for pg in pages60]))
     etat95, pages95 = imprime("voirBR(bonsReception[1].id)", 'br95')
     S.verifie('bon de réception de 95 lignes : %d feuilles, toutes les lignes, un pied par feuille, totaux en bas de la dernière' % len(pages95), len(pages95) == etat95['feuilles'] >= 4 and sum([articles(pg) for pg in pages95], []) == list(range(1, 96))
               and all(y(pg, 'RC') > 268 for pg in pages95) and y(pages95[-1], 'Réceptionné') > 235 and [('Page %d / %d' % (i + 1, len(pages95))) in pg['texte'] for i, pg in enumerate(pages95)] == [True] * len(pages95), str(etat95['reelles']))
@@ -163,10 +184,35 @@ with sync_playwright() as pw:
     for c in ('rc', 'nif', 'nis', 'art'): p.fill('#ent-' + c, ENTREPRISE[c])
     p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
 
-    print('6. Les autres impressions ne changent pas')
+    print('6. La phrase en bas des bons de livraison se règle ; l\'en-tête n\'imprime que ce qui est renseigné')
+    S.verifie('Paramètres > Entreprise : le champ « Phrase imprimée en bas des bons de livraison » porte la phrase d\'origine', p.input_value('#ent-merciBL') == 'Merci pour votre visite.' and 'Laissez vide pour ne rien imprimer.' in p.inner_text('#par-entreprise'))
+    p.fill('#ent-merciBL', 'Merci de votre confiance, et bonne route !'); a.vider(); p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
+    ent = json.loads(base()['logispro']['reglages']['entreprise'])
+    etatM, pagesM = imprime("voirBL(bonsLivraison[0].id)", 'bl_phrase'); tm = pagesM[0]['texte']
+    S.verifie('phrase changée : elle est enregistrée telle qu\'elle est écrite (pas mise en majuscules) et imprimée à la place de l\'ancienne', ent.get('merciBL') == 'Merci de votre confiance, et bonne route !' and 'Merci de votre confiance, et bonne route !' in tm
+              and 'Merci pour votre visite' not in tm and len(pagesM) == 1 and dans_cadre(pagesM[0]), tm[-200:])
+    en_tete = tm[:tm.index('CLIENT')]
+    S.verifie('en-tête du bon de livraison : raison sociale, adresse et wilaya, téléphone', 'LOGISPRO' in en_tete and 'ZONE INDUSTRIELLE — OUARGLA | Tél : 029 00 00 00' in en_tete, en_tete)
+    for c, v in (('merciBL', ''), ('adresse', ''), ('wilaya', ''), ('tel1', '')): p.fill('#ent-' + c, v)
+    p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
+    etatV, pagesV = imprime("voirBL(bonsLivraison[0].id)", 'bl_sans_phrase'); tv = pagesV[0]['texte']; en_tete = tv[:tv.index('CLIENT')]
+    fac_v = imprime("voirFAC(factures[0].id)", 'fac_sans_tel')[1][0]['texte']; dv_v = imprime("voirDV(devis[0].id)", 'dv_sans_tel')[1][0]['texte']
+    S.verifie('phrase vidée : plus rien sous les signatures, qui reprennent la hauteur des autres documents', 'Merci' not in tv and abs(y(pagesV[0], 'Signature') - min(signs)) <= 0.5 and etatV['vides'] >= etatM['vides'], str((y(pagesV[0], 'Signature'), min(signs))))
+    S.verifie('société sans adresse ni téléphone : l\'en-tête ne laisse ni « | » ni « Tél » tout seuls (bon de livraison, facture, devis)', '|' not in en_tete and 'Tél' not in en_tete and 'Tel' not in en_tete and 'LOGISPRO' in en_tete
+              and 'Tél' not in fac_v[:fac_v.index('CLIENT')] and 'Tél' not in dv_v[:dv_v.index('CLIENT')], en_tete)
+    for c in ('adresse', 'wilaya', 'tel1'): p.fill('#ent-' + c, ENTREPRISE[c])
+    p.fill('#ent-merciBL', 'Merci pour votre visite.'); p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
+
+    print('7. Les autres impressions ne changent pas')
     a.ctx.on('page', a._fenetre); a.fenetres.clear()
     a.js("exportPDF('factures')"); p.wait_for_timeout(500)
     S.verifie('l\'export d\'un journal garde sa mise en page (pas de feuille à lignes vides) et son pied de page', len(a.fenetres) == 1 and 'RC N°' in a.fenetres[0] and 'Feuille A4' not in a.fenetres[0], a.fenetres[0][:120] if a.fenetres else '')
+    a.ctx.remove_listener('page', a._fenetre)
+    with a.ctx.expect_page() as nv: a.js("exportPDF('factures')")
+    wj = nv.value; wj.wait_for_timeout(400)
+    COULEUR = "(function(){ var c=[].filter.call(document.querySelectorAll('td'),function(x){ return getComputedStyle(x).borderBottomWidth!=='0px'; })[0]; return c?getComputedStyle(c).borderBottomColor:''; })()"
+    ecran_j = wj.evaluate(COULEUR); wj.emulate_media(media='print'); papier_j = wj.evaluate(COULEUR); wj.close(); a.ctx.on('page', a._fenetre)
+    S.verifie('sur le papier seulement, les traits des tableaux d\'un journal exporté deviennent foncés (à l\'écran ils restent clairs)', papier_j == 'rgb(51, 51, 51)' and ecran_j not in ('', 'rgb(51, 51, 51)', 'rgb(0, 0, 0)'), str((ecran_j, papier_j)))
     S.verifie('aucune erreur de script, ni dans l\'application ni dans les fenêtres d\'impression', not a.erreurs and not tel.erreurs and not erreurs_fenetres, str(a.erreurs[:2]) + str(erreurs_fenetres[:3]))
     nav.close()
 base_vide()
