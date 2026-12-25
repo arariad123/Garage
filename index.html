@@ -549,14 +549,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.4 — 25/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.5 — 25/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.4 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.5 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -578,7 +578,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.4 — 25/12/2026</div>
+  <div class="nav-pied">Version 2.5 — 25/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -5273,11 +5273,16 @@ function annulerBL(id){
   if(bl.statut==='valide'&&!confirm('CE BL EST VALIDÉ : SES QUANTITÉS REVIENDRONT EN STOCK. CONTINUER ?'))return;
   bl.statut='annule';sauvegarder();renderBLJournal();
 }
+/* vrai si au moins une ligne du document porte une remise ; sinon la colonne « Remise » n'est pas imprimée */
+function avecRemise(lignes){
+  for(var i=0;i<(lignes||[]).length;i++){ if(lignes[i]&&parseFloat(lignes[i].remise)) return true; }
+  return false;
+}
 function voirBL(id){
   if(MOTEUR.attend(id)){alert('CE DOCUMENT EST EN COURS D\'ENREGISTREMENT : SON NUMÉRO N\'EST PAS ENCORE DÉFINITIF. RÉESSAYEZ DANS UN INSTANT.');return;}
   var bl=bonsLivraison.find(function(b){return b.id===id;});if(!bl)return;
   var cli=clients.find(function(c){return c.id===bl.clientId;})||{};
-  var rows=bl.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+(l.uniteAbr?' '+l.uniteAbr:'')+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
+  var colRemise=avecRemise(bl.lignes), rows=bl.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+(l.uniteAbr?' '+l.uniteAbr:'')+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td>'+(colRemise?'<td style="text-align:center;">'+(l.remise||0)+'%</td>':'')+'<td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+bl.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.ent{font-weight:700;font-size:15px;}.doc-info{text-align:right;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}.client-title{font-weight:600;margin-bottom:6px;color:#485072;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px 10px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px 10px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px 12px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
@@ -5285,7 +5290,7 @@ function voirBL(id){
   '<div class="doc-info"><div style="font-size:18px;font-weight:700;color:#26367F;">BON DE LIVRAISON</div><div>N° '+bl.numero+'</div><div>DATE : '+fmtD(bl.date)+'</div><div>STATUT : '+bl.statut.toUpperCase()+'</div></div></div>'+
   '<div class="client"><div class="client-title">CLIENT :</div><div style="font-weight:600;font-size:14px;">'+esc(cli.nom||bl.clientNom)+'</div>'+(cli.adresse?'<div>'+esc(cli.adresse)+'</div>':'')+'</div>'+
   (bl.vehiculeInfo?'<div style="background:#F2F4FB;padding:8px 12px;border-radius:5px;margin-bottom:12px;font-size:12px;"><b>VÉHICULE :</b> '+esc(bl.vehiculeInfo)+'</div>':'')+
-  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th>'+(colRemise?'<th style="text-align:center;">REMISE</th>':'')+'<th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(bl.totalHT)+'</b></div>'+(bl.avecTva?'<div>TVA ('+bl.tva+'%) : <b>'+fmtN(bl.totalTVA)+'</b></div>':'')+
   '<div class="net">NET À PAYER : '+fmtN(bl.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(bl.totalTTC)+'</div>'+
@@ -5483,14 +5488,14 @@ function voirDV(id){
   if(MOTEUR.attend(id)){alert('CE DOCUMENT EST EN COURS D\'ENREGISTREMENT : SON NUMÉRO N\'EST PAS ENCORE DÉFINITIF. RÉESSAYEZ DANS UN INSTANT.');return;}
   var dv=devis.find(function(x){return x.id===id;});if(!dv)return;
   var cli=clients.find(function(c){return c.id===dv.clientId;})||{};
-  var rows=dv.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
+  var colRemise=avecRemise(dv.lignes), rows=dv.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td>'+(colRemise?'<td style="text-align:center;">'+(l.remise||0)+'%</td>':'')+'<td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dv.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div>'+logoImpression()+'<b style="font-size:15px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b>'+coordonneesSociete().map(function(x){ return '<br><span style="font-size:11px;color:#5E6683;">'+x+'</span>'; }).join('')+'</div>'+
   '<div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#26367F;">DEVIS</div><div>N° '+dv.numero+'</div><div>Date : '+fmtD(dv.date)+'</div><div style="color:#CD2026;">Valable jusqu\'au : '+dv.dateExpiration+'</div></div></div>'+
   '<div class="client"><b>CLIENT :</b> '+esc(cli.nom||dv.clientNom)+(dv.vehiculeInfo?' | VÉHICULE : '+esc(dv.vehiculeInfo):'')+'</div>'+
-  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th>'+(colRemise?'<th style="text-align:center;">REMISE</th>':'')+'<th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(dv.totalHT)+'</b></div>'+(dv.avecTva?'<div>TVA ('+dv.tva+'%) : <b>'+fmtN(dv.totalTVA)+'</b></div>':'')+
   '<div class="net">TOTAL TTC : '+fmtN(dv.totalTTC)+'</div></div>'+
   '<div class="ltr">'+numLetters(dv.totalTTC)+'</div>'+
@@ -5730,7 +5735,7 @@ function voirFAC(id){
   if(MOTEUR.attend(id)){alert('CE DOCUMENT EST EN COURS D\'ENREGISTREMENT : SON NUMÉRO N\'EST PAS ENCORE DÉFINITIF. RÉESSAYEZ DANS UN INSTANT.');return;}
   var f=factures.find(function(x){return x.id===id;});if(!f)return;
   var cli=clients.find(function(c){return c.id===f.clientId;})||{};
-  var rows=f.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td><td style="text-align:center;">'+(l.remise||0)+'%</td><td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
+  var colRemise=avecRemise(f.lignes), rows=f.lignes.map(function(l){return '<tr><td>'+esc(l.designation)+'</td><td style="text-align:center;">'+l.qte+'</td><td style="text-align:right;">'+fmtN(l.pu)+'</td>'+(colRemise?'<td style="text-align:center;">'+(l.remise||0)+'%</td>':'')+'<td style="text-align:right;font-weight:600;">'+fmtN(l.total)+'</td></tr>';}).join('');
   var w=window.open('','_blank');
   var ent=paramsEntreprise;
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+f.numero+'</title>'+
@@ -5741,7 +5746,7 @@ function voirFAC(id){
   (ent.rib?'<div class="fiscal"><div><b>RIB :</b> '+esc(ent.rib)+'</div></div>':'')+
   '<div style="background:#F7F8FC;border-radius:6px;padding:12px;margin-bottom:12px;font-size:12px;"><b>CLIENT :</b><br><b style="font-size:14px;">'+esc(cli.nom||f.clientNom)+'</b>'+
   (cli.adresse?'<br>'+esc(cli.adresse):'')+(cli.rc?'<br>RC: '+esc(cli.rc):'')+(cli.nif?'<br>NIF: '+esc(cli.nif):'')+(cli.nis?'<br>NIS: '+esc(cli.nis):'')+(cli.art?'<br>AI: '+esc(cli.art):'')+(cli.lib1&&cli.val1?'<br>'+esc(cli.lib1)+': '+esc(cli.val1):'')+(cli.lib2&&cli.val2?'<br>'+esc(cli.lib2)+': '+esc(cli.val2):'')+'</div>'+
-  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th><th style="text-align:center;">REMISE</th><th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th>'+(colRemise?'<th style="text-align:center;">REMISE</th>':'')+'<th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(f.totalHT)+'</b></div>'+(f.avecTva?'<div>TVA ('+f.tva+'%) : <b>'+fmtN(f.totalTVA)+'</b></div>':'')+
   ((f.avecRG||f.timbre>0)?'<div>TOTAL TTC : <b>'+fmtN(f.totalTTC)+'</b></div>':'')+
   (f.avecRG?'<div>RETENUE DE GARANTIE ('+(f.pctRG||0)+'%) : <b>- '+fmtN(f.montantRG||0)+'</b></div>':'')+

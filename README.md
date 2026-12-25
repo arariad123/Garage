@@ -5,7 +5,7 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.4 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.5 du 25/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 
@@ -239,6 +239,10 @@ Bon de commande, bon de réception, bon de livraison, devis, facture, avoir (bou
 - Cette partie vide n'a **pas de traits horizontaux** (version 2.4) : il reste le trait sous la dernière ligne saisie,
   les traits des colonnes qui descendent jusqu'au bas du tableau, et le contour. Il en va de même sur la feuille de
   l'arrêté de caisse.
+- **Colonne « Remise »** (version 2.5) : sur le bon de livraison, le devis et la facture, elle n'est imprimée que si au
+  moins une ligne du document a une remise. Sans remise, le tableau a quatre colonnes (désignation, quantité, prix
+  unitaire, total) et la désignation a plus de place. Dès qu'une ligne a une remise, la colonne revient sur toutes les
+  feuilles du document, avec « 0% » sur les lignes sans remise. Rien ne change à la saisie.
 - **Un cadre** fait le tour de chaque feuille, à 8 mm du bord du papier (version 2.3). Les traits du tableau sont
   **noirs** : 1 point pour le quadrillage, 2 points pour le contour. Les traits gris clair d'avant sortaient à peine
   d'une imprimante laser.

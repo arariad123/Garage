@@ -4,7 +4,8 @@
 #  - documents longs : les lignes sont réparties sur plusieurs feuilles, chacune avec l'en-tête du tableau, le pied et son numéro ;
 #  - ce que montre la fenêtre est ce qui s'imprime ;
 #  - version 2.4 : la partie vide du tableau n'a plus de traits horizontaux (il reste le trait sous la dernière ligne saisie,
-#    les colonnes qui descendent jusqu'en bas et le contour du tableau).
+#    les colonnes qui descendent jusqu'en bas et le contour du tableau) ;
+#  - version 2.5 : bon de livraison, devis, facture — la colonne « Remise » n'est imprimée que si une ligne a une remise.
 # Chaque document est imprimé en vrai PDF (Chrome), relu page par page avec pdfplumber.
 import sys, json, re, os, tempfile
 import pdfplumber
@@ -40,6 +41,9 @@ ETAT = """(function(){ var r=document.documentElement, F=[].slice.call(document.
     /* la partie vide de la dernière feuille : hauteur des lignes vides (mm) ; nombre de colonnes du tableau */
     videH:(function(){ var s=0; [].forEach.call(F[F.length-1].querySelectorAll('table.lignes tr.vide'),function(r){ s+=r.getBoundingClientRect().height; }); return mm(s); })(),
     colonnes:document.querySelector('table.lignes thead tr').cells.length,
+    /* les titres des colonnes sur chaque feuille ; le texte des cases des lignes saisies de la première feuille */
+    titres:F.map(function(f){ return [].map.call(f.querySelectorAll('table.lignes thead th'),function(x){ return x.textContent; }).join(' | '); }),
+    cellules:[].map.call(F[0].querySelectorAll('table.lignes tbody tr:not(.vide)'),function(r){ return [].map.call(r.cells,function(c){ return c.textContent.replace(/\u00a0/g,' '); }); }),
     largeur:F.length?mm(F[0].getBoundingClientRect().width):0, hauteur:F.length?mm(F[0].getBoundingClientRect().height):0,
     /* sur chaque feuille : le bas de la dernière ligne et le haut de ce qui vient dessous (totaux, ou pied), en points */
     marges:F.map(function(f){ var t=f.querySelector('table.lignes'), b=f.querySelector('.bas'), p=f.querySelector('.pied-page'), y=t.getBoundingClientRect().bottom;
@@ -110,7 +114,7 @@ with sync_playwright() as pw:
         etat, pages = imprime(appel, nom.replace(' ', '_'))
         pg = pages[0]; ligne = y(pg, 'ARTICLE', bas=True); total = y(pg, mot_total); lettres = y(pg, 'DINARS') if nom != 'avoir' else total; s1 = y(pg, sig1); s2 = y(pg, sig2); rc = y(pg, 'RC', dernier=True); nis = y(pg, 'NIS', bas=True)
         dessous = max(w['bas'] for w in pg['mots'])
-        releves[nom] = {'sign': s1, 'videH': etat['videH'], 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total, 'merci': y(pg, 'Merci'), 'page': pg, 'traits': etat['traits']}
+        releves[nom] = {'etat': etat, 'sign': s1, 'videH': etat['videH'], 'vides': etat['vides'], 'pied': nis, 'ecran': etat['ecran'], 'total': total, 'merci': y(pg, 'Merci'), 'page': pg, 'traits': etat['traits']}
         S.verifie('%s : une page A4, %d lignes vides sous la ligne saisie, puis dans l\'ordre les totaux, la somme en lettres, les signatures et le pied de page' % (nom, etat['vides']),
                   len(pages) == 1 and pg['format'] == (210, 297) and etat['pages'] == '1' and etat['feuilles'] == 1 and etat['reelles'] == [1] and etat['vides'] >= 5
                   and ligne < total <= lettres < s1 and abs(s1 - s2) < 0.5 and s1 < rc < nis and nis <= 287.2 and dessous <= nis + 0.3, str((etat['vides'], ligne, total, lettres, s1, s2, rc, nis, dessous)))
@@ -222,13 +226,43 @@ with sync_playwright() as pw:
     for c in ('adresse', 'wilaya', 'tel1'): p.fill('#ent-' + c, ENTREPRISE[c])
     p.fill('#ent-merciBL', 'Merci pour votre visite.'); p.click('button[onclick="saveEntreprise()"]'); a.repos(500)
 
-    print('7. Le contrôle des traits voit bien ce qu\'il doit voir')
+    print('7. La colonne « Remise » : imprimée seulement si une ligne du document a une remise')
+    for nom in ('bon de livraison', 'devis', 'facture'):
+        e = releves[nom]['etat']; q = e['quad'][0]
+        S.verifie('%s sans remise : pas de colonne « Remise » — quatre colonnes : désignation, quantité, prix unitaire, total' % nom,
+                  e['titres'] == ['DÉSIGNATION | QTÉ | PU HT | TOTAL HT'] and q['colonnes'] == 4 and 'REMISE' not in releves[nom]['page']['texte']
+                  and len(e['cellules']) == 1 and len(e['cellules'][0]) == 4 and not any(x.strip().endswith('%') for x in e['cellules'][0]) and e['cellules'][0][3].startswith('1 500,00'), str((e['titres'], e['cellules'])))
+    a.js("""()=>{ var d=today(), c=window.__c;
+      function L(){ var l=LIGNES(3); l[1].remise=10; l[1].puNet=1350; l[1].total=1350; return l; }
+      window.__blR=BL(3); var b=bonsLivraison[bonsLivraison.length-1]; b.lignes=L(); b.totalHT=4350; b.totalTTC=4350;
+      devis.push({id:nouvelId(),numero:'DEV-0002/26',date:d,dateExpiration:d,clientId:c.id,clientNom:c.nom,lignes:L(),totalHT:4350,totalTVA:0,totalTTC:4350,avecTva:false,tva:19,statut:'en_cours',notes:''}); window.__dvR=devis[devis.length-1].id;
+      factures.push({id:nouvelId(),numero:'FAC-0002/26',date:d,clientId:c.id,clientNom:c.nom,blsIds:[],tva:19,avecTva:false,avecRG:false,pctRG:0,montantRG:0,notes:'',lignes:L(),totalHT:4350,totalTVA:0,totalTTC:4350,netAPayer:4350,especes:false,timbre:0,statut:'emise',montantPaye:0,paiements:[]}); window.__facR=factures[factures.length-1].id;
+      window.__bl60R=BL(60); b=bonsLivraison[bonsLivraison.length-1]; b.lignes[54].remise=5; b.lignes[54].puNet=1425; b.lignes[54].total=1425; b.totalHT-=75; b.totalTTC-=75;
+      sauvegarder(); }"""); a.repos(600)
+    for nom, appel in (('bon de livraison', "voirBL(window.__blR)"), ('devis', "voirDV(window.__dvR)"), ('facture', "voirFAC(window.__facR)")):
+        e, pgs = imprime(appel, 'remise_' + nom.replace(' ', '_')); q = e['quad'][0]
+        S.verifie('%s avec 10 %% de remise sur une ligne sur trois : la colonne « Remise » est imprimée — 10%% sur cette ligne, 0%% sur les autres, et le total de la ligne (1 350,00)' % nom,
+                  e['titres'] == ['DÉSIGNATION | QTÉ | PU HT | REMISE | TOTAL HT'] and q['colonnes'] == 5 and [c[3] for c in e['cellules']] == ['0%', '10%', '0%'] and e['cellules'][1][4].startswith('1 350,00')
+                  and 'REMISE' in pgs[0]['texte'] and len(pgs) == 1 and q['coupures'] == 0 and epaisseurs(q) == [2, 2, 1, 1, 1, 2], str((e['titres'], e['cellules'], q)))
+    autres = ('bon de commande', 'bon de réception', 'avoir')
+    S.verifie('les documents sans remise gardent leurs colonnes : bon de commande 7, bon de réception 8, avoir 4', [releves[k]['etat']['quad'][0]['colonnes'] for k in autres] == [7, 8, 4]
+              and [releves[k]['etat']['colonnes'] for k in autres] == [7, 8, 4] and all('REMISE' not in releves[k]['page']['texte'].upper() for k in autres), str([releves[k]['etat']['titres'] for k in autres]))
+    e60r, p60r = imprime("voirBL(window.__bl60R)", 'bl60_remise')
+    page55 = [i for i, pg in enumerate(p60r) if 55 in articles(pg)]
+    S.verifie('bon de 60 lignes dont une seule a une remise (la 55e, sur la dernière feuille) : la colonne est sur les trois feuilles, « 5% » sur la ligne 55',
+              len(p60r) == 3 and e60r['titres'] == ['DÉSIGNATION | QTÉ | PU HT | REMISE | TOTAL HT'] * 3 and [q['colonnes'] for q in e60r['quad']] == [5, 5, 5] and all('REMISE' in pg['texte'] for pg in p60r)
+              and page55 == [2] and ['5%' in pg['texte'] for pg in p60r] == [False, False, True] and sum([articles(pg) for pg in p60r], []) == list(range(1, 61)), str((e60r['titres'], page55, e60r['reelles'])))
+    S.verifie('la règle : une remise à 0, vide ou absente ne compte pas ; une remise non nulle sur une seule ligne suffit ; la saisie d\'une remise dans le bon l\'enregistre comme un nombre',
+              a.js("[avecRemise([{remise:0},{remise:'0'},{remise:''},{}]), avecRemise([]), avecRemise(null), avecRemise([null]), avecRemise([{remise:0},{remise:2.5}]), avecRemise([{remise:'10'}])]") == [False, False, False, False, True, True]
+              and a.js("(function(){ var garde=currentBLLines; currentBLLines=[{type:'libre',designation:'X',qte:2,pu:1000,total:2000,remise:0}]; var avant=avecRemise(currentBLLines); updateBLLine(0,'remise','15'); var r=[avant,currentBLLines[0].remise,currentBLLines[0].total,avecRemise(currentBLLines)]; currentBLLines=garde; renderBLLines(); return r; })()") == [False, 15, 1700, True], '')
+
+    print('8. Le contrôle des traits voit bien ce qu\'il doit voir')
     etatT, pagesT = imprime("voirBL(bonsLivraison[0].id)", 'bl_traits_remis', avant="(function(){ var s=document.createElement('style'); s.textContent='table.lignes tr.vide td{border-top-style:solid!important;border-bottom-style:solid!important;}'; document.head.appendChild(s); })()")
     S.verifie('si l\'on remet les traits des lignes vides, le contrôle les compte (%d traits au lieu de 4) : il ne passe pas à côté' % len(etatT['quad'][0]['h']), len(etatT['quad'][0]['h']) == 3 + etatT['vides'] and etatT['vides'] >= 5 and etatT['quad'][0]['coupures'] == 0, str(etatT['quad'][0]))
     etatC, pagesC = imprime("voirBL(bonsLivraison[0].id)", 'bl_colonne_coupee', avant="(function(){ var s=document.createElement('style'); s.textContent='table.lignes tr.vide:nth-last-child(3) td{border-left-style:none!important;border-right-style:none!important;}'; document.head.appendChild(s); })()")
     S.verifie('si l\'on coupe les colonnes dans une ligne vide, le contrôle le voit (%d coupures)' % etatC['quad'][0]['coupures'], etatC['quad'][0]['coupures'] >= 3 and epaisseurs(etatC['quad'][0]) == [2, 2, 1, 2], str(etatC['quad'][0]))
 
-    print('8. Les autres impressions ne changent pas')
+    print('9. Les autres impressions ne changent pas')
     a.ctx.on('page', a._fenetre); a.fenetres.clear()
     a.js("exportPDF('factures')"); p.wait_for_timeout(500)
     S.verifie('l\'export d\'un journal garde sa mise en page (pas de feuille à lignes vides) et son pied de page', len(a.fenetres) == 1 and 'RC N°' in a.fenetres[0] and 'Feuille A4' not in a.fenetres[0], a.fenetres[0][:120] if a.fenetres else '')
