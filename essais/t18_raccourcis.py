@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     a.aller('br'); p.wait_for_timeout(150)
     rang = a.js("[].map.call(document.querySelectorAll('#page-br > .onglets .btn'),function(b){return [b.id,b.textContent.trim(),b.getBoundingClientRect().top];})")
     S.verifie('« Nouveau BR », « Journal BR » et « Dettes fournisseurs » sont trois onglets de la même rangée ; il n\'y a plus de second rang d\'onglets',
-              [r[:2] for r in rang] == [['br-tab-nouveau', 'Nouveau BR'], ['br-tab-journal', 'Journal BR'], ['br-tab-dettes', 'Dettes fournisseurs']] and len({r[2] for r in rang}) == 1
+              [r[:2] for r in rang] == [['br-tab-nouveau', 'Nouveau BR'], ['br-tab-journal', 'Journal BR'], ['br-tab-dettes', 'Dettes fournisseurs']] and max(r[2] for r in rang) - min(r[2] for r in rang) < 15   # même rangée : le bouton plein « Nouveau BR » est centré, quelques points plus haut que les onglets
               and a.js("document.querySelectorAll('#br-journal .onglets, .onglets.sous, #brj-tab-dettes, #brj-tab-bons').length") == 0, str(rang))
     p.click('#br-tab-dettes'); p.wait_for_timeout(150); o1 = a.js(OU); c1 = a.js("document.getElementById('br-tab-dettes').className")
     p.click('#br-tab-journal'); p.wait_for_timeout(150); o2 = a.js(OU); a.js("showBRJournalTab('dettes')"); p.wait_for_timeout(100); o3 = a.js(OU); a.js("showBRJournalTab('bons')"); o4 = a.js(OU)

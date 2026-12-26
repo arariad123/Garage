@@ -64,7 +64,19 @@ with sync_playwright() as pw:
     a.connexion('patron@essai.dz', 'secret1'); a.repos()
     S.verifie('après connexion : logo dans le menu, titre « Tableau de bord », état EN LIGNE', a.js("(function(){var i=document.querySelector('.navbar .brand img');return [!!i&&i.naturalWidth>100,document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent.trim(),document.getElementById('etat-ligne').className];})()") == [True, 'Tableau de bord', 'EN LIGNE', 'etat etat-ok'],
               str(a.js("[document.getElementById('titre-page').textContent,document.getElementById('etat-ligne').textContent,document.getElementById('etat-ligne').className]")))
-    S.verifie('la version affichée est la 2.5', 'Version 2.5' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
+    S.verifie('la version affichée est la 2.6', 'Version 2.6' in a.js("document.querySelector('.nav-pied').textContent"), a.js("document.querySelector('.nav-pied').textContent"))
+    # version 2.6 : les boutons de création sont de vrais boutons pleins, les autres onglets ne changent pas
+    COUL = "(function(){ var r={}; [].forEach.call(document.querySelectorAll('.onglets .btn'),function(b){ var c=getComputedStyle(b); r[b.id||b.textContent.trim()]=c.backgroundColor+' '+c.color+' '+c.borderRadius+' '+Math.round(b.getBoundingClientRect().height); }); return r; })()"
+    a.js("showBCTab('journal'); showBRTab('journal'); showBLTab('journal'); showDevisTab('journal'); showFacTab('journal'); showCaisseTab('bord')"); a.repos(200)
+    c1 = a.js(COUL); CREER = ['tab-nouveau', 'br-tab-nouveau', 'bl-tab-nouveau', 'dv-tab-nouveau', 'fac-tab-nouveau', 'ca-tab-operation']
+    S.verifie('sur une liste, les six boutons de création (BC, BR, BL, devis, facture, opération de caisse) sont pleins : rouges, texte blanc, coins arrondis', all(c1[k].startswith('rgb(205, 32, 38) rgb(255, 255, 255) 8px') for k in CREER), str([c1[k] for k in CREER]))
+    S.verifie('les autres onglets restent des onglets, sans fond', all(v.startswith('rgba(0, 0, 0, 0)') for k, v in c1.items() if k not in CREER and k != 'Ajustement inventaire') and len(c1) >= 35, str(len(c1)))
+    a.js("showBCTab('nouveau'); showBRTab('nouveau'); showBLTab('nouveau'); showDevisTab('nouveau'); showFacTab('nouveau'); showCaisseTab('operation')"); a.repos(200)
+    c2 = a.js(COUL)
+    S.verifie('formulaire ouvert : le bouton passe au bleu, toujours plein', all(c2[k].startswith('rgb(38, 54, 127) rgb(255, 255, 255) 8px') for k in CREER), str([c2[k] for k in CREER]))
+    S.verifie('dans les bons, « Nouveau fournisseur », « Nouveau client »… ont un fond bleu clair et un bord bleu', a.js("(function(){ var b=document.querySelector('.btn-ajout'), c=getComputedStyle(b); return c.backgroundColor+' '+c.borderTopColor; })()") == 'rgb(232, 235, 247) rgb(59, 79, 184)', '')
+    S.verifie('l\'onglet « Avoirs » vide dit comment annuler une facture', 'bouton rouge « AVOIR »' in a.js("document.getElementById('avoir-empty').textContent"), '')
+    a.js("showCaisseTab('bord'); showFacTab('journal')")
 
     print('2. Fournisseur : coordonnées fiscales')
     a.aller('donnees'); a.js("showDTab('fournisseurs')")

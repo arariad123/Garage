@@ -435,6 +435,19 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 @media(max-width:520px){.user-zone .btn span{display:none;}.etat{padding:5px 9px;}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;}}
 
+/* ── Version 2.6 : boutons de création plus visibles ──
+   En tête d'écran, « Nouveau BC / BR / BL / devis », « Nouvelle facture » et « Nouvelle opération » sont de vrais boutons pleins,
+   rouges tant que l'on est sur une liste, bleus quand le formulaire est ouvert. Les autres onglets ne changent pas. */
+.onglets .btn[id$="tab-nouveau"],.onglets #ca-tab-operation{align-self:center;margin:0 10px 8px 0;height:38px;padding:0 18px 0 14px;border:0;border-radius:8px;background:var(--rouge);color:#fff;font-size:14px;font-weight:700;box-shadow:0 2px 6px rgba(205,32,38,.35);}
+.onglets #ca-tab-operation{margin-left:8px;}
+.onglets .btn[id$="tab-nouveau"]:hover,.onglets #ca-tab-operation:hover{background:var(--rouge-fonce);color:#fff;}
+.onglets .btn.btn-primary[id$="tab-nouveau"],.onglets #ca-tab-operation.btn-primary{background:var(--bleu);color:#fff;box-shadow:0 2px 6px rgba(38,54,127,.35);}
+.onglets .btn.btn-primary[id$="tab-nouveau"]:hover,.onglets #ca-tab-operation.btn-primary:hover{background:var(--bleu-fonce);}
+.onglets .btn[id$="tab-nouveau"] .ic,.onglets #ca-tab-operation .ic{width:17px;height:17px;}
+/* dans les bons : « + Nouveau fournisseur », « + Nouveau client »… en bleu plein clair, bord bleu */
+.btn-ajout{border-color:var(--bleu-vif);background:var(--bleu-clair);padding:3px 12px 3px 9px;}
+.btn-ajout:hover{background:var(--bleu);border-color:var(--bleu);color:#fff;}
+
 /* ── dessins des icônes (Lucide, licence ISC) ── */
 .ic-arrow-down{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14' /%3E%3Cpath d='m19 12-7 7-7-7' /%3E%3C/svg%3E")}
 .ic-arrow-left-right{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3 4 7l4 4' /%3E%3Cpath d='M4 7h16' /%3E%3Cpath d='m16 21 4-4-4-4' /%3E%3Cpath d='M20 17H4' /%3E%3C/svg%3E")}
@@ -549,14 +562,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.5 — 25/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.6 — 26/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.5 — 25/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.6 — 26/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -578,7 +591,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.5 — 25/12/2026</div>
+  <div class="nav-pied">Version 2.6 — 26/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -1485,7 +1498,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
           <tbody id="avoir-list"></tbody>
         </table>
       </div>
-      <div id="avoir-empty" class="empty" style="display:none;"><div style="font-size:40px;"><i class="ic ic-clipboard-list"></i></div><div>Aucun avoir</div></div>
+      <div id="avoir-empty" class="empty" style="display:none;"><div style="font-size:40px;"><i class="ic ic-clipboard-list"></i></div><div>Aucun avoir</div><div style="margin-top:8px;font-size:13px;">Pour annuler une facture : onglet « Journal factures », bouton rouge « AVOIR » sur la ligne de la facture.</div></div>
     </div>
   </div>
 
