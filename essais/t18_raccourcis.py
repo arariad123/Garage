@@ -71,7 +71,7 @@ with sync_playwright() as pw:
 
     print('3. Accueil : accès directs')
     a.aller('dashboard'); p.wait_for_timeout(200)
-    S.verifie('administrateur : dix accès directs, sur deux rangées', a.js(ACTIONS) == ['Bon de livraison', 'Devis', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse']
+    S.verifie('administrateur : dix accès directs, sur deux rangées', a.js(ACTIONS) == ['Bon de livraison', 'Facture proforma', 'Facture', 'Réception', 'Commande', 'Encaisser une facture', 'Encaisser un BL', 'Régler un fournisseur', 'Opération de caisse', 'Arrêté de caisse']
               and p.locator('#dash-raccourcis .raccourcis-rang').count() == 2, str(a.js(ACTIONS)))
     attendu = {'bl-nouveau': ['bl', 'bl-nouveau'], 'dv-nouveau': ['devis', 'dv-nouveau'], 'fac-nouveau': ['factures', 'fac-nouveau'], 'br-nouveau': ['br', 'br-nouveau'], 'bc-nouveau': ['bc', 'bc-nouveau'],
                'creances': ['factures', 'fac-creances'], 'bl-a-regler': ['bl', 'bl-journal'], 'dettes': ['br', 'brj-dettes'], 'op-nouvelle': ['caisse', 'ca-operation'], 'arrete': ['caisse', 'ca-arrete']}

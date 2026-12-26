@@ -244,6 +244,7 @@ with sync_playwright() as pw:
         S.verifie('%s avec 10 %% de remise sur une ligne sur trois : la colonne « Remise » est imprimée — 10%% sur cette ligne, 0%% sur les autres, et le total de la ligne (1 350,00)' % nom,
                   e['titres'] == ['DÉSIGNATION | QTÉ | PU HT | REMISE | TOTAL HT'] and q['colonnes'] == 5 and [c[3] for c in e['cellules']] == ['0%', '10%', '0%'] and e['cellules'][1][4].startswith('1 350,00')
                   and 'REMISE' in pgs[0]['texte'] and len(pgs) == 1 and q['coupures'] == 0 and epaisseurs(q) == [2, 2, 1, 1, 1, 2], str((e['titres'], e['cellules'], q)))
+    S.verifie('le devis s\'imprime sous le titre « FACTURE PROFORMA », le mot « devis » n\'est plus sur la feuille', 'FACTURE PROFORMA' in releves['devis']['page']['texte'] and 'DEVIS' not in releves['devis']['page']['texte'].upper(), releves['devis']['page']['texte'][:200])
     autres = ('bon de commande', 'bon de réception', 'avoir')
     S.verifie('les documents sans remise gardent leurs colonnes : bon de commande 7, bon de réception 8, avoir 4', [releves[k]['etat']['quad'][0]['colonnes'] for k in autres] == [7, 8, 4]
               and [releves[k]['etat']['colonnes'] for k in autres] == [7, 8, 4] and all('REMISE' not in releves[k]['page']['texte'].upper() for k in autres), str([releves[k]['etat']['titres'] for k in autres]))

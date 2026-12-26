@@ -46,10 +46,10 @@ with sync_playwright() as pw:
     vus = a.js(ROLES_VUS)
     S.verifie('Paramètres > Utilisateurs, « Ce que fait chaque rôle » : le caissier règle les fournisseurs et encaisse, le commercial encaisse, le magasinier ne règle pas', vus == [
         ['Administrateur', 'Tous, avec les paramètres', OUI, OUI, OUI],
-        ['Manager', 'Accueil, Commandes, Réceptions, Devis, Livraisons, Factures, Stock, Caisse, Rapports, Données de base', OUI, OUI, OUI],
+        ['Manager', 'Accueil, Commandes, Réceptions, Proforma, Livraisons, Factures, Stock, Caisse, Rapports, Données de base', OUI, OUI, OUI],
         ['Caissier', 'Accueil, Réceptions (pour régler, sans créer de bon), Livraisons (pour régler, sans créer de bon), Factures, Caisse', OUI, OUI, OUI],
         ['Magasinier', 'Accueil, Commandes, Réceptions, Stock', NON, NON, NON],
-        ['Commercial', 'Accueil, Devis, Livraisons, Factures', NON, OUI, OUI],
+        ['Commercial', 'Accueil, Proforma, Livraisons, Factures', NON, OUI, OUI],
         ['Lecture seule', 'Accueil, Rapports', NON, NON, NON]], str(vus))
     carte = a.js(CARTE)
     S.verifie('carte « Règles de la base » : « À JOUR » en vert, les étapes de publication ne sont pas affichées', carte[:3] == ['À JOUR', 'badge badge-green', False] and 'celles de cette version' in carte[3], str(carte))

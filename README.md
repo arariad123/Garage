@@ -5,7 +5,9 @@ Site : https://arariad123.github.io/Garage/
 Application d'une seule page (`index.html`). Les données sont dans la base Firebase « Logispro »
 (Realtime Database, Europe) : tous les postes voient la même chose, en direct.
 
-Version en ligne : **2.6 du 26/12/2026** (elle est écrite en bas du menu et sous l'écran de connexion).
+Version en ligne : **2.7 du 26/12/2026**
+
+Depuis la version 2.7, le devis s'appelle **facture proforma** partout à l'écran (menu « Proforma ») et sur le papier. Dans la base rien ne change : la collection reste `devis` et les numéros gardent le préfixe `DEV-`. Quand ce document parle de « devis », il s'agit de la facture proforma. (elle est écrite en bas du menu et sous l'écran de connexion).
 
 ## Se connecter
 

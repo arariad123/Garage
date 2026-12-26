@@ -562,14 +562,14 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="login-oubli" style="text-align:center;margin-top:14px;">
         <button class="login-lien" onclick="motDePasseOublie()">Mot de passe oublié</button>
       </div>
-      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.6 — 26/12/2026</div>
+      <div id="version-page" style="text-align:center;margin-top:24px;font-size:11.5px;color:#8D94AD;">Version 2.7 — 26/12/2026</div>
     </div>
   </div>
 </div>
 
 <!-- ==================== NAVBAR ==================== -->
 <nav class="navbar" id="menu" aria-label="Menu principal">
-  <div class="brand" title="Version 2.6 — 26/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
+  <div class="brand" title="Version 2.7 — 26/12/2026"><img src="lib/logo-blanc.png" alt="Logispro" width="158" height="59"></div>
   <div class="nav-bloc">
     <button class="nav-btn active" data-page="dashboard" data-titre="Tableau de bord"><i class="ic ic-house"></i><span class="nav-txt">Accueil</span></button>
   </div>
@@ -578,7 +578,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="br" data-titre="Bons de réception"><i class="ic ic-package-check"></i><span class="nav-txt">Réceptions</span><span class="abr">BR</span></button>
   </div>
   <div class="nav-bloc"><div class="nav-groupe">Ventes</div>
-    <button class="nav-btn" data-page="devis" data-titre="Devis"><i class="ic ic-clipboard-list"></i><span class="nav-txt">Devis</span></button>
+    <button class="nav-btn" data-page="devis" data-titre="Factures proforma"><i class="ic ic-clipboard-list"></i><span class="nav-txt">Proforma</span></button>
     <button class="nav-btn" data-page="bl" data-titre="Bons de livraison"><i class="ic ic-truck"></i><span class="nav-txt">Livraisons</span><span class="abr">BL</span></button>
     <button class="nav-btn" data-page="factures" data-titre="Factures"><i class="ic ic-receipt"></i><span class="nav-txt">Factures</span></button>
   </div>
@@ -591,7 +591,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     <button class="nav-btn" data-page="donnees" data-titre="Données de base"><i class="ic ic-database"></i><span class="nav-txt">Données de base</span></button>
     <button class="nav-btn" data-page="parametres" data-titre="Paramètres"><i class="ic ic-settings"></i><span class="nav-txt">Paramètres</span></button>
   </div>
-  <div class="nav-pied">Version 2.6 — 26/12/2026</div>
+  <div class="nav-pied">Version 2.7 — 26/12/2026</div>
 </nav>
 <div id="voile-menu" onclick="document.body.classList.remove('menu-ouvert')"></div>
 <header class="barre">
@@ -625,7 +625,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:0;">
     <div class="card">
-      <div class="card-title"><i class="ic ic-clipboard-list"></i> Derniers devis</div>
+      <div class="card-title"><i class="ic ic-clipboard-list"></i> Dernières factures proforma</div>
       <div id="dash-devis"></div>
     </div>
     <div class="card">
@@ -1233,8 +1233,8 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
 <!-- ==================== PAGE DEVIS ==================== -->
 <div id="page-devis" class="page">
   <div class="onglets">
-    <button class="btn btn-primary"   id="dv-tab-nouveau" onclick="showDevisTab('nouveau')"><i class="ic ic-plus"></i> Nouveau devis</button>
-    <button class="btn btn-secondary" id="dv-tab-journal" onclick="showDevisTab('journal')"><i class="ic ic-clipboard-list"></i> Journal devis</button>
+    <button class="btn btn-primary"   id="dv-tab-nouveau" onclick="showDevisTab('nouveau')"><i class="ic ic-plus"></i> Nouvelle proforma</button>
+    <button class="btn btn-secondary" id="dv-tab-journal" onclick="showDevisTab('journal')"><i class="ic ic-clipboard-list"></i> Journal proforma</button>
   </div>
 
   <div id="dv-nouveau">
@@ -1281,7 +1281,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-weight:600;font-size:14px;">Lignes du devis</span>
+        <span style="font-weight:600;font-size:14px;">Lignes de la facture proforma</span>
         <div class="btn-group">
           <button class="btn btn-info btn-sm" onclick="addDVLineFromCatalogue()"><i class="ic ic-package"></i> Depuis catalogue</button>
           <button class="btn btn-success btn-sm" onclick="addDVLineLibre()"><i class="ic ic-plus"></i> Ligne libre</button>
@@ -1299,7 +1299,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       <div class="btn-group" style="margin-top:16px;">
         <button class="btn btn-secondary" onclick="resetDVForm()"><i class="ic ic-refresh-cw"></i> Annuler</button>
         <button class="btn btn-primary"   onclick="saveDV('brouillon')"><i class="ic ic-save"></i> Brouillon</button>
-        <button class="btn btn-success"   onclick="saveDV('envoye')"><i class="ic ic-check"></i> Enregistrer devis</button>
+        <button class="btn btn-success"   onclick="saveDV('envoye')"><i class="ic ic-check"></i> Enregistrer la proforma</button>
       </div>
     </div>
   </div>
@@ -1311,7 +1311,7 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
         <button class="btn btn-danger btn-sm" onclick="exportPDF('devis')"><i class="ic ic-file-down"></i> PDF</button>
       </div>
       <div class="filters">
-        <div class="form-group"><label>Recherche</label><input id="dv-filter-search" placeholder="N° devis, client..." oninput="renderDVJournal()"></div>
+        <div class="form-group"><label>Recherche</label><input id="dv-filter-search" placeholder="N° proforma, client..." oninput="renderDVJournal()"></div>
         <div class="form-group"><label>Date début</label><input type="date" id="dv-filter-debut" onchange="renderDVJournal()"></div>
         <div class="form-group"><label>Date fin</label><input type="date" id="dv-filter-fin" onchange="renderDVJournal()"></div>
         <div class="form-group"><label>Statut</label>
@@ -1328,11 +1328,11 @@ button.stat-card .det{color:var(--bleu-vif);font-weight:600;}
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>N° Devis</th><th>Date</th><th>Client</th><th>Véhicule</th><th>Total TTC</th><th>Validité</th><th>Statut</th><th>Actions</th></tr></thead>
+          <thead><tr><th>N° Proforma</th><th>Date</th><th>Client</th><th>Véhicule</th><th>Total TTC</th><th>Validité</th><th>Statut</th><th>Actions</th></tr></thead>
           <tbody id="dv-list"></tbody>
         </table>
       </div>
-      <div id="dv-empty" class="empty" style="display:none;"><div style="font-size:40px;"><i class="ic ic-clipboard-list"></i></div><div>Aucun devis</div></div>
+      <div id="dv-empty" class="empty" style="display:none;"><div style="font-size:40px;"><i class="ic ic-clipboard-list"></i></div><div>Aucune facture proforma</div></div>
     </div>
   </div>
 </div>
@@ -2451,7 +2451,7 @@ function charger(){}
 function refuseSuppression(type,id){
   var ou='';
   function dansLignes(tab){return (tab||[]).some(function(d){return (d.lignes||[]).some(function(l){return l.produitId===id;});});}
-  if(type==='produit'&&(dansLignes(bonsCommande)||dansLignes(bonsReception)||dansLignes(bonsLivraison)||dansLignes(devis)||dansLignes(factures)||ajustements.some(function(a){return a.produitId===id;})))ou='des bons, des devis ou des factures';
+  if(type==='produit'&&(dansLignes(bonsCommande)||dansLignes(bonsReception)||dansLignes(bonsLivraison)||dansLignes(devis)||dansLignes(factures)||ajustements.some(function(a){return a.produitId===id;})))ou='des bons, des factures proforma ou des factures';
   if(type==='categorie'&&produits.some(function(p){return p.categorieId===id;}))ou='des produits';
   if(type==='unite'&&produits.some(function(p){return p.uniteId===id;}))ou='des produits';
   if(type==='fournisseur'&&(bonsCommande.some(function(d){return d.fournisseurId===id;})||bonsReception.some(function(d){return d.fournisseurId===id;})))ou='des bons de commande ou de réception';
@@ -4117,7 +4117,7 @@ function autoriseReglement(doc,reprise){
 }
 
 /* ── Paramètres > Utilisateurs : ce que fait chaque rôle (lu dans les tables ci-dessus, pour ne jamais dire autre chose que l'application) ── */
-var ECRANS={dashboard:'Accueil',bc:'Commandes',br:'Réceptions',devis:'Devis',bl:'Livraisons',factures:'Factures',stock:'Stock',caisse:'Caisse',rapports:'Rapports',donnees:'Données de base',parametres:'Paramètres'};   /* dans l'ordre du menu */
+var ECRANS={dashboard:'Accueil',bc:'Commandes',br:'Réceptions',devis:'Proforma',bl:'Livraisons',factures:'Factures',stock:'Stock',caisse:'Caisse',rapports:'Rapports',donnees:'Données de base',parametres:'Paramètres'};   /* dans l'ordre du menu */
 function renderRoles(){
   var el=document.getElementById('roles-list'); if(!el) return;
   /* data-titre : le nom de la colonne, affiché devant la réponse sur téléphone (une fiche par rôle) */
@@ -4301,7 +4301,7 @@ function tuileLien(titre,valeur,couleur,detail,cible){
     (ok?'</button>':'</div>');
 }
 var ACTIONS_ACCUEIL=[
-  [['bl-nouveau','<i class="ic ic-plus"></i> Bon de livraison'],['dv-nouveau','<i class="ic ic-plus"></i> Devis'],['fac-nouveau','<i class="ic ic-plus"></i> Facture'],['br-nouveau','<i class="ic ic-plus"></i> Réception'],['bc-nouveau','<i class="ic ic-plus"></i> Commande']],
+  [['bl-nouveau','<i class="ic ic-plus"></i> Bon de livraison'],['dv-nouveau','<i class="ic ic-plus"></i> Facture proforma'],['fac-nouveau','<i class="ic ic-plus"></i> Facture'],['br-nouveau','<i class="ic ic-plus"></i> Réception'],['bc-nouveau','<i class="ic ic-plus"></i> Commande']],
   [['creances','<i class="ic ic-banknote"></i> Encaisser une facture'],['bl-a-regler','<i class="ic ic-banknote"></i> Encaisser un BL'],['dettes','<i class="ic ic-credit-card"></i> Régler un fournisseur'],['op-nouvelle','<i class="ic ic-wallet"></i> Opération de caisse'],['arrete','<i class="ic ic-receipt"></i> Arrêté de caisse']]
 ];
 function renderRaccourcisAccueil(){
@@ -5434,7 +5434,7 @@ function saveDV(statut){
   if(editingDVId){var idx=devis.findIndex(function(x){return x.id===editingDVId;});if(idx!==-1)devis[idx]=dv;}
   else{nextDVId++;devis.push(dv);}
   sauvegarder();resetDVForm();showDevisTab('journal');
-  alert('DEVIS '+dv.numero+' ENREGISTRÉ.');
+  alert('FACTURE PROFORMA '+dv.numero+' ENREGISTRÉE.');
 }
 function renderDVJournal(){
   var s=(document.getElementById('dv-filter-search').value||'').toUpperCase();
@@ -5469,7 +5469,7 @@ function renderDVJournal(){
   }).join('');
 }
 function resetDVFilters(){['dv-filter-search','dv-filter-debut','dv-filter-fin'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});document.getElementById('dv-filter-statut').value='';renderDVJournal();}
-function accepterDV(id){var dv=devis.find(function(x){return x.id===id;});if(!dv)return;if(!confirm('MARQUER LE DEVIS '+dv.numero+' COMME ACCEPTÉ ?'))return;dv.statut='accepte';sauvegarder();renderDVJournal();}
+function accepterDV(id){var dv=devis.find(function(x){return x.id===id;});if(!dv)return;if(!confirm('MARQUER LA FACTURE PROFORMA '+dv.numero+' COMME ACCEPTÉE ?'))return;dv.statut='accepte';sauvegarder();renderDVJournal();}
 function editDV(id){
   var dv=devis.find(function(x){return x.id===id;});if(!dv)return;
   editingDVId=id;refreshDVSelects();onDVClientChange();
@@ -5481,8 +5481,8 @@ function editDV(id){
 }
 function convertirDVenBL(id){
   var dv=devis.find(function(x){return x.id===id;});if(!dv)return;
-  var deja=bonsLivraison.filter(function(b){return b.statut!=='annule'&&(b.notes||'').indexOf('REF. DEVIS: '+dv.numero)===0;});
-  if(!confirm(deja.length?('CE DEVIS A DÉJÀ DONNÉ LE BL '+deja.map(function(b){return b.numero;}).join(', ')+'.\nCRÉER UN AUTRE BL QUAND MÊME ?'):('CONVERTIR LE DEVIS '+dv.numero+' EN BON DE LIVRAISON ?')))return;
+  var deja=bonsLivraison.filter(function(b){return b.statut!=='annule'&&((b.notes||'').indexOf('REF. DEVIS: '+dv.numero)===0||(b.notes||'').indexOf('REF. PROFORMA: '+dv.numero)===0);});
+  if(!confirm(deja.length?('CETTE FACTURE PROFORMA A DÉJÀ DONNÉ LE BL '+deja.map(function(b){return b.numero;}).join(', ')+'.\nCRÉER UN AUTRE BL QUAND MÊME ?'):('CONVERTIR LA FACTURE PROFORMA '+dv.numero+' EN BON DE LIVRAISON ?')))return;
   currentBLLines=dv.lignes.map(function(l){return Object.assign({},l);});
   editingBLId=null;
   refreshBLClientSelect();
@@ -5491,11 +5491,11 @@ function convertirDVenBL(id){
   acSetValue('bl-client',dv.clientId,dv.clientNom);onBLClientChange();
   document.getElementById('bl-vehicule').value=dv.vehiculeId||'';
   document.getElementById('bl-tva-check').checked=dv.avecTva;document.getElementById('bl-tva').value=dv.tva||19;toggleBLTva();
-  document.getElementById('bl-notes').value='REF. DEVIS: '+dv.numero;
+  document.getElementById('bl-notes').value='REF. PROFORMA: '+dv.numero;
   renderBLLines();
   allerPage('bl');
   showBLTab('nouveau');
-  alert('DEVIS CONVERTI EN BL. VÉRIFIEZ ET SAUVEGARDEZ.');
+  alert('FACTURE PROFORMA CONVERTIE EN BL. VÉRIFIEZ ET SAUVEGARDEZ.');
 }
 function voirDV(id){
   if(MOTEUR.attend(id)){alert('CE DOCUMENT EST EN COURS D\'ENREGISTREMENT : SON NUMÉRO N\'EST PAS ENCORE DÉFINITIF. RÉESSAYEZ DANS UN INSTANT.');return;}
@@ -5506,7 +5506,7 @@ function voirDV(id){
   w.document.write(habillerDocument('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+dv.numero+'</title>'+
   '<style>body{font-family:Arial,sans-serif;padding:25px;font-size:13px;}.header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #26367F;}.client{background:#F7F8FC;padding:12px;border-radius:6px;margin-bottom:16px;font-size:12px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th{background:#EEF1F7;padding:8px;border:1px solid #DADFEB;font-size:12px;}td{border:1px solid #DADFEB;padding:7px;}.tot{text-align:right;margin-top:8px;line-height:2;}.net{font-size:15px;font-weight:700;color:#0F5F3D;}.ltr{background:#E7F5EE;padding:8px;border-radius:5px;font-size:11px;color:#0F5F3D;margin-top:8px;}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;}.sb{border-top:1px solid #ccc;padding-top:8px;text-align:center;font-size:11px;color:#555;}@media print{button{display:none;}}</style></head><body>'+
   '<div class="header"><div>'+logoImpression()+'<b style="font-size:15px;">'+esc(paramsEntreprise.nom||'LOGIS PRO')+'</b>'+coordonneesSociete().map(function(x){ return '<br><span style="font-size:11px;color:#5E6683;">'+x+'</span>'; }).join('')+'</div>'+
-  '<div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#26367F;">DEVIS</div><div>N° '+dv.numero+'</div><div>Date : '+fmtD(dv.date)+'</div><div style="color:#CD2026;">Valable jusqu\'au : '+dv.dateExpiration+'</div></div></div>'+
+  '<div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:#26367F;">FACTURE PROFORMA</div><div>N° '+dv.numero+'</div><div>Date : '+fmtD(dv.date)+'</div><div style="color:#CD2026;">Valable jusqu\'au : '+dv.dateExpiration+'</div></div></div>'+
   '<div class="client"><b>CLIENT :</b> '+esc(cli.nom||dv.clientNom)+(dv.vehiculeInfo?' | VÉHICULE : '+esc(dv.vehiculeInfo):'')+'</div>'+
   '<table class="lignes"><thead><tr><th>DÉSIGNATION</th><th style="text-align:center;">QTÉ</th><th style="text-align:right;">PU HT</th>'+(colRemise?'<th style="text-align:center;">REMISE</th>':'')+'<th style="text-align:right;">TOTAL HT</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div class="bas"><div class="tot"><div>TOTAL HT : <b>'+fmtN(dv.totalHT)+'</b></div>'+(dv.avecTva?'<div>TVA ('+dv.tva+'%) : <b>'+fmtN(dv.totalTVA)+'</b></div>':'')+
@@ -6063,7 +6063,7 @@ function renderDashboard(){
     tuileLien('<i class="ic ic-factory"></i> DETTES FOUR.',fmtN(totalDettes),'#CD2026',du.br.nb?pluriel(du.br.nb,'bon à régler','bons à régler'):'Rien à régler','dettes')+
     tuileLien('<i class="ic ic-circle-alert"></i> RUPTURES STOCK',nbRuptures,'#CD2026','Voir ces produits','ruptures')+
     tuileLien('<i class="ic ic-triangle-alert"></i> ALERTES STOCK MIN',nbAlertes,'#B36B00','Voir ces produits','alertes')+
-    tuileLien('<i class="ic ic-clipboard-list"></i> DEVIS EN COURS',devis.filter(function(d){return d.statut==='envoye';}).length,'#6A4BC4','Voir ces devis','devis-cours')+
+    tuileLien('<i class="ic ic-clipboard-list"></i> PROFORMA EN COURS',devis.filter(function(d){return d.statut==='envoye';}).length,'#6A4BC4','Voir ces proforma','devis-cours')+
     tuileLien('<i class="ic ic-receipt"></i> FACTURES ÉMISES',facsEmises.length,'#3B4FB8','Voir ces factures','fac-emises');
   // Alertes stock
   var versStock=hasDroit('stock');
@@ -6082,7 +6082,7 @@ function renderDashboard(){
   document.getElementById('dash-devis').innerHTML=devis.slice().sort(function(a,b){return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0)));}).slice(0,5).map(function(d){
     var badges={brouillon:'badge-gray',envoye:'badge-blue',accepte:'badge-green',refuse:'badge-red'};
     return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F7;font-size:13px;"><div><span class="badge '+(badges[d.statut]||'badge-gray')+'">'+d.statut.toUpperCase()+'</span> <b>'+esc(d.clientNom)+'</b><br><span style="font-size:11px;font-family:monospace;color:#26367F;">'+d.numero+'</span></div><div style="text-align:right;font-weight:600;">'+fmtN(d.totalTTC)+'<br><span style="font-size:11px;color:#8D94AD;">'+fmtD(d.date)+'</span></div></div>';
-  }).join('')||'<div class="empty" style="padding:20px;">Aucun devis</div>';
+  }).join('')||'<div class="empty" style="padding:20px;">Aucune facture proforma</div>';
   // Dernières factures
   var encaisser=peutRegler('fac');
   document.getElementById('dash-factures').innerHTML=factures.slice().sort(function(a,b){return (b.date.localeCompare(a.date)||((b.id||b.n||0)-(a.id||a.n||0)));}).slice(0,5).map(function(f){
@@ -7402,7 +7402,7 @@ var ACTIONS = {
   bc:       {label:'Bons de Commande', actions:['voir','creer','modifier','valider','supprimer','imprimer']},
   br:       {label:'Bons de Réception', actions:['voir','creer','modifier','valider','supprimer','imprimer','regler_dette']},
   bl:       {label:'Bons de Livraison', actions:['voir','creer','modifier','valider','supprimer','imprimer','regler']},
-  devis:    {label:'Devis', actions:['voir','creer','modifier','accepter','supprimer','imprimer','convertir_bl']},
+  devis:    {label:'Factures proforma', actions:['voir','creer','modifier','accepter','supprimer','imprimer','convertir_bl']},
   factures: {label:'Factures', actions:['voir','creer','modifier','emettre','imprimer','encaisser','avoir','export']},
   stock:    {label:'Stock', actions:['voir','ajustement_inventaire','export']},
   caisse:   {label:'Caisse', actions:['voir','creer_operation','supprimer_operation','gerer_comptes','export']},
@@ -7723,8 +7723,8 @@ function getExportData(module){
       rows: bonsLivraison.map(function(b){return [b.numero,b.date,b.clientNom||'',b.vehiculeInfo||'',b.lignes?b.lignes.length:0,b.totalHT||0,b.totalTTC||0,b.statut];})
     };
     case 'devis': return {
-      title:'DEVIS',
-      headers:['N° Devis','Date','Client','Expiration','Total HT','Total TTC','Statut'],
+      title:'FACTURES PROFORMA',
+      headers:['N° Proforma','Date','Client','Expiration','Total HT','Total TTC','Statut'],
       rows: devis.map(function(d){return [d.numero,d.date,d.clientNom||'',d.dateExpiration||'',d.totalHT||0,d.totalTTC||0,d.statut];})
     };
     case 'factures': return {
